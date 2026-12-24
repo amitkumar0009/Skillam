@@ -1,0 +1,7 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^login\.php$ /Skillam/portal/auth/login.php [R=301,L,NC]
+    RewriteRule ^logout\.php$ /Skillam/portal/auth/logout.php [R=301,L,NC]
+    RewriteRule ^reset-password\.php$ /Skillam/portal/auth/forgot-password.php [R=301,L,NC]
+    RewriteRule ^.*$ /Skillam/portal/admin/ [R=301,L]
+</IfModule>

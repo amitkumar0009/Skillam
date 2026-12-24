@@ -1,0 +1,21 @@
+# Skillam EdTech — Root Compatibility & Clean Routing
+DirectoryIndex public/index.php index.php index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /Skillam/
+
+    # Root directory -> redesigned public homepage
+    RewriteRule ^$ public/index.php [L]
+
+    # Legacy .html compatibility routes
+    RewriteRule ^index\.html$ public/index.php [L,NC]
+    RewriteRule ^about\.html$ public/about.php [L,NC]
+    RewriteRule ^aviation\.html$ public/courses/aviation.php [L,NC]
+    RewriteRule ^english\.html$ public/courses/english.php [L,NC]
+    RewriteRule ^computer\.html$ public/courses/computer.php [L,NC]
+    RewriteRule ^gallery\.html$ public/gallery.php [L,NC]
+    RewriteRule ^success-stories\.html$ public/success-stories.php [L,NC]
+    RewriteRule ^faqs\.html$ public/faqs.php [L,NC]
+    RewriteRule ^contact\.html$ public/contact.php [L,NC]
+</IfModule>
