@@ -1,4 +1,4 @@
--- Migration 004: Unified Auth, RBAC Roles, Password Resets, and Student Portal Activation (skil3775_admission)
+-- Migration 004: Unified Auth, RBAC Roles, and Student Portal Activation (skil3775_admission)
 -- Non-destructive: preserves all existing users, student_data, and examinee_tbl records.
 
 ALTER TABLE `user_roles`
@@ -23,22 +23,6 @@ SELECT
         ELSE 'admin'
     END
 FROM `users`;
-
-CREATE TABLE IF NOT EXISTS `password_resets` (
-    `id` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-    `account_type` ENUM('staff','examinee','student') NOT NULL,
-    `account_id` INT(11) NOT NULL,
-    `identifier` VARCHAR(190) NOT NULL,
-    `token_hash` CHAR(64) NOT NULL,
-    `expires_at` DATETIME NOT NULL,
-    `used_at` DATETIME NULL DEFAULT NULL,
-    `ip_address` VARCHAR(45) NULL DEFAULT NULL,
-    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_password_resets_token` (`token_hash`),
-    KEY `idx_pr_account` (`account_type`, `account_id`),
-    KEY `idx_pr_expires` (`expires_at`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `student_auth` (
     `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
