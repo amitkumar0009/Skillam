@@ -247,6 +247,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             <button type="button" class="btn btn-secondary btn-sm" onclick="editStudent(${s.id})">
                                 <i class="fas fa-pen"></i> View / Edit
                             </button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="resetStudentPass(${s.id})" title="Reset Password">
+                                <i class="fas fa-key"></i>
+                            </button>
                             <button type="button" class="btn btn-danger btn-sm" onclick="deleteStudent(${s.id})">
                                 <i class="fas fa-trash"></i>
                             </button>
@@ -347,6 +350,17 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('studentExtra').style.display = 'none';
         AdminEMS.openDrawer('studentDrawer');
     });
+
+    window.resetStudentPass = async (studentId) => {
+        const pw = prompt('Enter new password for this student (min 6 characters):');
+        if (!pw) return;
+        try {
+            await AdminEMS.api(API, { method: 'POST', body: { action: 'reset_password', id: studentId, password: pw } });
+            AdminEMS.toast('Student password updated', 'success');
+        } catch (err) {
+            AdminEMS.toast(err.message, 'error');
+        }
+    };
 
     document.getElementById('studentForm').addEventListener('submit', async (e) => {
         e.preventDefault();

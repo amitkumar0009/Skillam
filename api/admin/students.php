@@ -225,6 +225,43 @@ if ($method === 'POST') {
         Response::success([], 'Batch assignment removed.');
     }
 
+    if ($action === 'reset_password') {
+        $id = (int) ($input['id'] ?? 0);
+        $password = (string) ($input['password'] ?? '');
+        if ($id <= 0) {
+            Response::error('Invalid student ID.', 422);
+        }
+        if (mb_strlen($password) < 6) {
+            Response::error('Password must be at least 6 characters.', 422);
+        }
+
+        $student = Database::fetchOne('SELECT id, u_card FROM student_data WHERE id = ? LIMIT 1', [$id]);
+        if (!$student) {
+            Response::error('Student not found.', 404);
+        }
+
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $authRow = Database::fetchOne('SELECT id, examinee_id FROM student_auth WHERE student_data_id = ? LIMIT 1', [$id]);
+        if ($authRow) {
+            Database::execute('UPDATE student_auth SET password_hash = ? WHERE id = ?', [$hash, (int) $authRow['id']]);
+            if (!empty($authRow['examinee_id'])) {
+                try {
+                    Database::execute('UPDATE examinee_tbl SET exmne_password = ? WHERE exmne_id = ?', [$hash, (int) $authRow['examinee_id']], 'exam');
+                } catch (Throwable $e) {
+                    // Exam DB sync is best-effort if examinee record is unavailable.
+                }
+            }
+        } else {
+            Database::insert(
+                'INSERT INTO student_auth (student_data_id, u_card, password_hash) VALUES (?, ?, ?)',
+                [$id, (string) $student['u_card'], $hash]
+            );
+        }
+
+        Auth::logAudit('student.password_reset', 'student_data', (string) $id);
+        Response::success([], 'Student password updated.');
+    }
+
     if ($action === 'delete') {
         $id = (int) ($input['id'] ?? 0);
         if ($id <= 0) {

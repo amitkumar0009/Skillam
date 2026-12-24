@@ -8,7 +8,6 @@
  *    plaintext -> password_hash() upgrade on first login
  *  - Student ID records (`skil3775_admission.student_data`) via U-Card + DOB
  *    verification or activated password (`student_auth`)
- *  - Password resets (`skil3775_admission.password_resets`)
  */
 
 declare(strict_types=1);
@@ -16,7 +15,6 @@ declare(strict_types=1);
 class Auth
 {
     private const SESSION_USER_KEY = '_skillam_user';
-    private const RESET_EXPIRY_MINUTES = 30;
 
     /**
      * Start a hardened PHP session if not already active.
@@ -681,143 +679,6 @@ class Auth
 
         self::logAudit('auth.student_activated', 'student', $uCard);
         return ['ok' => true, 'message' => 'Student portal activated successfully.', 'user' => self::user()];
-    }
-
-    /**
-     * Create a password reset token for staff, examinee, or student (with DOB verification).
-     *
-     * @return array{ok:bool, message:string, token?:string, expires_at?:string}
-     */
-    public static function createPasswordReset(string $accountType, string $identifier, ?string $dob = null): array
-    {
-        $accountType = strtolower(trim($accountType));
-        $identifier = trim($identifier);
-        if ($identifier === '') {
-            return ['ok' => false, 'message' => 'Please enter your username, email, or Student ID.'];
-        }
-
-        $accountId = null;
-
-        if ($accountType === 'staff') {
-            $row = Database::fetchOne('SELECT id FROM users WHERE username = ? LIMIT 1', [$identifier], 'admission');
-            if ($row) {
-                $accountId = (int) $row['id'];
-            }
-        } elseif ($accountType === 'examinee') {
-            $row = Database::fetchOne('SELECT exmne_id FROM examinee_tbl WHERE exmne_email = ? LIMIT 1', [$identifier], 'exam');
-            if ($row) {
-                $accountId = (int) $row['exmne_id'];
-            }
-        } elseif ($accountType === 'student') {
-            $row = Database::fetchOne('SELECT id, u_birthday FROM student_data WHERE u_card = ? LIMIT 1', [$identifier], 'admission');
-            if ($row) {
-                $storedDob = self::normalizeDate((string) $row['u_birthday']);
-                $inputDob = self::normalizeDate((string) $dob);
-                if ($storedDob === null || $inputDob === null || !hash_equals($storedDob, $inputDob)) {
-                    return ['ok' => false, 'message' => 'Student ID and Date of Birth do not match our records.'];
-                }
-                $accountId = (int) $row['id'];
-            }
-        } else {
-            return ['ok' => false, 'message' => 'Unsupported account type.'];
-        }
-
-        if ($accountId === null) {
-            return ['ok' => false, 'message' => 'No matching account was found.'];
-        }
-
-        $rawToken = bin2hex(random_bytes(32));
-        $tokenHash = hash('sha256', $rawToken);
-        $expiresAt = date('Y-m-d H:i:s', time() + (self::RESET_EXPIRY_MINUTES * 60));
-
-        Database::insert(
-            'INSERT INTO password_resets (account_type, account_id, identifier, token_hash, expires_at, ip_address)
-             VALUES (?, ?, ?, ?, ?, ?)',
-            [
-                $accountType,
-                $accountId,
-                mb_substr($identifier, 0, 190),
-                $tokenHash,
-                $expiresAt,
-                $_SERVER['REMOTE_ADDR'] ?? null,
-            ],
-            'admission'
-        );
-
-        self::logAudit('auth.password_reset_requested', $accountType, (string) $accountId);
-
-        return [
-            'ok'         => true,
-            'message'    => 'Password reset link generated. It is valid for ' . self::RESET_EXPIRY_MINUTES . ' minutes.',
-            'token'      => $rawToken,
-            'expires_at' => $expiresAt,
-        ];
-    }
-
-    /**
-     * Verify a raw password reset token and return its record if valid and unexpired.
-     *
-     * @return array<string, mixed>|null
-     */
-    public static function verifyPasswordResetToken(string $token): ?array
-    {
-        $token = trim($token);
-        if ($token === '' || !ctype_xdigit($token)) {
-            return null;
-        }
-
-        $row = Database::fetchOne(
-            'SELECT * FROM password_resets
-             WHERE token_hash = ? AND used_at IS NULL AND expires_at > NOW()
-             LIMIT 1',
-            [hash('sha256', $token)],
-            'admission'
-        );
-
-        return $row;
-    }
-
-    /**
-     * Complete a password reset using a valid token and update the account with password_hash().
-     *
-     * @return array{ok:bool, message:string}
-     */
-    public static function completePasswordReset(string $token, string $newPassword): array
-    {
-        if (mb_strlen($newPassword) < 6) {
-            return ['ok' => false, 'message' => 'New password must be at least 6 characters long.'];
-        }
-
-        $reset = self::verifyPasswordResetToken($token);
-        if (!$reset) {
-            return ['ok' => false, 'message' => 'This password reset link is invalid or has expired.'];
-        }
-
-        $hash = password_hash($newPassword, PASSWORD_DEFAULT);
-        $type = (string) $reset['account_type'];
-        $accountId = (int) $reset['account_id'];
-
-        if ($type === 'staff') {
-            Database::execute('UPDATE users SET password = ? WHERE id = ?', [$hash, $accountId], 'admission');
-        } elseif ($type === 'examinee') {
-            Database::execute('UPDATE examinee_tbl SET exmne_password = ? WHERE exmne_id = ?', [$hash, $accountId], 'exam');
-        } elseif ($type === 'student') {
-            $existing = Database::fetchOne('SELECT id FROM student_auth WHERE student_data_id = ? LIMIT 1', [$accountId], 'admission');
-            if ($existing) {
-                Database::execute('UPDATE student_auth SET password_hash = ? WHERE id = ?', [$hash, (int) $existing['id']], 'admission');
-            } else {
-                Database::insert(
-                    'INSERT INTO student_auth (student_data_id, u_card, password_hash) VALUES (?, ?, ?)',
-                    [$accountId, (string) $reset['identifier'], $hash],
-                    'admission'
-                );
-            }
-        }
-
-        Database::execute('UPDATE password_resets SET used_at = NOW() WHERE id = ?', [(int) $reset['id']], 'admission');
-        self::logAudit('auth.password_reset_completed', $type, (string) $accountId);
-
-        return ['ok' => true, 'message' => 'Your password has been updated. You can now sign in.'];
     }
 
     /**

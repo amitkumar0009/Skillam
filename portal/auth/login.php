@@ -22,9 +22,6 @@ if (Auth::check()) {
 
 $error = '';
 $success = isset($_GET['logged_out']) ? 'You have been signed out safely.' : '';
-if (isset($_GET['reset']) && $_GET['reset'] === '1') {
-    $success = 'Your password has been reset. Please sign in with your new password.';
-}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::verifyOrAbort();
@@ -106,7 +103,7 @@ render_auth_header('Sign In', 'Sign in to Student, Test, Teacher, Counsellor, or
 </form>
 
 <div class="auth-links">
-    <a href="<?= Response::e(portal_url('auth/forgot-password.php')) ?>">Forgot password?</a>
+    <span style="color:var(--color-text-muted);font-size:var(--text-xs);">Forgot password? Contact an administrator.</span>
     <a href="<?= Response::e(PUBLIC_URL . '/index.php') ?>"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Website</a>
 </div>
 
