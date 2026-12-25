@@ -84,13 +84,27 @@
         img: previewImg ? previewImg.getAttribute('data-img-cabin') : '',
         title: 'Pay After Placement Available',
         desc: 'Cabin Crew, Ground Staff & AO/CS Programs',
-        href: floatLink ? floatLink.getAttribute('data-url-aviation') : '#'
+        href: floatLink ? (floatLink.getAttribute('data-url-cabin') || floatLink.getAttribute('data-url-aviation')) : '#'
       },
       ground: {
         label: 'Airport Ground Staff & AO/CS',
         img: previewImg ? previewImg.getAttribute('data-img-ground') : '',
         title: 'Airport Operations & Customer Service',
         desc: 'Check-in, Boarding, Security & Hospitality',
+        href: floatLink ? (floatLink.getAttribute('data-url-ground') || floatLink.getAttribute('data-url-aviation')) : '#'
+      },
+      aocs: {
+        label: 'AO/CS & Airline Hospitality',
+        img: previewImg ? previewImg.getAttribute('data-img-aocs') : '',
+        title: 'Airport Operations & Customer Service',
+        desc: 'Ticketing, Security & Passenger Assistance',
+        href: floatLink ? (floatLink.getAttribute('data-url-aocs') || floatLink.getAttribute('data-url-aviation')) : '#'
+      },
+      aviation: {
+        label: 'Complete Aviation Training',
+        img: previewImg ? previewImg.getAttribute('data-img-aviation') : '',
+        title: 'Flagship Aviation Program',
+        desc: 'In-flight Safety, Grooming & Placement Support',
         href: floatLink ? floatLink.getAttribute('data-url-aviation') : '#'
       },
       english: {

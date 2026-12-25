@@ -9,7 +9,7 @@ require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
 $pageTitle       = 'Aviation Training | Skillam EdTech';
 $pageDescription = 'Skillam Aviation offers Cabin Crew, Ground Staff, and AO/CS Training in New Delhi & Kanpur with grooming, safety drills, and placement assistance.';
-$activeNav       = 'courses';
+$activeNav       = 'aviation';
 
 $allCourses      = skillam_courses();
 $aviationSlugs   = ['aviation-training', 'cabin-crew', 'ground-staff', 'aocs'];

@@ -7,9 +7,9 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
-$pageTitle       = 'English Language | Skillam EdTech';
+$pageTitle       = 'English Communication | Skillam EdTech';
 $pageDescription = 'Speak English confidently with Skillam EdTech: Spoken English, Business English, IELTS Prep, and Personality Development.';
-$activeNav       = 'courses';
+$activeNav       = 'english';
 
 $course  = skillam_courses()['english-language'];
 $batches = skillam_get_upcoming_batches('english', 3);

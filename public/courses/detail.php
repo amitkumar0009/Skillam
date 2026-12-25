@@ -17,7 +17,7 @@ $batches  = skillam_get_upcoming_batches($selected['category'], 4);
 
 $pageTitle       = $selected['title'] . ' | Course Details & Comparison | Skillam EdTech';
 $pageDescription = $selected['short_desc'];
-$activeNav       = 'courses';
+$activeNav       = $selected['category'] ?? 'aviation';
 
 require dirname(__DIR__) . '/includes/header.php';
 ?>

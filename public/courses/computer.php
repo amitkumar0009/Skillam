@@ -9,7 +9,7 @@ require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
 $pageTitle       = 'Computer Courses | Skillam EdTech';
 $pageDescription = 'Basic and Advanced Computer Training at Skillam EdTech: MS Office, Excel, Digital Literacy, Programming, Networking, and Practical Lab sessions.';
-$activeNav       = 'courses';
+$activeNav       = 'computer';
 
 $allCourses = skillam_courses();
 $basic      = $allCourses['basic-computer'];

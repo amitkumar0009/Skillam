@@ -7,19 +7,20 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
-$pageTitle       = 'Skillam EdTech | Aviation, Cabin Crew, Spoken English & Computer Training';
-$pageDescription = 'Skillam EdTech is a career-focused institute in Delhi and Kanpur offering Aviation Training, Cabin Crew, Ground Staff, AO/CS, Spoken English, Personality Development, and Computer Courses.';
+$pageTitle       = 'Skillam EdTech | Aviation, Cabin Crew, Ground Staff & AO/CS Training';
+$pageDescription = 'Skillam Aviation Academy in Delhi and Kanpur offers Cabin Crew, Ground Staff, and AO/CS Training with grooming, safety drills, and placement assistance.';
 $activeNav       = 'home';
 
-$heroCms      = skillam_cms_section('home', 'hero');
-$stats        = skillam_stats();
-$courses      = skillam_courses();
-$faculty      = skillam_faculty();
-$airlines     = skillam_airlines();
-$testimonials = skillam_testimonials();
-$galleryPreview = array_slice(skillam_gallery_items(), 0, 8);
-$batches      = skillam_get_upcoming_batches(null, 3);
-$faqs         = array_slice(skillam_faqs('all'), 0, 6);
+$heroCms         = skillam_cms_section('home', 'hero');
+$stats           = skillam_stats();
+$courses         = skillam_courses();
+$aviationCourses = array_filter($courses, static fn (array $c): bool => ($c['category'] ?? '') === 'aviation');
+$faculty         = skillam_faculty();
+$airlines        = skillam_airlines();
+$testimonials    = skillam_testimonials();
+$galleryPreview  = array_slice(skillam_gallery_items(), 0, 8);
+$batches         = skillam_get_upcoming_batches('aviation', 3);
+$faqs            = array_slice(skillam_faqs('aviation'), 0, 6);
 
 $nextBatchDate = null;
 foreach ($batches as $b) {
@@ -38,26 +39,26 @@ require __DIR__ . '/includes/header.php';
                 <div>
                     <div class="pub-hero-badge">
                         <i class="fas fa-plane-departure"></i>
-                        <span><?= Response::e($heroCms['subtitle'] ?? 'Aviation, Spoken English & Computer Training Institute') ?></span>
+                        <span><?= Response::e($heroCms['subtitle'] ?? 'Skillam Aviation Academy — Cabin Crew, Ground Staff & AO/CS') ?></span>
                     </div>
                     <h1 class="pub-hero-title">
                         <?= Response::e($heroCms['title'] ?? 'Give Wings to Your Career in') ?> <br>
                         <span class="pub-hero-rotator" id="heroRotator">Cabin Crew &amp; Air Hostess</span>
                     </h1>
                     <p class="pub-hero-desc">
-                        <?= Response::e($heroCms['body'] ?? 'Skillam EdTech prepares ambitious learners in Delhi & Kanpur with practical aviation training, fluent English communication, grooming, interview preparation, and dedicated placement assistance.') ?>
+                        <?= Response::e($heroCms['body'] ?? 'Skillam Aviation prepares ambitious learners in Delhi & Kanpur with practical cabin crew and ground staff training, grooming, interview preparation, and dedicated airline placement assistance.') ?>
                     </p>
                     <div class="pub-hero-ctas">
-                        <a href="#courses" class="btn btn-gold"><i class="fas fa-compass"></i> Explore Courses</a>
+                        <a href="#courses" class="btn btn-gold"><i class="fas fa-compass"></i> Explore Aviation Courses</a>
                         <a href="#contact" class="btn btn-outline-light"><i class="fas fa-graduation-cap"></i> Apply for Admission</a>
                         <a href="<?= Response::e(skillam_url('portal/student/')) ?>" class="btn btn-outline-light"><i class="fas fa-user-graduate"></i> Student Portal</a>
                     </div>
 
-                    <div class="pub-hero-tracks" role="group" aria-label="Interactive Course Tracks">
+                    <div class="pub-hero-tracks" role="group" aria-label="Interactive Aviation Tracks">
                         <button type="button" class="pub-track-btn is-active" data-track="cabin"><i class="fas fa-plane"></i> Cabin Crew</button>
                         <button type="button" class="pub-track-btn" data-track="ground"><i class="fas fa-building"></i> Ground Staff</button>
-                        <button type="button" class="pub-track-btn" data-track="english"><i class="fas fa-comments"></i> Spoken English</button>
-                        <button type="button" class="pub-track-btn" data-track="computer"><i class="fas fa-laptop-code"></i> Computer &amp; IT</button>
+                        <button type="button" class="pub-track-btn" data-track="aocs"><i class="fas fa-headset"></i> AO/CS Training</button>
+                        <button type="button" class="pub-track-btn" data-track="aviation"><i class="fas fa-award"></i> Aviation Program</button>
                     </div>
                 </div>
 
@@ -67,8 +68,8 @@ require __DIR__ . '/includes/header.php';
                         src="<?= Response::e(skillam_url($heroCms['media_path'] ?? 'images/front Air h.webp')) ?>"
                         data-img-cabin="<?= Response::e(skillam_url('images/front Air h.webp')) ?>"
                         data-img-ground="<?= Response::e(skillam_url('images/aviation2.webp')) ?>"
-                        data-img-english="<?= Response::e(skillam_url('images/english.webp')) ?>"
-                        data-img-computer="<?= Response::e(skillam_url('images/computer.webp')) ?>"
+                        data-img-aocs="<?= Response::e(skillam_url('images/aviation6.webp')) ?>"
+                        data-img-aviation="<?= Response::e(skillam_url('images/aviation.webp')) ?>"
                         alt="Skillam Aviation and Career Training"
                     >
                     <div class="pub-hero-float">
@@ -80,8 +81,9 @@ require __DIR__ . '/includes/header.php';
                             id="heroFloatLink"
                             href="<?= Response::e(public_url('courses/aviation.php')) ?>"
                             data-url-aviation="<?= Response::e(public_url('courses/aviation.php')) ?>"
-                            data-url-english="<?= Response::e(public_url('courses/english.php')) ?>"
-                            data-url-computer="<?= Response::e(public_url('courses/computer.php')) ?>"
+                            data-url-cabin="<?= Response::e(public_url('courses/detail.php?course=cabin-crew')) ?>"
+                            data-url-ground="<?= Response::e(public_url('courses/detail.php?course=ground-staff')) ?>"
+                            data-url-aocs="<?= Response::e(public_url('courses/detail.php?course=aocs')) ?>"
                             class="btn btn-primary btn-sm"
                         >Details</a>
                     </div>
@@ -94,8 +96,8 @@ require __DIR__ . '/includes/header.php';
             <div class="pub-ticker-track">
                 <span class="pub-ticker-item"><i class="fas fa-plane"></i> <strong>Skillam Aviation:</strong> Cabin Crew, Ground Staff &amp; AO/CS Admissions Open</span>
                 <span class="pub-ticker-item"><i class="fas fa-award"></i> <strong>Pay After Placement:</strong> Available on Eligible Aviation Programs</span>
-                <span class="pub-ticker-item"><i class="fas fa-comments"></i> <strong>Spoken English &amp; Personality Development:</strong> Offline Batches in Delhi &amp; Kanpur</span>
-                <span class="pub-ticker-item"><i class="fas fa-laptop-code"></i> <strong>Basic &amp; Advanced Computer:</strong> 100% Practical Lab Sessions</span>
+                <span class="pub-ticker-item"><i class="fas fa-user-tie"></i> <strong>Airline Grooming &amp; Mock Interviews:</strong> Offline Batches in Delhi &amp; Kanpur</span>
+                <span class="pub-ticker-item"><i class="fas fa-shield-alt"></i> <strong>In-Flight Safety &amp; Airport Operations:</strong> 100% Practical Training</span>
                 <span class="pub-ticker-item"><i class="fas fa-plane"></i> <strong>Skillam Aviation:</strong> Cabin Crew, Ground Staff &amp; AO/CS Admissions Open</span>
                 <span class="pub-ticker-item"><i class="fas fa-award"></i> <strong>Pay After Placement:</strong> Available on Eligible Aviation Programs</span>
             </div>
@@ -118,24 +120,17 @@ require __DIR__ . '/includes/header.php';
             </div>
         </section>
 
-        <!-- Interactive Course Tracks -->
+        <!-- Aviation Career Programs -->
         <section id="courses" class="pub-section">
             <div class="container">
                 <div class="pub-section-head">
-                    <span class="pub-eyebrow"><i class="fas fa-book-open"></i> Career Programs</span>
-                    <h2 class="pub-title">Our Specialized <span>Training Courses</span></h2>
-                    <p class="pub-subtitle">Industry-aligned offline programs in Aviation, Spoken English, and Computer Skills.</p>
+                    <span class="pub-eyebrow"><i class="fas fa-plane"></i> Aviation Academy</span>
+                    <h2 class="pub-title">Our Specialized <span>Aviation Programs</span></h2>
+                    <p class="pub-subtitle">Industry-aligned offline aviation programs in Cabin Crew, Ground Staff, and Airport Operations (AO/CS).</p>
                 </div>
 
-                <div class="pub-tabs" data-filter-group="courses" data-target="#homeCoursesGrid .pub-course-card" role="group" aria-label="Filter Courses">
-                    <button type="button" class="pub-tab-btn is-active" data-course-cat="all">All Courses (7)</button>
-                    <button type="button" class="pub-tab-btn" data-course-cat="aviation">Aviation (4)</button>
-                    <button type="button" class="pub-tab-btn" data-course-cat="english">English (1)</button>
-                    <button type="button" class="pub-tab-btn" data-course-cat="computer">Computer &amp; IT (2)</button>
-                </div>
-
-                <div class="pub-grid-3" id="homeCoursesGrid">
-                    <?php foreach ($courses as $course): ?>
+                <div class="pub-grid-2" id="homeCoursesGrid">
+                    <?php foreach ($aviationCourses as $course): ?>
                         <article class="pub-course-card" data-course-cat="<?= Response::e($course['category']) ?>">
                             <div class="pub-course-media">
                                 <img src="<?= Response::e(skillam_url($course['image'])) ?>" alt="<?= Response::e($course['title']) ?>" loading="lazy">
@@ -270,7 +265,7 @@ require __DIR__ . '/includes/header.php';
                         </span>
                         <h2 style="color: var(--color-white); font-family: var(--font-serif);">Reserve Your Seat for the Next Batch</h2>
                         <p style="color: var(--color-beige);">
-                            Admissions open for Cabin Crew, Ground Staff, AO/CS, Spoken English, and Computer Training at our Delhi &amp; Kanpur centres.
+                            Admissions open for Cabin Crew, Ground Staff, and AO/CS Training at our Delhi &amp; Kanpur centres.
                         </p>
                         <div class="stack-sm" style="margin-bottom: var(--space-5);">
                             <?php foreach ($batches as $batch): ?>

@@ -5,7 +5,7 @@
  * Expected optional variables before include:
  *   $pageTitle       (string)
  *   $pageDescription (string)
- *   $activeNav       (string: 'home'|'about'|'courses'|'gallery'|'stories'|'faqs'|'contact')
+ *   $activeNav       (string: 'home'|'about'|'aviation'|'english'|'computer'|'gallery'|'stories'|'faqs'|'contact')
  */
 
 declare(strict_types=1);
@@ -59,29 +59,45 @@ $activeNav       = $activeNav ?? 'home';
                     <li><a class="pub-nav-link <?= $activeNav === 'home' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('index.php')) ?>">Home</a></li>
                     <li><a class="pub-nav-link <?= $activeNav === 'about' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('about.php')) ?>">About Us</a></li>
                     <li class="pub-nav-dropdown">
-                        <button type="button" class="pub-nav-link <?= $activeNav === 'courses' ? 'is-active' : '' ?>" aria-expanded="false" aria-haspopup="true">
-                            Courses <i class="fas fa-chevron-down pub-caret"></i>
-                        </button>
+                        <a class="pub-nav-link <?= $activeNav === 'aviation' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('courses/aviation.php')) ?>" aria-expanded="false" aria-haspopup="true">
+                            Aviation <i class="fas fa-chevron-down pub-caret"></i>
+                        </a>
                         <ul class="pub-dropdown-menu">
                             <li class="pub-dropdown-label">Aviation Programs</li>
                             <li><a href="<?= Response::e(public_url('courses/aviation.php')) ?>">All Aviation Courses</a></li>
                             <li><a href="<?= Response::e(public_url('courses/detail.php?course=cabin-crew')) ?>">Cabin Crew Training</a></li>
                             <li><a href="<?= Response::e(public_url('courses/detail.php?course=ground-staff')) ?>">Ground Staff Training</a></li>
                             <li><a href="<?= Response::e(public_url('courses/detail.php?course=aocs')) ?>">AO/CS Training</a></li>
-                            <li class="pub-dropdown-label">Language &amp; IT</li>
-                            <li><a href="<?= Response::e(public_url('courses/english.php')) ?>">English Language</a></li>
-                            <li><a href="<?= Response::e(public_url('courses/computer.php')) ?>">Computer Courses (Basic &amp; Adv.)</a></li>
-                            <li class="pub-dropdown-label">Compare &amp; Apply</li>
-                            <li><a href="<?= Response::e(public_url('courses/detail.php#eligibility-checker')) ?>">Eligibility Checker</a></li>
-                            <li><a href="<?= Response::e(public_url('courses/detail.php#compare')) ?>">Course Comparison Tool</a></li>
-                            <li><a href="<?= Response::e(public_url('apply.php')) ?>">Online Admission Form</a></li>
-                            <li><a href="<?= Response::e(public_url('track-application.php')) ?>">Track Application Status</a></li>
+                            <li class="pub-dropdown-label">Tools &amp; Apply</li>
+                            <li><a href="<?= Response::e(public_url('courses/detail.php?course=cabin-crew#eligibility-checker')) ?>">Eligibility Checker</a></li>
+                            <li><a href="<?= Response::e(public_url('courses/detail.php?course=cabin-crew#compare')) ?>">Compare Aviation Courses</a></li>
+                            <li><a href="<?= Response::e(public_url('apply.php?course=cabin-crew')) ?>">Apply for Aviation</a></li>
+                        </ul>
+                    </li>
+                    <li class="pub-nav-dropdown">
+                        <a class="pub-nav-link <?= $activeNav === 'english' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('courses/english.php')) ?>" aria-expanded="false" aria-haspopup="true">
+                            Language <i class="fas fa-chevron-down pub-caret"></i>
+                        </a>
+                        <ul class="pub-dropdown-menu">
+                            <li class="pub-dropdown-label">English Programs</li>
+                            <li><a href="<?= Response::e(public_url('courses/english.php')) ?>">Spoken English &amp; Fluency</a></li>
+                            <li><a href="<?= Response::e(public_url('courses/detail.php?course=english-language')) ?>">Course Details &amp; Syllabus</a></li>
+                            <li><a href="<?= Response::e(public_url('apply.php?course=english-language')) ?>">Apply for English</a></li>
+                        </ul>
+                    </li>
+                    <li class="pub-nav-dropdown">
+                        <a class="pub-nav-link <?= $activeNav === 'computer' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('courses/computer.php')) ?>" aria-expanded="false" aria-haspopup="true">
+                            Computer <i class="fas fa-chevron-down pub-caret"></i>
+                        </a>
+                        <ul class="pub-dropdown-menu">
+                            <li class="pub-dropdown-label">Computer &amp; IT</li>
+                            <li><a href="<?= Response::e(public_url('courses/computer.php')) ?>">All Computer Courses</a></li>
+                            <li><a href="<?= Response::e(public_url('courses/detail.php?course=basic-computer')) ?>">Basic Computer Training</a></li>
+                            <li><a href="<?= Response::e(public_url('courses/detail.php?course=advanced-computer')) ?>">Advanced Computer Training</a></li>
+                            <li><a href="<?= Response::e(public_url('apply.php?course=basic-computer')) ?>">Apply for Computer</a></li>
                         </ul>
                     </li>
                     <li><a class="pub-nav-link <?= $activeNav === 'gallery' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('gallery.php')) ?>">Gallery</a></li>
-                    <li><a class="pub-nav-link <?= $activeNav === 'stories' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('success-stories.php')) ?>">Success Stories</a></li>
-                    <li><a class="pub-nav-link <?= $activeNav === 'faqs' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('faqs.php')) ?>">FAQs</a></li>
-                    <li><a class="pub-nav-link <?= $activeNav === 'contact' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('contact.php')) ?>">Contact</a></li>
                 </ul>
             </nav>
 
@@ -112,20 +128,28 @@ $activeNav       = $activeNav ?? 'home';
             <a class="pub-drawer-link <?= $activeNav === 'about' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('about.php')) ?>">About Us</a>
 
             <div class="pub-drawer-group">
-                <div class="pub-drawer-group-title">Courses</div>
-                <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/aviation.php')) ?>">Aviation Training</a>
+                <div class="pub-drawer-group-title">Aviation</div>
+                <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/aviation.php')) ?>">All Aviation Courses</a>
                 <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/detail.php?course=cabin-crew')) ?>">Cabin Crew Training</a>
                 <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/detail.php?course=ground-staff')) ?>">Ground Staff Training</a>
                 <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/detail.php?course=aocs')) ?>">AO/CS Training</a>
-                <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/english.php')) ?>">English Language</a>
-                <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/computer.php')) ?>">Computer Courses</a>
-                <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/detail.php')) ?>">Compare All Courses</a>
+            </div>
+
+            <div class="pub-drawer-group">
+                <div class="pub-drawer-group-title">Language</div>
+                <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/english.php')) ?>">Spoken English &amp; Fluency</a>
+                <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/detail.php?course=english-language')) ?>">Course Details &amp; Syllabus</a>
+                <a class="pub-drawer-sublink" href="<?= Response::e(public_url('apply.php?course=english-language')) ?>">Apply for English</a>
+            </div>
+
+            <div class="pub-drawer-group">
+                <div class="pub-drawer-group-title">Computer</div>
+                <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/computer.php')) ?>">All Computer Courses</a>
+                <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/detail.php?course=basic-computer')) ?>">Basic Computer</a>
+                <a class="pub-drawer-sublink" href="<?= Response::e(public_url('courses/detail.php?course=advanced-computer')) ?>">Advanced Computer</a>
             </div>
 
             <a class="pub-drawer-link <?= $activeNav === 'gallery' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('gallery.php')) ?>">Gallery</a>
-            <a class="pub-drawer-link <?= $activeNav === 'stories' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('success-stories.php')) ?>">Success Stories</a>
-            <a class="pub-drawer-link <?= $activeNav === 'faqs' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('faqs.php')) ?>">FAQs</a>
-            <a class="pub-drawer-link <?= $activeNav === 'contact' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('contact.php')) ?>">Contact Us</a>
 
             <div class="pub-drawer-group" style="margin-top: var(--space-4);">
                 <div class="pub-drawer-group-title">Portal</div>
