@@ -25,14 +25,78 @@ $highlights = [
 ];
 
 $careers = [
-    'Cabin Crew / Air Hostess',
-    'Airport Ground Staff',
-    'Aviation & Hotel Hospitality',
-    'Ticketing Specialist',
-    'Airline Customer Service',
-    'VIP Lounge Coordinator',
-    'Airport Security Officer',
-    'Check-in Executive',
+    [
+        'title'       => 'Cabin Crew / Air Hostess',
+        'icon'        => 'fa-plane-up',
+        'tag'         => 'In-Flight',
+        'environment' => 'Domestic & International Flights',
+        'summary'     => 'Lead in-flight hospitality, passenger safety briefings, emergency readiness, and premium cabin service.',
+        'skills'      => ['Safety & Evacuation', 'Grooming & Poise', 'In-Flight Service'],
+        'course'      => 'Cabin Crew Training',
+    ],
+    [
+        'title'       => 'Airport Ground Staff',
+        'icon'        => 'fa-luggage-cart',
+        'tag'         => 'Terminal Ops',
+        'environment' => 'Airport Terminals & Gates',
+        'summary'     => 'Coordinate seamless passenger boarding, baggage handling, ramp communication, and flight turnaround.',
+        'skills'      => ['Boarding Control', 'Baggage Handling', 'Passenger Assist'],
+        'course'      => 'Ground Staff Training',
+    ],
+    [
+        'title'       => 'Aviation & Hotel Hospitality',
+        'icon'        => 'fa-concierge-bell',
+        'tag'         => 'Hospitality',
+        'environment' => 'Airlines & 5-Star Hotels',
+        'summary'     => 'Deliver world-class guest relations, etiquette, and front-office excellence across aviation and luxury hospitality.',
+        'skills'      => ['Guest Relations', 'Etiquette & Tone', 'VIP Protocol'],
+        'course'      => 'Aviation & Hospitality',
+    ],
+    [
+        'title'       => 'Ticketing Specialist',
+        'icon'        => 'fa-ticket',
+        'tag'         => 'Reservations',
+        'environment' => 'Airline Desks & Travel Hubs',
+        'summary'     => 'Manage flight reservations, fare rules, itinerary changes, and GDS/CRS booking workflows accurately.',
+        'skills'      => ['GDS / CRS Basics', 'Fare Calculation', 'Re-issuance'],
+        'course'      => 'Ground Staff Training',
+    ],
+    [
+        'title'       => 'Airline Customer Service',
+        'icon'        => 'fa-headset',
+        'tag'         => 'Guest Care',
+        'environment' => 'Airport & Support Centers',
+        'summary'     => 'Resolve traveler queries, handle priority requests, and represent the airline brand with calm confidence.',
+        'skills'      => ['Conflict Resolution', 'Spoken English', 'Service Recovery'],
+        'course'      => 'Ground Staff Training',
+    ],
+    [
+        'title'       => 'VIP Lounge Coordinator',
+        'icon'        => 'fa-crown',
+        'tag'         => 'Executive Lounge',
+        'environment' => 'First & Business Class Lounges',
+        'summary'     => 'Curate bespoke pre-flight experiences for business travelers, diplomats, and frequent-flyer guests.',
+        'skills'      => ['Luxury Hosting', 'Executive Etiquette', 'Lounge Ops'],
+        'course'      => 'Aviation & Hospitality',
+    ],
+    [
+        'title'       => 'Airport Security Officer',
+        'icon'        => 'fa-shield-halved',
+        'tag'         => 'Aviation Safety',
+        'environment' => 'Terminal Screening & Airside',
+        'summary'     => 'Uphold strict aviation compliance, passenger screening protocols, and vigilant terminal safety standards.',
+        'skills'      => ['AVSEC Awareness', 'Threat Screening', 'Situational Alertness'],
+        'course'      => 'Ground Staff Training',
+    ],
+    [
+        'title'       => 'Check-in Executive',
+        'icon'        => 'fa-id-badge',
+        'tag'         => 'Frontline Desk',
+        'environment' => 'Departure Check-in Counters',
+        'summary'     => 'Verify travel documents, issue boarding passes, manage seat upgrades, and welcome passengers at departure.',
+        'skills'      => ['Document Verification', 'DCS Check-in', 'Queue Management'],
+        'course'      => 'Ground Staff Training',
+    ],
 ];
 
 $photos = [
@@ -146,26 +210,70 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <!-- Career Opportunities & Airlines -->
-        <section class="pub-section pub-section--beige">
+        <section class="pub-section pub-section--beige av-careers-section">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-briefcase"></i> Aviation Careers</span>
                     <h2 class="pub-title">Career <span>Opportunities</span></h2>
-                </div>
-                <div class="cat-career-grid">
-                    <?php foreach ($careers as $career): ?>
-                        <div class="cat-career-item cat-reveal">
-                            <i class="fas fa-check-circle"></i>
-                            <span><?= Response::e($career) ?></span>
-                        </div>
-                    <?php endforeach; ?>
+                    <p class="pub-subtitle">Explore top hiring airlines and the high-growth aviation roles Skillam prepares you for.</p>
                 </div>
 
-                <div class="pub-airlines">
-                    <?php foreach ($airlines as $airline): ?>
-                        <div class="pub-airline-item">
-                            <img src="<?= Response::e(skillam_url($airline['logo'])) ?>" alt="<?= Response::e($airline['name']) ?>" loading="lazy" decoding="async">
+                <div class="av-airlines-showcase js-av-airlines">
+                    <div class="av-airlines-header">
+                        <div class="av-airlines-label">
+                            <i class="fas fa-plane-departure" aria-hidden="true"></i>
+                            <span>Leading Hiring &amp; Partner Airlines</span>
                         </div>
+                        <div class="av-airlines-nav" aria-label="Scroll airlines">
+                            <button type="button" class="av-airlines-nav-btn js-av-airlines-prev" aria-label="Previous airlines">
+                                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                            </button>
+                            <button type="button" class="av-airlines-nav-btn js-av-airlines-next" aria-label="Next airlines">
+                                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="av-airlines-scroller js-av-airlines-scroller" tabindex="0" role="region" aria-label="Partner airlines list">
+                        <?php foreach ($airlines as $idx => $airline): ?>
+                            <a
+                                class="av-airline-card cat-reveal"
+                                style="--stagger: <?= $idx ?>;"
+                                href="<?= Response::e($airline['url'] ?? '#') ?>"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="<?= Response::e($airline['name']) ?>"
+                            >
+                                <div class="av-airline-logo-box">
+                                    <img src="<?= Response::e(skillam_url($airline['logo'])) ?>" alt="<?= Response::e($airline['name']) ?>" loading="lazy" decoding="async">
+                                </div>
+                                <span class="av-airline-name"><?= Response::e($airline['name']) ?></span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+
+                <div class="av-career-list av-career-list--full">
+                    <?php foreach ($careers as $idx => $career): ?>
+                        <button
+                            type="button"
+                            class="av-career-btn cat-reveal js-enquire-btn"
+                            style="--stagger: <?= $idx ?>;"
+                            data-category="aviation"
+                            data-course="<?= Response::e($career['course']) ?>"
+                            title="Enquire about <?= Response::e($career['title']) ?>"
+                        >
+                            <span class="av-career-btn-icon" aria-hidden="true">
+                                <i class="fas <?= Response::e($career['icon']) ?>"></i>
+                            </span>
+                            <span class="av-career-btn-body">
+                                <span class="av-career-btn-title"><?= Response::e($career['title']) ?></span>
+                                <span class="av-career-btn-tag"><?= Response::e($career['tag']) ?> &bull; Enquire</span>
+                            </span>
+                            <span class="av-career-btn-arrow" aria-hidden="true">
+                                <i class="fas fa-arrow-right"></i>
+                            </span>
+                        </button>
                     <?php endforeach; ?>
                 </div>
             </div>

@@ -11,7 +11,6 @@ $pageTitle       = 'About Us | Skillam';
 $pageDescription = 'Learn about Skillam, our vision, mission, training team, and achievements across New Delhi and Kanpur.';
 $activeNav       = 'about';
 
-$faculty = skillam_faculty();
 $stats   = skillam_stats();
 
 require __DIR__ . '/includes/header.php';
@@ -67,27 +66,6 @@ require __DIR__ . '/includes/header.php';
                             </div>
                             <div class="pub-stat-value"><?= Response::e((string) $stat['display']) ?></div>
                             <div class="pub-stat-label"><?= Response::e((string) $stat['label']) ?></div>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </section>
-
-        <section id="faculty" class="pub-section">
-            <div class="container">
-                <div class="pub-section-head">
-                    <span class="pub-eyebrow"><i class="fas fa-chalkboard-teacher"></i> Our Team</span>
-                    <h2 class="pub-title">Meet Our <span>Trainers &amp; Mentors</span></h2>
-                    <p class="pub-subtitle">Dedicated instructors helping students build confidence and job-ready skills.</p>
-                </div>
-
-                <div class="pub-grid-4">
-                    <?php foreach ($faculty as $member): ?>
-                        <div class="card pub-faculty-card">
-                            <img class="pub-faculty-avatar" src="<?= Response::e(skillam_url($member['image'])) ?>" alt="<?= Response::e($member['name']) ?>" loading="lazy">
-                            <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-1);"><?= Response::e($member['name']) ?></h3>
-                            <span class="badge badge-wine" style="margin-bottom: var(--space-2);"><?= Response::e($member['role']) ?></span>
-                            <p class="form-hint" style="margin: 0; font-size: var(--text-xs);"><?= Response::e($member['bio']) ?></p>
                         </div>
                     <?php endforeach; ?>
                 </div>

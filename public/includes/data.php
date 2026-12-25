@@ -186,12 +186,16 @@ function skillam_stats(): array
 function skillam_airlines(): array
 {
     return [
-        ['name' => 'IndiGo',        'logo' => 'images/Indigo.webp',        'url' => 'https://www.goindigo.in/'],
-        ['name' => 'Emirates',      'logo' => 'images/Emirates.webp',      'url' => 'https://www.emirates.com/'],
-        ['name' => 'Qatar Airways', 'logo' => 'images/Qatar Airways.webp', 'url' => 'https://www.qatarairways.com/'],
-        ['name' => 'SpiceJet',      'logo' => 'images/SpiceJet.webp',      'url' => 'https://www.spicejet.com/'],
-        ['name' => 'Lufthansa',     'logo' => 'images/lufthansa.webp',     'url' => 'https://www.lufthansa.com/'],
-        ['name' => 'Air India',     'logo' => 'images/air india.webp',     'url' => 'https://www.airindia.com/'],
+        ['name' => 'IndiGo',             'logo' => 'images/Indigo.webp',                     'url' => 'https://www.goindigo.in/'],
+        ['name' => 'Emirates',           'logo' => 'images/Emirates.webp',                   'url' => 'https://www.emirates.com/'],
+        ['name' => 'Qatar Airways',      'logo' => 'images/Qatar Airways.webp',              'url' => 'https://www.qatarairways.com/'],
+        ['name' => 'SpiceJet',           'logo' => 'images/SpiceJet.webp',                   'url' => 'https://www.spicejet.com/'],
+        ['name' => 'Lufthansa',          'logo' => 'images/lufthansa.webp',                  'url' => 'https://www.lufthansa.com/'],
+        ['name' => 'Air India',          'logo' => 'images/air india.webp',                  'url' => 'https://www.airindia.com/'],
+        ['name' => 'Air India SATS',     'logo' => 'images/AIR INDIA SATS NEW LOGO.png',     'url' => 'https://www.aisats.in/'],
+        ['name' => 'Akasa Air',          'logo' => 'images/Akasa-Air-Logo.png',              'url' => 'https://www.akasaair.com/'],
+        ['name' => 'Etihad Airways',     'logo' => 'images/Etihad-Airways-Logo.jpg.jpeg',    'url' => 'https://www.etihad.com/'],
+        ['name' => 'Singapore Airlines', 'logo' => 'images/Singapore-Airlines-logo.jpg.jpeg','url' => 'https://www.singaporeair.com/'],
     ];
 }
 

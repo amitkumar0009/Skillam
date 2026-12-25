@@ -17,6 +17,7 @@
     initGallery();
     initEnquiryForms();
     initEnquireButtons();
+    initAviationCareers();
     initScrollReveal();
   });
 
@@ -450,6 +451,69 @@
         if (nameInput) {
           setTimeout(function () { nameInput.focus({ preventScroll: true }); }, 450);
         }
+      }
+    });
+  }
+
+  function initAviationCareers() {
+    const wrap = document.querySelector('.js-av-airlines');
+    if (!wrap) return;
+
+    const scroller = wrap.querySelector('.js-av-airlines-scroller');
+    const prevBtn = wrap.querySelector('.js-av-airlines-prev');
+    const nextBtn = wrap.querySelector('.js-av-airlines-next');
+    if (!scroller) return;
+
+    function updateNavState() {
+      const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+      if (prevBtn) prevBtn.disabled = scroller.scrollLeft <= 4;
+      if (nextBtn) nextBtn.disabled = scroller.scrollLeft >= maxScroll - 4;
+    }
+
+    function scrollByStep(dir) {
+      const step = Math.max(240, Math.round(scroller.clientWidth * 0.65));
+      scroller.scrollBy({ left: dir * step, behavior: 'smooth' });
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', function () { scrollByStep(-1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { scrollByStep(1); });
+
+    scroller.addEventListener('scroll', updateNavState, { passive: true });
+    window.addEventListener('resize', updateNavState);
+    updateNavState();
+
+    // Drag-to-scroll on desktop mouse
+    let isDown = false;
+    let startX = 0;
+    let startScroll = 0;
+    let dragged = false;
+
+    scroller.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      isDown = true;
+      dragged = false;
+      startX = e.pageX;
+      startScroll = scroller.scrollLeft;
+      scroller.classList.add('is-dragging');
+    });
+
+    window.addEventListener('mousemove', function (e) {
+      if (!isDown) return;
+      const dx = e.pageX - startX;
+      if (Math.abs(dx) > 5) dragged = true;
+      scroller.scrollLeft = startScroll - dx;
+    });
+
+    window.addEventListener('mouseup', function () {
+      if (!isDown) return;
+      isDown = false;
+      scroller.classList.remove('is-dragging');
+    });
+
+    scroller.addEventListener('click', function (e) {
+      if (dragged) {
+        e.preventDefault();
+        dragged = false;
       }
     });
   }

@@ -15,7 +15,6 @@ $heroCms         = skillam_cms_section('home', 'hero');
 $stats           = skillam_stats();
 $courses         = skillam_courses();
 $aviationCourses = array_filter($courses, static fn (array $c): bool => ($c['category'] ?? '') === 'aviation');
-$faculty         = skillam_faculty();
 $airlines        = skillam_airlines();
 $testimonials    = skillam_testimonials();
 $galleryPreview  = array_slice(skillam_gallery_items(), 0, 8);
@@ -200,31 +199,6 @@ require __DIR__ . '/includes/header.php';
                             Your browser does not support the video tag.
                         </video>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Faculty Section -->
-        <section class="pub-section">
-            <div class="container">
-                <div class="pub-section-head">
-                    <span class="pub-eyebrow"><i class="fas fa-users"></i> Training Team</span>
-                    <h2 class="pub-title">Meet Our <span>Trainers &amp; Mentors</span></h2>
-                    <p class="pub-subtitle">Dedicated instructors guiding learners in aviation, English communication, personality development, and IT.</p>
-                </div>
-
-                <div class="pub-grid-4">
-                    <?php foreach (array_slice($faculty, 0, 4) as $member): ?>
-                        <div class="card pub-faculty-card">
-                            <img class="pub-faculty-avatar" src="<?= Response::e(skillam_url($member['image'])) ?>" alt="<?= Response::e($member['name']) ?>" loading="lazy">
-                            <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-1);"><?= Response::e($member['name']) ?></h3>
-                            <span class="badge badge-wine" style="margin-bottom: var(--space-2);"><?= Response::e($member['role']) ?></span>
-                            <p class="form-hint" style="margin: 0; font-size: var(--text-xs);"><?= Response::e($member['bio']) ?></p>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-                <div style="text-align: center; margin-top: var(--space-6);">
-                    <a href="<?= Response::e(public_url('about.php#faculty')) ?>" class="btn btn-outline btn-sm">View Full Training Team</a>
                 </div>
             </div>
         </section>
