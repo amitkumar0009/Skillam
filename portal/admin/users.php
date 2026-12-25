@@ -387,6 +387,32 @@ admin_render_header('Users & Role Management', 'users');
     justify-content: flex-end;
     padding-top: 0.5rem;
 }
+
+.u-pw-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+}
+
+.u-pw-chip {
+    border: 1px dashed var(--color-border-strong);
+    background: var(--color-light-beige);
+    color: var(--color-deep-wine);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    padding: 0.25rem 0.55rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all var(--duration-fast);
+}
+
+.u-pw-chip:hover {
+    border-color: var(--color-wine);
+    background: var(--color-wine-tint);
+    color: var(--color-wine);
+}
 </style>
 
 <section class="ems-card">
@@ -747,15 +773,27 @@ admin_render_header('Users & Role Management', 'users');
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="sCourse">Course</label>
-                        <input type="text" id="sCourse" class="form-control" placeholder="e.g. Aviation, English, Computer">
+                        <select id="sCourse" class="form-select">
+                            <option value="">Select course</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="sJoiningDate">Joining Date</label>
-                        <input type="text" id="sJoiningDate" class="form-control" placeholder="YYYY-MM-DD">
+                        <input type="date" id="sJoiningDate" class="form-control">
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="sBatchTiming">Batch Timing</label>
-                        <input type="text" id="sBatchTiming" class="form-control" placeholder="e.g. 5 TO 7">
+                        <select id="sBatchTiming" class="form-select">
+                            <option value="">Select batch</option>
+                            <option value="09-11">09-11</option>
+                            <option value="10-12">10-12</option>
+                            <option value="11-01">11-01</option>
+                            <option value="03-05">03-05</option>
+                            <option value="04-06">04-06</option>
+                            <option value="05-07">05-07</option>
+                            <option value="06-08">06-08</option>
+                            <option value="07-09">07-09</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="sLmcValidation">LMC Status</label>
@@ -777,6 +815,15 @@ admin_render_header('Users & Role Management', 'users');
                         <label class="form-label" for="sState">State</label>
                         <input type="text" id="sState" class="form-control">
                     </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sPincode">Pincode</label>
+                        <input type="text" id="sPincode" class="form-control" maxlength="20" placeholder="e.g. 110001">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sPhoto">Photo (Max 10 MB)</label>
+                        <input type="file" id="sPhoto" class="form-control" accept="image/jpeg,image/png,image/webp">
+                        <span id="sPhotoCurrent" class="u-field-hint">JPG, PNG or WEBP up to 10 MB</span>
+                    </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="sVillage">Address</label>
@@ -784,18 +831,79 @@ admin_render_header('Users & Role Management', 'users');
                 </div>
                 <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
                     <button type="button" id="btnCancelStudentModal" class="btn btn-secondary">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Student</button>
+                    <button type="submit" id="btnSaveStudentModal" class="btn btn-primary"><i class="fas fa-save"></i> Save Student</button>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
 
-            <div id="studentExtra" style="display:none;margin-top:1.5rem;border-top:1px solid var(--color-border);padding-top:1.25rem;">
-                <h4 style="margin-bottom:0.5rem;">Batch Assignments</h4>
-                <div style="display:flex;gap:0.5rem;margin-bottom:0.75rem;">
-                    <select id="assignBatchSelect" class="form-select"></select>
-                    <button type="button" id="btnAssignBatch" class="btn btn-primary btn-sm">Assign</button>
+<!-- Interactive Reset Password Pop-up Modal -->
+<div id="resetPassModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetPassTitle">
+    <div class="modal u-modal-dialog" style="max-width:520px;">
+        <div class="modal-header u-modal-header">
+            <div class="u-drawer-head-title">
+                <span class="u-drawer-head-icon"><i class="fas fa-key" aria-hidden="true"></i></span>
+                <div>
+                    <h3 id="resetPassTitle">Reset Password</h3>
+                    <p class="u-drawer-head-sub" id="resetPassSub">Choose or generate a strong password</p>
                 </div>
-                <ul id="studentBatchesList" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.4rem;"></ul>
             </div>
+            <button type="button" id="btnCloseResetPassModal" class="ems-drawer-close" aria-label="Close pop-up">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+        </div>
+        <div class="modal-body u-modal-body">
+            <div id="resetPassError" class="u-drawer-error" role="alert">
+                <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+                <span id="resetPassErrorText"></span>
+            </div>
+            <form id="resetPassForm" novalidate>
+                <input type="hidden" id="rpUserId" value="0">
+                <div class="u-form-section">
+                    <div class="u-pw-row">
+                        <label class="form-label" for="rpPass">New Password *</label>
+                        <div style="display:flex;gap:0.35rem;">
+                            <button type="button" id="rpGenBtn" class="u-gen-btn">
+                                <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Generate Strong
+                            </button>
+                            <button type="button" id="rpCopyBtn" class="u-gen-btn" title="Copy password">
+                                <i class="fas fa-copy" aria-hidden="true"></i> Copy
+                            </button>
+                        </div>
+                    </div>
+                    <div class="u-pw-wrap">
+                        <input type="password" id="rpPass" class="form-control" minlength="6" placeholder="Minimum 6 characters" required>
+                        <button type="button" id="rpToggleBtn" class="u-pw-toggle" aria-label="Show password" aria-pressed="false">
+                            <i class="fas fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div class="u-strength">
+                        <div class="u-strength-bars" id="rpStrengthBars" aria-hidden="true">
+                            <span class="u-strength-bar"></span>
+                            <span class="u-strength-bar"></span>
+                            <span class="u-strength-bar"></span>
+                            <span class="u-strength-bar"></span>
+                        </div>
+                        <span class="u-strength-text" id="rpStrengthText">Minimum 6 characters required</span>
+                    </div>
+                    <div style="margin-top:0.85rem;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;">
+                            <span style="font-size:var(--text-xs);font-weight:600;color:var(--color-text-muted);">Strong Password Suggestions (click to use):</span>
+                            <button type="button" id="rpRefreshSuggestions" class="u-gen-btn" style="padding:0.15rem 0.45rem;" title="New suggestions">
+                                <i class="fas fa-rotate" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <div class="u-pw-suggestions" id="rpSuggestions"></div>
+                    </div>
+                </div>
+                <div class="u-drawer-actions">
+                    <button type="button" id="btnCancelResetPassModal" class="btn btn-secondary">Cancel</button>
+                    <button type="submit" id="rpSubmitBtn" class="btn btn-primary">
+                        <i class="fas fa-check" aria-hidden="true"></i> Update Password
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -804,12 +912,12 @@ admin_render_header('Users & Role Management', 'users');
 document.addEventListener('DOMContentLoaded', () => {
     const API = '<?= Response::e(BASE_URL . '/api/admin/users.php') ?>';
     const STUDENT_API = '<?= Response::e(BASE_URL . '/api/admin/students.php') ?>';
-    const BATCH_API = '<?= Response::e(BASE_URL . '/api/admin/batches.php') ?>';
     const COURSE_API = '<?= Response::e(BASE_URL . '/api/admin/courses.php') ?>';
     const myId = <?= (int) (Auth::id() ?? 0) ?>;
 
     let activeRoleFilter = 'all';
     let lastAutoStudentId = '';
+    let usersById = {};
 
     const firstNameEl = document.getElementById('uFirstName');
     const lastNameEl = document.getElementById('uLastName');
@@ -873,7 +981,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (lower === 'active' || lower === 'approved') cls = 'badge-success';
         else if (lower === 'pending') cls = 'badge-gold';
         else if (lower === 'inactive' || lower === 'rejected') cls = 'badge-danger';
-        const exp = u.lmc_end_date ? `<div class="u-email-sub">Exp: ${AdminEMS.esc(u.lmc_end_date)}</div>` : '';
+        const exp = u.lmc_end_date ? `<div class="u-email-sub" style="white-space:nowrap;">Exp: ${AdminEMS.esc(u.lmc_end_date)}</div>` : '';
         return `<span class="badge-pill ${cls}">${AdminEMS.esc(status)}</span>${exp}`;
     }
 
@@ -1097,6 +1205,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const res = await AdminEMS.api(`${API}?${params.toString()}`);
             const users = res.data.users || [];
+            usersById = {};
+            users.forEach(u => { usersById[Number(u.id)] = u; });
             const counts = res.data.counts || {};
 
             document.getElementById('countAll').textContent = counts.all ?? users.length;
@@ -1132,9 +1242,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         <td>${lmcBadge(u)}</td>
                         <td>${createdBy}</td>
                         <td>${updatedBy}</td>
-                        <td>${AdminEMS.esc((u.created_at || '').slice(0, 10))}</td>
+                        <td style="white-space:nowrap;">${AdminEMS.esc((u.created_at || '').slice(0, 10))}</td>
                         <td style="white-space:nowrap;">
-                            ${u.role === 'student' ? `<button type="button" class="btn btn-secondary btn-sm" onclick="editStudent(${u.id})"><i class="fas fa-pen"></i> View / Edit</button>` : ''}
+                            ${u.role === 'student' ? `<button type="button" class="btn btn-secondary btn-sm" onclick="viewStudent(${u.id})"><i class="fas fa-eye"></i> View</button> <button type="button" class="btn btn-secondary btn-sm" onclick="editStudent(${u.id})"><i class="fas fa-pen"></i> Edit</button>` : ''}
                             <button type="button" class="btn btn-secondary btn-sm" onclick="resetPass(${u.id})">Reset PW</button>
                             <button type="button" class="btn btn-danger btn-sm" ${Number(u.id) === myId ? 'disabled' : ''} onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>
                         </td>
@@ -1157,16 +1267,176 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.resetPass = async (userId) => {
-        const pw = prompt('Enter new password (min 6 characters):');
-        if (!pw) return;
+    const resetPassModalEl = document.getElementById('resetPassModal');
+    const rpUserIdEl = document.getElementById('rpUserId');
+    const rpSubEl = document.getElementById('resetPassSub');
+    const rpPassEl = document.getElementById('rpPass');
+    const rpToggleBtn = document.getElementById('rpToggleBtn');
+    const rpGenBtn = document.getElementById('rpGenBtn');
+    const rpCopyBtn = document.getElementById('rpCopyBtn');
+    const rpSuggestionsEl = document.getElementById('rpSuggestions');
+    const rpStrengthBars = document.querySelectorAll('#rpStrengthBars .u-strength-bar');
+    const rpStrengthText = document.getElementById('rpStrengthText');
+    const rpErrorBox = document.getElementById('resetPassError');
+    const rpErrorText = document.getElementById('resetPassErrorText');
+    const rpSubmitBtn = document.getElementById('rpSubmitBtn');
+
+    function generateStrongPassword(len = 12) {
+        const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+        const lower = 'abcdefghijkmnopqrstuvwxyz';
+        const nums = '23456789';
+        const syms = '!@#$%&*';
+        const all = upper + lower + nums + syms;
+        const pick = (str) => str.charAt(Math.floor(Math.random() * str.length));
+        const chars = [pick(upper), pick(lower), pick(nums), pick(syms)];
+        for (let i = chars.length; i < len; i++) {
+            chars.push(pick(all));
+        }
+        for (let i = chars.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [chars[i], chars[j]] = [chars[j], chars[i]];
+        }
+        return chars.join('');
+    }
+
+    function updateResetStrength(pw) {
+        let score = 0;
+        if (pw.length >= 6) score++;
+        if (pw.length >= 10) score++;
+        if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) score++;
+        if (/[0-9!@#$%^&*]/.test(pw)) score++;
+
+        const cls = score <= 1 ? 'is-weak' : (score <= 2 ? 'is-fair' : 'is-strong');
+        rpStrengthBars.forEach((bar, idx) => {
+            bar.className = 'u-strength-bar' + (pw.length > 0 && idx < score ? ` ${cls}` : '');
+        });
+
+        if (!pw.length) {
+            rpStrengthText.textContent = 'Minimum 6 characters required';
+        } else if (pw.length < 6) {
+            rpStrengthText.textContent = `Too short (${pw.length}/6 characters minimum)`;
+        } else if (score <= 2) {
+            rpStrengthText.textContent = 'Fair password — add numbers, uppercase, or symbols';
+        } else {
+            rpStrengthText.textContent = 'Strong password';
+        }
+    }
+
+    function renderResetSuggestions() {
+        const list = [generateStrongPassword(10), generateStrongPassword(12), generateStrongPassword(12)];
+        rpSuggestionsEl.innerHTML = list.map(pw =>
+            `<button type="button" class="u-pw-chip" data-pw="${AdminEMS.esc(pw)}">${AdminEMS.esc(pw)}</button>`
+        ).join('');
+        rpSuggestionsEl.querySelectorAll('.u-pw-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const pw = btn.getAttribute('data-pw') || '';
+                rpPassEl.value = pw;
+                rpPassEl.type = 'text';
+                rpToggleBtn.setAttribute('aria-pressed', 'true');
+                rpToggleBtn.setAttribute('aria-label', 'Hide password');
+                rpToggleBtn.querySelector('i').className = 'fas fa-eye-slash';
+                updateResetStrength(pw);
+                rpErrorBox.classList.remove('is-visible');
+            });
+        });
+    }
+
+    function closeResetPassModal() {
+        resetPassModalEl.classList.remove('is-open');
+        document.body.style.overflow = '';
+    }
+
+    document.getElementById('btnCloseResetPassModal').addEventListener('click', closeResetPassModal);
+    document.getElementById('btnCancelResetPassModal').addEventListener('click', closeResetPassModal);
+    resetPassModalEl.addEventListener('click', (e) => {
+        if (e.target === resetPassModalEl) closeResetPassModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && resetPassModalEl.classList.contains('is-open')) {
+            closeResetPassModal();
+        }
+    });
+
+    rpPassEl.addEventListener('input', () => updateResetStrength(rpPassEl.value));
+    rpToggleBtn.addEventListener('click', () => {
+        const show = rpPassEl.type === 'password';
+        rpPassEl.type = show ? 'text' : 'password';
+        rpToggleBtn.setAttribute('aria-pressed', String(show));
+        rpToggleBtn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        rpToggleBtn.querySelector('i').className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+    });
+    rpGenBtn.addEventListener('click', () => {
+        const pw = generateStrongPassword(12);
+        rpPassEl.value = pw;
+        rpPassEl.type = 'text';
+        rpToggleBtn.setAttribute('aria-pressed', 'true');
+        rpToggleBtn.setAttribute('aria-label', 'Hide password');
+        rpToggleBtn.querySelector('i').className = 'fas fa-eye-slash';
+        updateResetStrength(pw);
+        rpErrorBox.classList.remove('is-visible');
+    });
+    rpCopyBtn.addEventListener('click', async () => {
+        const pw = rpPassEl.value;
+        if (!pw) {
+            AdminEMS.toast('Enter or generate a password first', 'error');
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(pw);
+            AdminEMS.toast('Password copied to clipboard', 'success');
+        } catch (err) {
+            rpPassEl.select();
+            document.execCommand('copy');
+            AdminEMS.toast('Password copied', 'success');
+        }
+    });
+    document.getElementById('rpRefreshSuggestions').addEventListener('click', renderResetSuggestions);
+
+    window.resetPass = (userId) => {
+        const u = usersById[Number(userId)];
+        const label = u ? `${u.username || u.user_id || 'User'} (${u.user_id || '#' + userId})` : `User #${userId}`;
+        rpUserIdEl.value = String(userId);
+        rpSubEl.textContent = `Account: ${label}`;
+        rpPassEl.value = '';
+        rpPassEl.type = 'password';
+        rpToggleBtn.setAttribute('aria-pressed', 'false');
+        rpToggleBtn.setAttribute('aria-label', 'Show password');
+        rpToggleBtn.querySelector('i').className = 'fas fa-eye';
+        rpErrorBox.classList.remove('is-visible');
+        rpErrorText.textContent = '';
+        updateResetStrength('');
+        renderResetSuggestions();
+        resetPassModalEl.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => rpPassEl.focus(), 160);
+    };
+
+    document.getElementById('resetPassForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        rpErrorBox.classList.remove('is-visible');
+        const userId = Number(rpUserIdEl.value);
+        const pw = rpPassEl.value;
+        if (pw.length < 6) {
+            rpErrorText.textContent = 'Password must be at least 6 characters.';
+            rpErrorBox.classList.add('is-visible');
+            rpPassEl.focus();
+            return;
+        }
+        rpSubmitBtn.disabled = true;
+        rpSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Updating...';
         try {
             await AdminEMS.api(API, { method: 'POST', body: { action: 'reset_password', user_id: userId, password: pw } });
             AdminEMS.toast('Password updated', 'success');
+            closeResetPassModal();
         } catch (err) {
+            rpErrorText.textContent = err.message;
+            rpErrorBox.classList.add('is-visible');
             AdminEMS.toast(err.message, 'error');
+        } finally {
+            rpSubmitBtn.disabled = false;
+            rpSubmitBtn.innerHTML = '<i class="fas fa-check" aria-hidden="true"></i> Update Password';
         }
-    };
+    });
 
     window.deleteUser = async (userId) => {
         if (!confirm('Delete this user account?')) return;
@@ -1266,24 +1536,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Student View/Edit Drawer handlers
-    async function loadBatchOptions() {
-        const res = await AdminEMS.api(BATCH_API);
-        const sel = document.getElementById('assignBatchSelect');
-        sel.innerHTML = '<option value="">Select batch to assign...</option>' +
-            res.data.batches.map(b => `<option value="${b.id}">${AdminEMS.esc(b.batch_code + ' - ' + b.batch_name)}</option>`).join('');
-    }
-
-    function renderStudentExtras(batches) {
-        const bList = document.getElementById('studentBatchesList');
-        bList.innerHTML = batches.length ? batches.map(b => `
-            <li style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:0.5rem 0.75rem;border:1px solid var(--color-border);border-radius:8px;">
-                <span><strong>${AdminEMS.esc(b.batch_code)}</strong> — ${AdminEMS.esc(b.batch_name)}</span>
-                <button type="button" class="btn btn-danger btn-sm" onclick="removeBatch(${b.enrollment_id})">Remove</button>
-            </li>
-        `).join('') : '<li style="color:var(--color-text-muted);font-size:var(--text-sm);">No batches assigned.</li>';
-    }
-
+    // Student View/Edit Modal handlers
     function openStudentModal() {
         studentDrawerEl.classList.add('is-open');
         document.body.style.overflow = 'hidden';
@@ -1305,11 +1558,39 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    window.editStudent = async (id) => {
+    function setSelectValueWithFallback(selectEl, val) {
+        const cleanVal = String(val || '').trim();
+        selectEl.querySelectorAll('option[data-legacy="1"]').forEach(o => o.remove());
+        if (cleanVal !== '' && !Array.from(selectEl.options).some(o => o.value === cleanVal)) {
+            const opt = document.createElement('option');
+            opt.value = cleanVal;
+            opt.textContent = cleanVal;
+            opt.setAttribute('data-legacy', '1');
+            selectEl.appendChild(opt);
+        }
+        selectEl.value = cleanVal;
+    }
+
+    function normalizeIsoDate(raw) {
+        const s = String(raw || '').trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        const m = s.match(/^(\d{1,2})[\/\.-](\d{1,2})[\/\.-](\d{4})$/);
+        if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        return '';
+    }
+
+    document.getElementById('sLmcStartDate').addEventListener('change', (e) => {
+        if (e.target.value) {
+            document.getElementById('sLmcEndDate').value = addDaysIso(e.target.value, 90);
+        }
+    });
+
+    async function openStudentRecord(id, readOnly = false) {
         try {
             const res = await AdminEMS.api(`${STUDENT_API}?id=${id}`);
             const s = res.data.student;
-            document.getElementById('studentDrawerTitle').textContent = `Student: ${s.u_f_name} ${s.u_l_name || ''} (${s.user_id})`;
+            const prefix = readOnly ? 'View Student' : 'Edit Student';
+            document.getElementById('studentDrawerTitle').textContent = `${prefix}: ${s.u_f_name} ${s.u_l_name || ''} (${s.user_id})`;
             document.getElementById('sId').value = s.id;
             document.getElementById('sUCard').value = s.user_id || '';
             document.getElementById('sStaffId').value = s.staff_id || '001';
@@ -1318,78 +1599,83 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('sFather').value = s.u_father || '';
             document.getElementById('sPhone').value = s.u_phone || '';
             document.getElementById('sEmail').value = s.u_email || '';
-            document.getElementById('sDob').value = s.u_birthday || '';
+            document.getElementById('sDob').value = normalizeIsoDate(s.u_birthday);
             document.getElementById('sGender').value = s.u_gender || '';
-            document.getElementById('sCourse').value = s.u_course || '';
-            document.getElementById('sJoiningDate').value = s.u_aadhar || '';
-            document.getElementById('sBatchTiming').value = s.u_mother || '';
+            setSelectValueWithFallback(document.getElementById('sCourse'), s.u_course);
+            document.getElementById('sJoiningDate').value = normalizeIsoDate(s.u_aadhar);
+            setSelectValueWithFallback(document.getElementById('sBatchTiming'), s.u_mother);
             const rawLmc = String(s.lmc_validation || s.u_family || 'Active').trim();
             const lmcLower = rawLmc.toLowerCase();
             document.getElementById('sLmcValidation').value =
                 (lmcLower === 'approved' || lmcLower === 'active') ? 'Active' :
                 (lmcLower === 'inactive' || lmcLower === 'rejected') ? 'InActive' : 'Pending';
-            document.getElementById('sLmcStartDate').value = s.lmc_start_date || '';
-            document.getElementById('sLmcEndDate').value = s.lmc_end_date || '';
+            document.getElementById('sLmcStartDate').value = normalizeIsoDate(s.lmc_start_date);
+            document.getElementById('sLmcEndDate').value = normalizeIsoDate(s.lmc_end_date);
             document.getElementById('sState').value = s.u_state || '';
+            document.getElementById('sPincode').value = s.u_pincode || '';
             document.getElementById('sVillage').value = s.u_village || '';
+            document.getElementById('sPhoto').value = '';
+            document.getElementById('sPhotoCurrent').textContent = s.avatar_image
+                ? `Current photo: ${s.avatar_image}`
+                : 'JPG, PNG or WEBP up to 10 MB';
 
-            document.getElementById('studentExtra').style.display = 'block';
-            await loadBatchOptions();
-            renderStudentExtras(res.data.batches);
+            const formEl = document.getElementById('studentForm');
+            formEl.querySelectorAll('input, select, textarea').forEach((el) => {
+                if (el.type !== 'hidden') {
+                    el.disabled = readOnly;
+                }
+            });
+            document.getElementById('btnSaveStudentModal').style.display = readOnly ? 'none' : '';
+            document.getElementById('btnCancelStudentModal').textContent = readOnly ? 'Close' : 'Cancel';
+
             openStudentModal();
         } catch (err) {
             AdminEMS.toast(err.message, 'error');
         }
-    };
+    }
 
-    window.removeBatch = async (enrollmentId) => {
-        await AdminEMS.api(STUDENT_API, { method: 'POST', body: { action: 'remove_batch', enrollment_id: enrollmentId } });
-        AdminEMS.toast('Batch removed', 'success');
-        window.editStudent(Number(document.getElementById('sId').value));
-    };
+    window.viewStudent = (id) => openStudentRecord(id, true);
+    window.editStudent = (id) => openStudentRecord(id, false);
 
     document.getElementById('studentForm').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const id = Number(document.getElementById('sId').value);
-        const payload = {
-            action: 'update',
-            id,
-            user_id: document.getElementById('sUCard').value,
-            staff_id: document.getElementById('sStaffId').value,
-            u_f_name: document.getElementById('sFName').value,
-            u_l_name: document.getElementById('sLName').value,
-            u_father: document.getElementById('sFather').value,
-            u_phone: document.getElementById('sPhone').value,
-            u_email: document.getElementById('sEmail').value,
-            u_birthday: document.getElementById('sDob').value,
-            u_gender: document.getElementById('sGender').value,
-            u_course: document.getElementById('sCourse').value,
-            u_aadhar: document.getElementById('sJoiningDate').value,
-            u_mother: document.getElementById('sBatchTiming').value,
-            lmc_validation: document.getElementById('sLmcValidation').value,
-            lmc_start_date: document.getElementById('sLmcStartDate').value,
-            lmc_end_date: document.getElementById('sLmcEndDate').value,
-            u_state: document.getElementById('sState').value,
-            u_village: document.getElementById('sVillage').value,
-        };
+        const sPhotoEl = document.getElementById('sPhoto');
+        const photoFile = sPhotoEl.files && sPhotoEl.files[0] ? sPhotoEl.files[0] : null;
+        if (photoFile && photoFile.size > 10 * 1024 * 1024) {
+            AdminEMS.toast('Photo size must not exceed 10 MB.', 'error');
+            sPhotoEl.focus();
+            return;
+        }
+
+        const fd = new FormData();
+        fd.append('action', 'update');
+        fd.append('id', document.getElementById('sId').value);
+        fd.append('user_id', document.getElementById('sUCard').value);
+        fd.append('staff_id', document.getElementById('sStaffId').value);
+        fd.append('u_f_name', document.getElementById('sFName').value);
+        fd.append('u_l_name', document.getElementById('sLName').value);
+        fd.append('u_father', document.getElementById('sFather').value);
+        fd.append('u_phone', document.getElementById('sPhone').value);
+        fd.append('u_email', document.getElementById('sEmail').value);
+        fd.append('u_birthday', document.getElementById('sDob').value);
+        fd.append('u_gender', document.getElementById('sGender').value);
+        fd.append('u_course', document.getElementById('sCourse').value);
+        fd.append('u_aadhar', document.getElementById('sJoiningDate').value);
+        fd.append('u_mother', document.getElementById('sBatchTiming').value);
+        fd.append('lmc_validation', document.getElementById('sLmcValidation').value);
+        fd.append('lmc_start_date', document.getElementById('sLmcStartDate').value);
+        fd.append('lmc_end_date', document.getElementById('sLmcEndDate').value);
+        fd.append('u_state', document.getElementById('sState').value);
+        fd.append('u_pincode', document.getElementById('sPincode').value);
+        fd.append('u_village', document.getElementById('sVillage').value);
+        if (photoFile) {
+            fd.append('photo', photoFile);
+        }
         try {
-            const res = await AdminEMS.api(STUDENT_API, { method: 'POST', body: payload });
+            const res = await AdminEMS.api(STUDENT_API, { method: 'POST', body: fd });
             AdminEMS.toast(res.message, 'success');
             closeStudentModal();
             loadUsers();
-        } catch (err) {
-            AdminEMS.toast(err.message, 'error');
-        }
-    });
-
-    document.getElementById('btnAssignBatch').addEventListener('click', async () => {
-        const studentId = Number(document.getElementById('sId').value);
-        const batchId = Number(document.getElementById('assignBatchSelect').value);
-        if (!batchId) return;
-        try {
-            await AdminEMS.api(STUDENT_API, { method: 'POST', body: { action: 'assign_batch', student_id: studentId, batch_id: batchId } });
-            AdminEMS.toast('Batch assigned', 'success');
-            window.editStudent(studentId);
         } catch (err) {
             AdminEMS.toast(err.message, 'error');
         }
@@ -1419,13 +1705,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function loadCourseOptions() {
+        const sCourseEl = document.getElementById('sCourse');
         try {
             const res = await AdminEMS.api(COURSE_API);
             const courses = (res.data?.courses || []).filter(c => Number(c.is_active ?? 1) === 1);
-            uCourseEl.innerHTML = '<option value="">Select course</option>' +
+            const optsHtml = '<option value="">Select course</option>' +
                 courses.map(c => `<option value="${AdminEMS.esc(c.course_code)}">${AdminEMS.esc(c.title)}</option>`).join('');
+            uCourseEl.innerHTML = optsHtml;
+            sCourseEl.innerHTML = optsHtml;
         } catch (err) {
             uCourseEl.innerHTML = '<option value="">Select course</option>';
+            sCourseEl.innerHTML = '<option value="">Select course</option>';
         }
     }
 

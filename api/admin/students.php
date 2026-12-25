@@ -8,6 +8,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/_bootstrap.php';
+require_once CORE_PATH . '/Upload.php';
 
 Auth::requireApiAuth([ROLE_ADMIN]);
 
@@ -351,7 +352,47 @@ if ($method === 'POST') {
         Response::success(['id' => (int) $newId, 'user_id' => $uCard], 'Student created successfully.', 201);
     }
 
+    $avatarImage = null;
+    if (isset($_FILES['photo']) && (int) ($_FILES['photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+        $uploadRes = Upload::handle(
+            $_FILES['photo'],
+            UPLOAD_AVATARS_PATH,
+            ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'],
+            10 * 1024 * 1024
+        );
+        if (!$uploadRes['ok']) {
+            Response::error((string) ($uploadRes['error'] ?? 'Photo upload failed.'), 422);
+        }
+        $avatarImage = $uploadRes['filename'];
+    }
+
     // Update
+    $avatarSql = $avatarImage !== null ? ', avatar_image = ?' : '';
+    $updateParams = [
+        $fName,
+        $lName,
+        $father,
+        mb_substr($joiningDate, 0, 30),
+        $dob,
+        mb_substr($gender, 0, 15),
+        $email,
+        mb_substr(preg_replace('/\D+/', '', $phone) ?: $phone, 0, 20),
+        mb_substr($state, 0, 100),
+        $village,
+        $pincode,
+        mb_substr($batchTiming, 0, 50),
+        mb_substr($course, 0, 50),
+        $lmcValid,
+        $lmcStartDate,
+        $lmcEndDate,
+        mb_substr($staffId, 0, 20),
+        Auth::id(),
+    ];
+    if ($avatarImage !== null) {
+        $updateParams[] = $avatarImage;
+    }
+    $updateParams[] = $id;
+
     Database::execute(
         "UPDATE users SET
             first_name = ?,
@@ -371,29 +412,9 @@ if ($method === 'POST') {
             lmc_start_date = ?,
             lmc_end_date = ?,
             staff_id = ?,
-            updated_by = ?
+            updated_by = ?{$avatarSql}
          WHERE id = ? AND role = 'student'",
-        [
-            $fName,
-            $lName,
-            $father,
-            mb_substr($joiningDate, 0, 30),
-            $dob,
-            mb_substr($gender, 0, 15),
-            $email,
-            mb_substr(preg_replace('/\D+/', '', $phone) ?: $phone, 0, 20),
-            mb_substr($state, 0, 100),
-            $village,
-            $pincode,
-            mb_substr($batchTiming, 0, 50),
-            mb_substr($course, 0, 50),
-            $lmcValid,
-            $lmcStartDate,
-            $lmcEndDate,
-            mb_substr($staffId, 0, 20),
-            Auth::id(),
-            $id,
-        ]
+        $updateParams
     );
 
     Auth::logAudit('student.update', 'users', (string) $id);

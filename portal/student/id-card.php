@@ -24,7 +24,15 @@ $course = $s ? (string) ($s['u_course'] ?: '—') : (string) ($exm['cou_name'] ?
 $father = $s ? (string) ($s['u_father'] ?: '—') : '—';
 $joiningDate = $s ? (string) ($s['u_aadhar'] ?: '—') : '—';
 $batchTiming = $s ? (string) ($s['u_mother'] ?: '—') : '—';
-$lmcValidation = $s ? (string) ($s['u_family'] ?: '—') : '—';
+$lmcValidation = $s ? (string) ($s['lmc_validation'] ?: ($s['u_family'] ?: '—')) : '—';
+$lmcValidUpto = ($s && !empty($s['lmc_end_date'])) ? (string) $s['lmc_end_date'] : '—';
+$lmcLower = strtolower(trim($lmcValidation));
+$lmcBadgeColor = match (true) {
+    in_array($lmcLower, ['active', 'approved'], true) => 'background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;',
+    $lmcLower === 'pending' => 'background:#fff8e1;color:#8d6e00;border:1px solid #ffe082;',
+    in_array($lmcLower, ['inactive', 'rejected'], true) => 'background:#ffebee;color:#b71c1c;border:1px solid #ef9a9a;',
+    default => 'background:var(--color-light-beige);color:var(--color-deep-wine);border:1px solid var(--color-border);',
+};
 $dob = $s ? (string) ($s['u_birthday'] ?: '—') : (string) ($exm['exmne_birthdate'] ?? '—');
 $gender = $s ? (string) ($s['u_gender'] ?: '—') : (string) ($exm['exmne_gender'] ?? '—');
 $phone = $s ? (string) ($s['u_phone'] ?: '—') : '—';
@@ -104,20 +112,28 @@ student_render_header('Digital Student ID Card', 'id-card', $ctx);
                     <div class="st-idfield-val"><?= Response::e($gender) ?></div>
                 </div>
                 <div>
-                    <div class="st-idfield-label">LMC Validation</div>
-                    <div class="st-idfield-val"><?= Response::e($lmcValidation) ?></div>
-                </div>
-                <div>
                     <div class="st-idfield-label">Phone</div>
                     <div class="st-idfield-val"><?= Response::e($phone) ?></div>
+                </div>
+                <div>
+                    <div class="st-idfield-label">LMC Status</div>
+                    <div class="st-idfield-val">
+                        <span style="display:inline-block;padding:0.12rem 0.55rem;border-radius:999px;font-size:0.75rem;font-weight:700;<?= $lmcBadgeColor ?>">
+                            <?= Response::e($lmcValidation) ?>
+                        </span>
+                    </div>
+                </div>
+                <div>
+                    <div class="st-idfield-label">LMC Valid Upto</div>
+                    <div class="st-idfield-val" style="font-family:var(--font-mono);"><?= Response::e($lmcValidUpto) ?></div>
                 </div>
                 <div>
                     <div class="st-idfield-label">Staff / Counsellor ID</div>
                     <div class="st-idfield-val"><?= Response::e($staffId) ?></div>
                 </div>
-                <div style="grid-column:span 2;">
+                <div>
                     <div class="st-idfield-label">Email</div>
-                    <div class="st-idfield-val"><?= Response::e($email) ?></div>
+                    <div class="st-idfield-val" style="word-break:break-word;"><?= Response::e($email) ?></div>
                 </div>
                 <div style="grid-column:span 2;">
                     <div class="st-idfield-label">Address</div>
@@ -128,7 +144,7 @@ student_render_header('Digital Student ID Card', 'id-card', $ctx);
 
         <footer class="st-idcard-foot">
             <span><i class="fas fa-shield-check"></i> Skillam Institute</span>
-            <span>Valid Digital ID</span>
+            <span><?= $lmcValidUpto !== '—' ? 'LMC Valid Upto: ' . Response::e($lmcValidUpto) : 'Valid Digital ID' ?></span>
         </footer>
     </article>
 </div>
