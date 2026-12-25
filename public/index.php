@@ -65,8 +65,8 @@ require __DIR__ . '/includes/header.php';
                 <div class="pub-hero-card">
                     <img
                         id="heroPreviewImg"
-                        src="<?= Response::e(skillam_url($heroCms['media_path'] ?? 'images/front Air h.webp')) ?>"
-                        data-img-cabin="<?= Response::e(skillam_url('images/front Air h.webp')) ?>"
+                        src="<?= Response::e(skillam_url($heroCms['media_path'] ?? 'images/Smiling Airline Crew at the Airport.png')) ?>"
+                        data-img-cabin="<?= Response::e(skillam_url('images/Smiling Airline Crew at the Airport.png')) ?>"
                         data-img-ground="<?= Response::e(skillam_url('images/aviation2.webp')) ?>"
                         data-img-aocs="<?= Response::e(skillam_url('images/aviation6.webp')) ?>"
                         data-img-aviation="<?= Response::e(skillam_url('images/aviation.webp')) ?>"

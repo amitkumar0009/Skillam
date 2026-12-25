@@ -140,7 +140,7 @@ function initHeroTrackSwitcher() {
 
     const tracks = {
         cabin: {
-            img: "images/front Air h.webp",
+            img: "images/Smiling Airline Crew at the Airport.png",
             title: "Cabin Crew & Air Hostess Training",
             desc: "Pay After Placement Available • 6–12 Months",
             href: "aviation.html#cabin"
