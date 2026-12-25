@@ -15,7 +15,7 @@ require_once __DIR__ . '/_layout.php';
 $ctx = student_resolve_context();
 $s = $ctx['student'];
 $exm = $ctx['examinee'];
-$logoUrl = BASE_URL . '/images/skillam%20logo.webp';
+$logoUrl = BASE_URL . '/images/skillam-logo.png';
 $avatarUrl = BASE_URL . '/api/student/avatar.php';
 
 $fullName = $ctx['display_name'];

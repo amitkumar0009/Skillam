@@ -15,7 +15,7 @@ function admin_render_header(string $pageTitle, string $activeNav): void
     $name = (string) ($user['name'] ?? 'Admin');
     $role = (string) ($user['role'] ?? ROLE_ADMIN);
     $roleLabel = APP_ROLES[$role]['label'] ?? ucfirst(str_replace('_', ' ', $role));
-    $logoUrl = BASE_URL . '/images/skillam%20logo.webp';
+    $logoUrl = BASE_URL . '/images/skillam-logo.png';
     $adminBase = portal_url('admin');
 
     $navItems = [
@@ -45,7 +45,7 @@ function admin_render_header(string $pageTitle, string $activeNav): void
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= Response::e(Csrf::token()) ?>">
     <title><?= Response::e($pageTitle) ?> | Skillam Admin EMS</title>
-    <link rel="icon" type="image/webp" href="<?= Response::e($logoUrl) ?>">
+    <link rel="icon" type="image/png" href="<?= Response::e($logoUrl) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">

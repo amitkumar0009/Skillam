@@ -13,7 +13,7 @@ Auth::requireRole([ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_TEACHER]);
 
 function teacher_render_header(string $pageTitle, string $activeNav, array $ctx): void
 {
-    $logoUrl = BASE_URL . '/images/skillam%20logo.webp';
+    $logoUrl = BASE_URL . '/images/skillam-logo.png';
     $teacherBase = portal_url('teacher');
 
     $navItems = [
@@ -34,7 +34,7 @@ function teacher_render_header(string $pageTitle, string $activeNav, array $ctx)
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="<?= Response::e(Csrf::token()) ?>">
     <title><?= Response::e($pageTitle) ?> | Skillam Teacher Portal</title>
-    <link rel="icon" type="image/webp" href="<?= Response::e($logoUrl) ?>">
+    <link rel="icon" type="image/png" href="<?= Response::e($logoUrl) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">

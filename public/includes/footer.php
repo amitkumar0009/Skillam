@@ -12,7 +12,7 @@ $branches = skillam_branches();
             <div class="pub-footer-grid">
                 <div>
                     <a class="pub-brand pub-brand--light" href="<?= Response::e(public_url('index.php')) ?>">
-                        <img src="<?= Response::e(skillam_url('images/skillam logo.webp')) ?>" alt="Skillam Logo" width="40" height="40" loading="lazy">
+                        <img src="<?= Response::e(skillam_url('images/skillam-logo.png')) ?>" alt="Skillam Logo" width="40" height="40" loading="lazy">
                         <span class="pub-brand-text">Skillam <span>EdTech</span></span>
                     </a>
                     <p class="pub-footer-desc">

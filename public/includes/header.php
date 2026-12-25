@@ -21,7 +21,7 @@ $activeNav       = $activeNav ?? 'home';
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= Response::e($pageTitle) ?></title>
     <meta name="description" content="<?= Response::e($pageDescription) ?>">
-    <link rel="icon" type="image/webp" href="<?= Response::e(skillam_url('images/skillam logo.webp')) ?>">
+    <link rel="icon" type="image/png" href="<?= Response::e(skillam_url('images/skillam-logo.png')) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
@@ -50,7 +50,7 @@ $activeNav       = $activeNav ?? 'home';
     <header class="pub-header" id="pubHeader">
         <div class="container pub-nav-inner">
             <a class="pub-brand" href="<?= Response::e(public_url('index.php')) ?>">
-                <img src="<?= Response::e(skillam_url('images/skillam logo.webp')) ?>" alt="Skillam EdTech Logo" width="40" height="40">
+                <img src="<?= Response::e(skillam_url('images/skillam-logo.png')) ?>" alt="Skillam EdTech Logo" width="40" height="40">
                 <span class="pub-brand-text">Skillam <span>EdTech</span></span>
             </a>
 
@@ -118,7 +118,7 @@ $activeNav       = $activeNav ?? 'home';
     <aside class="drawer" id="mobileNavDrawer" aria-hidden="true" aria-label="Mobile Navigation">
         <div class="pub-drawer-head">
             <a class="pub-brand" href="<?= Response::e(public_url('index.php')) ?>">
-                <img src="<?= Response::e(skillam_url('images/skillam logo.webp')) ?>" alt="Skillam Logo" width="34" height="34">
+                <img src="<?= Response::e(skillam_url('images/skillam-logo.png')) ?>" alt="Skillam Logo" width="34" height="34">
                 <span class="pub-brand-text">Skillam <span>EdTech</span></span>
             </a>
             <button type="button" class="btn btn-secondary btn-sm" data-drawer-close aria-label="Close menu">&times;</button>
