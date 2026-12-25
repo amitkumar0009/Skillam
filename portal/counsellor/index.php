@@ -1,6 +1,6 @@
 <?php
 /**
- * Skillam EdTech — Counsellor & Admissions Workspace
+ * Skillam — Counsellor & Admissions Workspace
  * Manages Admission Applications, Document Verification, Enquiries Pipeline,
  * Follow-up Reminders, Appointments, and One-Click Student Account Conversion.
  */
@@ -24,7 +24,7 @@ $adminAssets = portal_url('admin/assets');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= Response::e(Csrf::token()) ?>">
-    <title>Counsellor &amp; Admissions Workspace | Skillam EdTech</title>
+    <title>Counsellor &amp; Admissions Workspace | Skillam</title>
     <link rel="icon" type="image/png" href="<?= Response::e($logoUrl) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -1,5 +1,5 @@
 /**
- * Skillam EdTech — Unified UI Interactions
+ * Skillam — Unified UI Interactions
  * Handles Toasts, Modals, Drawers, and accessible keyboard controls.
  */
 (function (global) {

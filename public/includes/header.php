@@ -10,8 +10,8 @@
 
 declare(strict_types=1);
 
-$pageTitle       = $pageTitle ?? 'Skillam EdTech | Aviation, Cabin Crew, Spoken English & Computer Training';
-$pageDescription = $pageDescription ?? 'Skillam EdTech is a career-focused institute in Delhi and Kanpur offering Aviation Training, Cabin Crew, Ground Staff, AO/CS, Spoken English, Personality Development, and Computer Courses.';
+$pageTitle       = $pageTitle ?? 'Skillam | Aviation, Cabin Crew, Spoken English & Computer Training';
+$pageDescription = $pageDescription ?? 'Skillam is a career-focused institute in Delhi and Kanpur offering Aviation Training, Cabin Crew, Ground Staff, AO/CS, Spoken English, Personality Development, and Computer Courses.';
 $activeNav       = $activeNav ?? 'home';
 ?>
 <!DOCTYPE html>
@@ -50,8 +50,8 @@ $activeNav       = $activeNav ?? 'home';
     <header class="pub-header" id="pubHeader">
         <div class="container pub-nav-inner">
             <a class="pub-brand" href="<?= Response::e(public_url('index.php')) ?>">
-                <img src="<?= Response::e(skillam_url('images/skillam-logo.png')) ?>" alt="Skillam EdTech Logo" width="40" height="40">
-                <span class="pub-brand-text">Skillam <span>EdTech</span></span>
+                <img src="<?= Response::e(skillam_url('images/skillam-logo.png')) ?>" alt="Skillam Logo" width="40" height="40">
+                <span class="pub-brand-text">Skillam</span>
             </a>
 
             <nav class="pub-nav" aria-label="Primary Navigation">
@@ -105,6 +105,9 @@ $activeNav       = $activeNav ?? 'home';
                 <a href="tel:+918130846706" class="pub-phone-link">
                     <i class="fas fa-phone-alt"></i> +91 81308 46706
                 </a>
+                <a href="<?= Response::e(skillam_url('portal/auth/login.php')) ?>" class="btn btn-outline btn-sm">
+                    <i class="fas fa-right-to-bracket"></i> Portal Login
+                </a>
                 <a href="<?= Response::e(public_url('contact.php')) ?>" class="btn btn-primary btn-sm">Enquire Now</a>
                 <button type="button" class="pub-hamburger" data-drawer-open="#mobileNavDrawer" aria-label="Open menu">
                     <i class="fas fa-bars"></i>
@@ -119,7 +122,7 @@ $activeNav       = $activeNav ?? 'home';
         <div class="pub-drawer-head">
             <a class="pub-brand" href="<?= Response::e(public_url('index.php')) ?>">
                 <img src="<?= Response::e(skillam_url('images/skillam-logo.png')) ?>" alt="Skillam Logo" width="34" height="34">
-                <span class="pub-brand-text">Skillam <span>EdTech</span></span>
+                <span class="pub-brand-text">Skillam</span>
             </a>
             <button type="button" class="btn btn-secondary btn-sm" data-drawer-close aria-label="Close menu">&times;</button>
         </div>

@@ -1,6 +1,6 @@
 <?php
 /**
- * Skillam EdTech - Unified Application Configuration
+ * Skillam - Unified Application Configuration
  *
  * Single source of truth for database connections (admission & exam),
  * application URLs, filesystem/upload paths, session configuration,
@@ -34,7 +34,7 @@ if (!defined('APP_ENV')) {
 }
 define('APP_DEBUG', APP_ENV === 'local');
 define('APP_NAME', 'Skillam');
-define('APP_TAGLINE', 'Skillam EdTech Platform');
+define('APP_TAGLINE', 'Skillam Platform');
 define('APP_TIMEZONE', 'Asia/Kolkata');
 
 date_default_timezone_set(APP_TIMEZONE);

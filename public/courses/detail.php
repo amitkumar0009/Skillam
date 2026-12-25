@@ -1,6 +1,6 @@
 <?php
 /**
- * Skillam EdTech — Interactive Course Detail, Comparison, Filters, Batches & Eligibility
+ * Skillam — Interactive Course Detail, Comparison, Filters, Batches & Eligibility
  */
 
 declare(strict_types=1);
@@ -15,7 +15,7 @@ if (!isset($courses[$slug])) {
 $selected = $courses[$slug];
 $batches  = skillam_get_upcoming_batches($selected['category'], 4);
 
-$pageTitle       = $selected['title'] . ' | Course Details & Comparison | Skillam EdTech';
+$pageTitle       = $selected['title'] . ' | Course Details & Comparison | Skillam';
 $pageDescription = $selected['short_desc'];
 $activeNav       = $selected['category'] ?? 'aviation';
 

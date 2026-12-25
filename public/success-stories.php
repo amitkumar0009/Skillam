@@ -1,14 +1,14 @@
 <?php
 /**
- * Skillam EdTech — Success Stories & Placements Page
+ * Skillam — Success Stories & Placements Page
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
-$pageTitle       = 'Success Stories & Placements | Skillam EdTech';
-$pageDescription = 'Explore Skillam EdTech placement highlights, partnered airlines, and student testimonials.';
+$pageTitle       = 'Success Stories & Placements | Skillam';
+$pageDescription = 'Explore Skillam placement highlights, partnered airlines, and student testimonials.';
 $activeNav       = 'stories';
 
 $airlines     = skillam_airlines();

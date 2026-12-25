@@ -1,6 +1,6 @@
 <?php
 /**
- * Skillam EdTech — Secure Application Status Tracker
+ * Skillam — Secure Application Status Tracker
  */
 
 declare(strict_types=1);
@@ -10,8 +10,8 @@ require_once __DIR__ . '/includes/bootstrap.php';
 $prefillApp = strtoupper(trim((string) ($_GET['app'] ?? '')));
 $prefillPin = trim((string) ($_GET['pin'] ?? ''));
 
-$pageTitle       = 'Track Application Status | Skillam EdTech';
-$pageDescription = 'Securely track your Skillam EdTech admission application status, counselling appointment, and document verification.';
+$pageTitle       = 'Track Application Status | Skillam';
+$pageDescription = 'Securely track your Skillam admission application status, counselling appointment, and document verification.';
 $activeNav       = 'courses';
 
 require __DIR__ . '/includes/header.php';

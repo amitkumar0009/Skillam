@@ -1,14 +1,14 @@
 <?php
 /**
- * Skillam EdTech — Basic & Advanced Computer Courses Page
+ * Skillam — Basic & Advanced Computer Courses Page
  */
 
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
-$pageTitle       = 'Computer Courses | Skillam EdTech';
-$pageDescription = 'Basic and Advanced Computer Training at Skillam EdTech: MS Office, Excel, Digital Literacy, Programming, Networking, and Practical Lab sessions.';
+$pageTitle       = 'Computer Courses | Skillam';
+$pageDescription = 'Basic and Advanced Computer Training at Skillam: MS Office, Excel, Digital Literacy, Programming, Networking, and Practical Lab sessions.';
 $activeNav       = 'computer';
 
 $allCourses = skillam_courses();

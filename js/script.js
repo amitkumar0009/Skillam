@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Skillam EdTech — Unified Interactive Scripts
+   Skillam — Unified Interactive Scripts
    ========================================================================== */
 
 function loadComponent(containerId, filePath, callback) {

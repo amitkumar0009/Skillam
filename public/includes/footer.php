@@ -13,7 +13,7 @@ $branches = skillam_branches();
                 <div>
                     <a class="pub-brand pub-brand--light" href="<?= Response::e(public_url('index.php')) ?>">
                         <img src="<?= Response::e(skillam_url('images/skillam-logo.png')) ?>" alt="Skillam Logo" width="40" height="40" loading="lazy">
-                        <span class="pub-brand-text">Skillam <span>EdTech</span></span>
+                        <span class="pub-brand-text">Skillam</span>
                     </a>
                     <p class="pub-footer-desc">
                         Career-focused training in Aviation, Cabin Crew, Ground Staff, Spoken English, Personality Development, and Computer Skills across Delhi &amp; Kanpur.
@@ -54,20 +54,20 @@ $branches = skillam_branches();
             </div>
 
             <div class="pub-footer-bottom">
-                <p>&copy; <?= date('Y') ?> Skillam EdTech. All rights reserved.</p>
+                <p>&copy; <?= date('Y') ?> Skillam. All rights reserved.</p>
             </div>
         </div>
     </footer>
 
     <!-- Floating WhatsApp CTA (Desktop) -->
-    <a href="https://wa.me/918130846706?text=Hello%20Skillam%20EdTech%2C%20I%20would%20like%20to%20enquire%20about%20admissions." class="pub-wa-fab" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="WhatsApp Counsellor">
+    <a href="https://wa.me/918130846706?text=Hello%20Skillam%2C%20I%20would%20like%20to%20enquire%20about%20admissions." class="pub-wa-fab" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" title="WhatsApp Counsellor">
         <i class="fab fa-whatsapp" aria-hidden="true"></i>
     </a>
 
     <!-- Mobile Sticky Action Bar -->
     <div class="pub-mobile-bar" role="region" aria-label="Quick Contact Actions">
         <a href="tel:+918130846706"><i class="fas fa-phone-alt"></i> Call</a>
-        <a href="https://wa.me/918130846706?text=Hello%20Skillam%20EdTech%2C%20I%20would%20like%20to%20enquire%20about%20admissions." class="pub-mb-wa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+        <a href="https://wa.me/918130846706?text=Hello%20Skillam%2C%20I%20would%20like%20to%20enquire%20about%20admissions." class="pub-mb-wa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
         <a href="<?= Response::e(public_url('contact.php')) ?>" class="pub-mb-apply"><i class="fas fa-graduation-cap"></i> Enquire</a>
     </div>
 

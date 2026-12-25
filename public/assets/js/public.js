@@ -1,5 +1,5 @@
 /**
- * Skillam EdTech — Public Website Interactive Controller
+ * Skillam — Public Website Interactive Controller
  * Handles hero track switcher, stat counters, course filters, accordions,
  * testimonial carousel, batch countdown, gallery filter + lightbox, and
  * Admission Enquiry submission (DB API + Google Apps Script sync).

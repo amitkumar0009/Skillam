@@ -1,13 +1,13 @@
 <?php
 /**
- * Skillam EdTech — Public Homepage
+ * Skillam — Public Homepage
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
-$pageTitle       = 'Skillam EdTech | Aviation, Cabin Crew, Ground Staff & AO/CS Training';
+$pageTitle       = 'Skillam | Aviation, Cabin Crew, Ground Staff & AO/CS Training';
 $pageDescription = 'Skillam Aviation Academy in Delhi and Kanpur offers Cabin Crew, Ground Staff, and AO/CS Training with grooming, safety drills, and placement assistance.';
 $activeNav       = 'home';
 
@@ -301,7 +301,7 @@ require __DIR__ . '/includes/header.php';
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-quote-left"></i> Student Voices</span>
                     <h2 class="pub-title">What Our <span>Students Say</span></h2>
-                    <p class="pub-subtitle">Genuine feedback from learners trained at Skillam EdTech.</p>
+                    <p class="pub-subtitle">Genuine feedback from learners trained at Skillam.</p>
                 </div>
 
                 <div class="card pub-testi-card" id="testimonialCard">
@@ -332,7 +332,7 @@ require __DIR__ . '/includes/header.php';
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-images"></i> Campus Life</span>
-                    <h2 class="pub-title">Life at <span>Skillam EdTech</span></h2>
+                    <h2 class="pub-title">Life at <span>Skillam</span></h2>
                     <p class="pub-subtitle">Moments from our aviation training, classrooms, practical labs, and student events.</p>
                 </div>
 

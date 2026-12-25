@@ -15,7 +15,7 @@ function render_auth_header(string $title, string $subtitle = ''): void
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= Response::e($title) ?> | Skillam EdTech</title>
+    <title><?= Response::e($title) ?> | Skillam</title>
     <link rel="icon" type="image/png" href="<?= Response::e($logoUrl) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -175,7 +175,7 @@ function render_auth_header(string $title, string $subtitle = ''): void
         <header class="auth-brand-bar">
             <a class="auth-brand-link" href="<?= Response::e($homeUrl) ?>">
                 <img src="<?= Response::e($logoUrl) ?>" alt="Skillam Logo">
-                <span>Skillam EdTech</span>
+                <span>Skillam</span>
             </a>
             <h1 class="auth-title"><?= Response::e($title) ?></h1>
             <?php if ($subtitle !== ''): ?>

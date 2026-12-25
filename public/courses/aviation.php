@@ -1,13 +1,13 @@
 <?php
 /**
- * Skillam EdTech — Aviation Training Programs Page
+ * Skillam — Aviation Training Programs Page
  */
 
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
-$pageTitle       = 'Aviation Training | Skillam EdTech';
+$pageTitle       = 'Aviation Training | Skillam';
 $pageDescription = 'Skillam Aviation offers Cabin Crew, Ground Staff, and AO/CS Training in New Delhi & Kanpur with grooming, safety drills, and placement assistance.';
 $activeNav       = 'aviation';
 

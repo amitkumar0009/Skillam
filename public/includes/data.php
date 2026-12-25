@@ -3,7 +3,7 @@
  * Public Website Content & CMS Data Layer
  *
  * Queries `cms_content` and `batches` from `skil3775_admission` with safe
- * fallback to verified Skillam EdTech content. Never invents fake stats or credentials.
+ * fallback to verified Skillam content. Never invents fake stats or credentials.
  */
 
 declare(strict_types=1);

@@ -1,13 +1,13 @@
 <?php
 /**
- * Skillam EdTech — Filterable Gallery & Lightbox Page
+ * Skillam — Filterable Gallery & Lightbox Page
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
-$pageTitle       = 'Gallery | Skillam EdTech';
+$pageTitle       = 'Gallery | Skillam';
 $pageDescription = 'Discover the Skillam experience — aviation training, classrooms, computer labs, student events, and achievements.';
 $activeNav       = 'gallery';
 

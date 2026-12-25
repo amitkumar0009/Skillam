@@ -128,7 +128,7 @@ student_render_header('Digital Student ID Card', 'id-card', $ctx);
         </div>
 
         <footer class="st-idcard-foot">
-            <span><i class="fas fa-shield-check"></i> Skillam EdTech Institute</span>
+            <span><i class="fas fa-shield-check"></i> Skillam Institute</span>
             <span>Valid Digital ID</span>
         </footer>
     </article>

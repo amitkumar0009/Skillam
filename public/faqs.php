@@ -1,13 +1,13 @@
 <?php
 /**
- * Skillam EdTech — Frequently Asked Questions Page
+ * Skillam — Frequently Asked Questions Page
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
-$pageTitle       = 'FAQs | Skillam EdTech';
+$pageTitle       = 'FAQs | Skillam';
 $pageDescription = 'Frequently asked questions about Skillam Aviation, Spoken English, Computer courses, eligibility, and admissions.';
 $activeNav       = 'faqs';
 

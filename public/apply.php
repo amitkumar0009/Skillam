@@ -1,6 +1,6 @@
 <?php
 /**
- * Skillam EdTech — Online Admission Application & Document Upload
+ * Skillam — Online Admission Application & Document Upload
  */
 
 declare(strict_types=1);
@@ -22,8 +22,8 @@ if ($selectedSlug !== '' && !isset($courses[$selectedSlug])) {
     }
 }
 
-$pageTitle       = 'Online Admission Application | Skillam EdTech';
-$pageDescription = 'Submit your Skillam EdTech admission application online with required documents and receive an instant tracking ID.';
+$pageTitle       = 'Online Admission Application | Skillam';
+$pageDescription = 'Submit your Skillam admission application online with required documents and receive an instant tracking ID.';
 $activeNav       = 'courses';
 
 require __DIR__ . '/includes/header.php';

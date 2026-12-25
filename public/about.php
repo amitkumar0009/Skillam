@@ -1,14 +1,14 @@
 <?php
 /**
- * Skillam EdTech — About Us Page
+ * Skillam — About Us Page
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
-$pageTitle       = 'About Us | Skillam EdTech';
-$pageDescription = 'Learn about Skillam EdTech, our vision, mission, training team, and achievements across New Delhi and Kanpur.';
+$pageTitle       = 'About Us | Skillam';
+$pageDescription = 'Learn about Skillam, our vision, mission, training team, and achievements across New Delhi and Kanpur.';
 $activeNav       = 'about';
 
 $faculty = skillam_faculty();
@@ -19,7 +19,7 @@ require __DIR__ . '/includes/header.php';
     <main>
         <section class="pub-page-hero">
             <div class="container">
-                <span class="pub-eyebrow"><i class="fas fa-shield-alt"></i> About Skillam EdTech</span>
+                <span class="pub-eyebrow"><i class="fas fa-shield-alt"></i> About Skillam</span>
                 <h1>Empowering Learners, Shaping Careers!</h1>
                 <p>At Skillam, we provide career-focused training in Aviation, Spoken English, Personality Development, and Computer Skills across Delhi and Kanpur.</p>
             </div>

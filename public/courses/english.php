@@ -1,14 +1,14 @@
 <?php
 /**
- * Skillam EdTech — English Language & Personality Development Page
+ * Skillam — English Language & Personality Development Page
  */
 
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
-$pageTitle       = 'English Communication | Skillam EdTech';
-$pageDescription = 'Speak English confidently with Skillam EdTech: Spoken English, Business English, IELTS Prep, and Personality Development.';
+$pageTitle       = 'English Communication | Skillam';
+$pageDescription = 'Speak English confidently with Skillam: Spoken English, Business English, IELTS Prep, and Personality Development.';
 $activeNav       = 'english';
 
 $course  = skillam_courses()['english-language'];
