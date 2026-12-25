@@ -464,30 +464,121 @@
     const nextBtn = wrap.querySelector('.js-av-airlines-next');
     if (!scroller) return;
 
-    function updateNavState() {
-      const maxScroll = scroller.scrollWidth - scroller.clientWidth;
-      if (prevBtn) prevBtn.disabled = scroller.scrollLeft <= 4;
-      if (nextBtn) nextBtn.disabled = scroller.scrollLeft >= maxScroll - 4;
+    const originalCards = Array.from(scroller.children);
+    if (originalCards.length < 2) return;
+
+    // Duplicate cards once for a seamless infinite loop
+    const frag = document.createDocumentFragment();
+    originalCards.forEach(function (card) {
+      const clone = card.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      clone.setAttribute('tabindex', '-1');
+      clone.classList.add('is-visible');
+      frag.appendChild(clone);
+    });
+    scroller.appendChild(frag);
+    scroller.classList.add('is-infinite');
+
+    if (prevBtn) prevBtn.disabled = false;
+    if (nextBtn) nextBtn.disabled = false;
+
+    function getLoopWidth() {
+      return scroller.scrollWidth / 2;
+    }
+
+    function normalizeScroll() {
+      const loopWidth = getLoopWidth();
+      if (loopWidth <= 0) return;
+      if (scroller.scrollLeft >= loopWidth) {
+        scroller.scrollLeft -= loopWidth;
+      } else if (scroller.scrollLeft <= 0) {
+        scroller.scrollLeft += loopWidth;
+      }
+    }
+
+    // Start slightly inside the loop so backward scroll works immediately
+    let pos = 1;
+    scroller.scrollLeft = pos;
+
+    let isDown = false;
+    let startX = 0;
+    let startScroll = 0;
+    let dragged = false;
+    let isPaused = false;
+    let manualPauseTimer = null;
+    let animId = null;
+
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function pauseTemporarily(ms) {
+      isPaused = true;
+      if (manualPauseTimer) clearTimeout(manualPauseTimer);
+      manualPauseTimer = setTimeout(function () {
+        pos = scroller.scrollLeft;
+        isPaused = false;
+      }, ms);
     }
 
     function scrollByStep(dir) {
-      const step = Math.max(240, Math.round(scroller.clientWidth * 0.65));
+      const loopWidth = getLoopWidth();
+      const step = Math.max(240, Math.round(scroller.clientWidth * 0.55));
+      pauseTemporarily(900);
+
+      if (dir < 0 && scroller.scrollLeft - step < 0) {
+        scroller.scrollLeft += loopWidth;
+      } else if (dir > 0 && scroller.scrollLeft + step >= loopWidth) {
+        scroller.scrollLeft -= loopWidth;
+      }
       scroller.scrollBy({ left: dir * step, behavior: 'smooth' });
     }
 
     if (prevBtn) prevBtn.addEventListener('click', function () { scrollByStep(-1); });
     if (nextBtn) nextBtn.addEventListener('click', function () { scrollByStep(1); });
 
-    scroller.addEventListener('scroll', updateNavState, { passive: true });
-    window.addEventListener('resize', updateNavState);
-    updateNavState();
+    scroller.addEventListener('scroll', function () {
+      if (!isPaused && !isDown) return;
+      normalizeScroll();
+      pos = scroller.scrollLeft;
+    }, { passive: true });
+
+    // Continuous smooth auto-scroll
+    let lastTime = 0;
+    const speedPxPerSec = 42;
+
+    function tick(now) {
+      if (!lastTime) lastTime = now;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!isPaused && !isDown && !prefersReduced) {
+        const loopWidth = getLoopWidth();
+        if (loopWidth > 0) {
+          pos += speedPxPerSec * dt;
+          if (pos >= loopWidth) pos -= loopWidth;
+          scroller.scrollLeft = pos;
+        }
+      }
+      animId = window.requestAnimationFrame(tick);
+    }
+
+    animId = window.requestAnimationFrame(tick);
+
+    wrap.addEventListener('mouseenter', function () { isPaused = true; });
+    wrap.addEventListener('mouseleave', function () {
+      if (!isDown) {
+        pos = scroller.scrollLeft;
+        isPaused = false;
+      }
+    });
+    wrap.addEventListener('focusin', function () { isPaused = true; });
+    wrap.addEventListener('focusout', function () {
+      if (!wrap.contains(document.activeElement)) {
+        pos = scroller.scrollLeft;
+        isPaused = false;
+      }
+    });
 
     // Drag-to-scroll on desktop mouse
-    let isDown = false;
-    let startX = 0;
-    let startScroll = 0;
-    let dragged = false;
-
     scroller.addEventListener('mousedown', function (e) {
       if (e.button !== 0) return;
       isDown = true;
@@ -502,12 +593,15 @@
       const dx = e.pageX - startX;
       if (Math.abs(dx) > 5) dragged = true;
       scroller.scrollLeft = startScroll - dx;
+      normalizeScroll();
+      pos = scroller.scrollLeft;
     });
 
     window.addEventListener('mouseup', function () {
       if (!isDown) return;
       isDown = false;
       scroller.classList.remove('is-dragging');
+      pos = scroller.scrollLeft;
     });
 
     scroller.addEventListener('click', function (e) {

@@ -99,28 +99,23 @@ define('PUBLIC_URL', BASE_URL . '/public');
 define('ASSETS_URL', PUBLIC_URL . '/assets');
 
 // -----------------------------------------------------------------------------
-// Database Connections (Dual-DB Architecture)
+// Database Connections (Single-DB Architecture: skillam_db)
 // -----------------------------------------------------------------------------
 define('DB_CHARSET', 'utf8mb4');
 
 if (!defined('DB_CONNECTIONS')) {
+    $skillamDbConfig = [
+        'host'     => getenv('SKILLAM_DB_HOST') ?: 'localhost',
+        'port'     => (int) (getenv('SKILLAM_DB_PORT') ?: 3306),
+        'dbname'   => getenv('SKILLAM_DB_NAME') ?: 'skillam_db',
+        'username' => getenv('SKILLAM_DB_USER') ?: 'skil3775_admission',
+        'password' => getenv('SKILLAM_DB_PASS') !== false ? getenv('SKILLAM_DB_PASS') : 'Srishti#0308',
+        'charset'  => DB_CHARSET,
+    ];
+
     define('DB_CONNECTIONS', [
-        'admission' => [
-            'host'     => getenv('SKILLAM_DB_HOST') ?: 'localhost',
-            'port'     => (int) (getenv('SKILLAM_DB_PORT') ?: 3306),
-            'dbname'   => getenv('SKILLAM_ADMISSION_DB') ?: 'skil3775_admission',
-            'username' => getenv('SKILLAM_DB_USER') ?: 'skil3775_admission',
-            'password' => getenv('SKILLAM_DB_PASS') !== false ? getenv('SKILLAM_DB_PASS') : 'Srishti#0308',
-            'charset'  => DB_CHARSET,
-        ],
-        'exam' => [
-            'host'     => getenv('SKILLAM_EXAM_DB_HOST') ?: (getenv('SKILLAM_DB_HOST') ?: 'localhost'),
-            'port'     => (int) (getenv('SKILLAM_EXAM_DB_PORT') ?: (getenv('SKILLAM_DB_PORT') ?: 3306)),
-            'dbname'   => getenv('SKILLAM_EXAM_DB') ?: 'skil3775_skillam_test',
-            'username' => getenv('SKILLAM_EXAM_DB_USER') ?: (getenv('SKILLAM_DB_USER') ?: 'skil3775_admission'),
-            'password' => getenv('SKILLAM_EXAM_DB_PASS') !== false ? getenv('SKILLAM_EXAM_DB_PASS') : (getenv('SKILLAM_DB_PASS') !== false ? getenv('SKILLAM_DB_PASS') : 'Srishti#0308'),
-            'charset'  => DB_CHARSET,
-        ],
+        'admission' => $skillamDbConfig,
+        'exam'      => $skillamDbConfig,
     ]);
 }
 

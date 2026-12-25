@@ -2011,6 +2011,16 @@ body {
   scroll-snap-type: none;
 }
 
+.av-airlines-scroller.is-infinite {
+  scroll-behavior: auto;
+  scroll-snap-type: none;
+  scrollbar-width: none;
+}
+
+.av-airlines-scroller.is-infinite::-webkit-scrollbar {
+  display: none;
+}
+
 .av-airlines-scroller::-webkit-scrollbar {
   height: 6px;
 }

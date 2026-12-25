@@ -42,6 +42,13 @@ class Database
             $cfg['charset'] ?? 'utf8mb4'
         );
 
+        // Reuse an existing PDO instance when connection keys point to the same database
+        $poolKey = $dsn . '|' . $cfg['username'];
+        if (isset(self::$instances[$poolKey])) {
+            self::$instances[$name] = self::$instances[$poolKey];
+            return self::$instances[$name];
+        }
+
         $options = [
             PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
@@ -49,6 +56,7 @@ class Database
         ];
 
         $pdo = new PDO($dsn, $cfg['username'], $cfg['password'], $options);
+        self::$instances[$poolKey] = $pdo;
         self::$instances[$name] = $pdo;
 
         return $pdo;
