@@ -3,7 +3,7 @@
  * Unified Authentication & Role-Based Access Control (RBAC) Helper
  *
  * Supports:
- *  - Staff/Admin accounts (`skil3775_admission.users` + `user_roles`)
+ *  - Staff/Admin accounts (`skil3775_admission.users`)
  *  - Examinee accounts (`skil3775_skillam_test.examinee_tbl`) with seamless
  *    plaintext -> password_hash() upgrade on first login
  *  - Student ID records (`skil3775_admission.student_data`) via U-Card + DOB
@@ -60,8 +60,7 @@ class Auth
             'faculty', 'teacher'      => 'teacher',
             'examinee', 'student'     => 'student',
             'exam_manager'            => 'exam_manager',
-            'super_admin'             => 'super_admin',
-            'admin'                   => 'admin',
+            'super_admin', 'admin'    => 'admin',
             default                   => 'student',
         };
     }
@@ -201,7 +200,7 @@ class Auth
         $resolved = self::normalizeRole($role ?? (self::role() ?? 'student'));
 
         return match ($resolved) {
-            'super_admin', 'admin' => $base . '/portal/admin/',
+            'admin'                => $base . '/portal/admin/',
             'counsellor'           => $base . '/portal/counsellor/',
             'teacher'              => $base . '/portal/teacher/',
             'exam_manager'         => $base . '/portal/exam-manager/',
@@ -288,7 +287,7 @@ class Auth
     }
 
     /**
-     * Resolve a staff/admin user's normalized role from user_roles (defaults to admin for legacy users).
+     * Resolve a staff/admin user's normalized role from users.role (defaults to admin).
      */
     public static function resolveStaffRole(int $userId, ?string $username = null): string
     {
@@ -297,17 +296,13 @@ class Auth
         }
 
         $row = Database::fetchOne(
-            'SELECT role FROM user_roles WHERE user_id = ? LIMIT 1',
+            'SELECT role FROM users WHERE id = ? LIMIT 1',
             [$userId],
             'admission'
         );
 
         if ($row && !empty($row['role'])) {
             return self::normalizeRole((string) $row['role']);
-        }
-
-        if ($username !== null && strtolower(trim($username)) === 'admin') {
-            return 'super_admin';
         }
 
         return 'admin';

@@ -252,7 +252,7 @@ try {
 
     // Notify Admins & Counsellors
     Notifier::notifyStaffRoles(
-        [ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_COUNSELLOR],
+        [ROLE_ADMIN, ROLE_COUNSELLOR],
         'application_submitted',
         'New Admission Application: ' . $appNo,
         $fullName . ' applied for ' . $courseTitle . ' (' . count($uploadedDocs) . ' document(s) uploaded).',

@@ -8,7 +8,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once BASE_PATH . '/portal/student/_context.php';
 
-Auth::requireAuth([ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_STUDENT]);
+Auth::requireAuth([ROLE_ADMIN, ROLE_STUDENT]);
 
 $ctx = student_resolve_context();
 $imageName = basename(trim((string) ($ctx['student']['image'] ?? '')));

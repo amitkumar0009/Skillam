@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/_bootstrap.php';
 
-Auth::requireRole([ROLE_SUPER_ADMIN, ROLE_ADMIN]);
+Auth::requireRole([ROLE_ADMIN]);
 
 function admin_render_header(string $pageTitle, string $activeNav): void
 {

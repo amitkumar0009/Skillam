@@ -9,7 +9,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/_bootstrap.php';
 
-Auth::requireRole([ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_COUNSELLOR]);
+Auth::requireRole([ROLE_ADMIN, ROLE_COUNSELLOR]);
 
 $user = Auth::user() ?? [];
 $name = (string) ($user['name'] ?? 'Counsellor');
@@ -64,7 +64,7 @@ $adminAssets = portal_url('admin/assets');
             <a class="ems-nav-link" href="#tab-reminders" data-switch-tab="reminders">
                 <i class="fas fa-bell"></i><span>Reminders &amp; Appts</span>
             </a>
-            <?php if (in_array($role, [ROLE_SUPER_ADMIN, ROLE_ADMIN], true)): ?>
+            <?php if (in_array($role, [ROLE_ADMIN], true)): ?>
                 <div class="ems-nav-section">Administration</div>
                 <a class="ems-nav-link" href="<?= Response::e(portal_url('admin/index.php')) ?>">
                     <i class="fas fa-shield-halved"></i><span>Admin EMS</span>

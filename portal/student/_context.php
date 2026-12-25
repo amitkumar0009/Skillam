@@ -126,7 +126,7 @@ function student_resolve_context(): array
         }
     }
 
-    $isAdminPreview = in_array($role, [ROLE_SUPER_ADMIN, ROLE_ADMIN], true)
+    $isAdminPreview = in_array($role, [ROLE_ADMIN], true)
         && $studentDataId === null
         && $exmneId === null;
 

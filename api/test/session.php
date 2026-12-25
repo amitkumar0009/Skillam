@@ -16,7 +16,7 @@ if (!Auth::check()) {
 }
 
 $role = Auth::role() ?? ROLE_STUDENT;
-if (!in_array($role, [ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_EXAM_MANAGER, ROLE_STUDENT], true)) {
+if (!in_array($role, [ROLE_ADMIN, ROLE_EXAM_MANAGER, ROLE_STUDENT], true)) {
     Response::error('Forbidden.', 403);
 }
 
@@ -24,7 +24,7 @@ $exmneId = ExamEngine::resolveExamineeId();
 $user = Auth::user() ?? [];
 
 // Allow staff/admin previewing the test portal by provisioning/finding a staff examinee record
-if ($exmneId === null && in_array($role, [ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_EXAM_MANAGER], true)) {
+if ($exmneId === null && in_array($role, [ROLE_ADMIN, ROLE_EXAM_MANAGER], true)) {
     $staffEmail = trim((string) ($user['email'] ?? ''));
     if ($staffEmail === '') {
         $staffEmail = 'staff_' . (int) ($user['id'] ?? 0) . '@skillam.local';

@@ -12,7 +12,7 @@ require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once CORE_PATH . '/Upload.php';
 require_once BASE_PATH . '/portal/student/_context.php';
 
-Auth::requireApiAuth([ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_STUDENT]);
+Auth::requireApiAuth([ROLE_ADMIN, ROLE_STUDENT]);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     Response::error('Method not allowed.', 405);

@@ -132,7 +132,6 @@ define('CSRF_TOKEN_KEY', '_skillam_csrf_token');
 // -----------------------------------------------------------------------------
 // RBAC Roles & Hierarchy
 // -----------------------------------------------------------------------------
-define('ROLE_SUPER_ADMIN', 'super_admin');
 define('ROLE_ADMIN', 'admin');
 define('ROLE_EXAM_MANAGER', 'exam_manager');
 define('ROLE_COUNSELLOR', 'counsellor');
@@ -145,10 +144,6 @@ define('ROLE_FACULTY', ROLE_TEACHER);
 define('ROLE_EXAMINEE', ROLE_STUDENT);
 
 define('APP_ROLES', [
-    ROLE_SUPER_ADMIN => [
-        'label' => 'Super Admin',
-        'level' => 100,
-    ],
     ROLE_ADMIN => [
         'label' => 'Administrator',
         'level' => 80,

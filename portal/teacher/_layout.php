@@ -9,7 +9,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once __DIR__ . '/_context.php';
 
-Auth::requireRole([ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_TEACHER]);
+Auth::requireRole([ROLE_ADMIN, ROLE_TEACHER]);
 
 function teacher_render_header(string $pageTitle, string $activeNav, array $ctx): void
 {
@@ -74,7 +74,7 @@ function teacher_render_header(string $pageTitle, string $activeNav, array $ctx)
                 </a>
             <?php endforeach; ?>
 
-            <?php if (in_array($ctx['role'], [ROLE_SUPER_ADMIN, ROLE_ADMIN], true)): ?>
+            <?php if (in_array($ctx['role'], [ROLE_ADMIN], true)): ?>
                 <div class="tr-nav-section">Administration</div>
                 <a class="tr-nav-link" href="<?= Response::e(portal_url('admin/')) ?>">
                     <i class="fas fa-shield-halved" aria-hidden="true"></i>

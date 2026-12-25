@@ -6,7 +6,7 @@
  *  - ROLE_TEACHER can ONLY access batches where `batches.faculty_id` matches
  *    their active `faculty_profiles.id`, courses of those batches, and students
  *    enrolled in those batches.
- *  - ROLE_SUPER_ADMIN / ROLE_ADMIN without a linked faculty profile enter
+ *  - ROLE_ADMIN without a linked faculty profile enter
  *    Admin Preview Mode (read/preview across batches).
  */
 
@@ -49,8 +49,8 @@ function teacher_resolve_context(): array
     }
 
     $facultyId = $faculty ? (int) $faculty['id'] : null;
-    $isAdminPreview = in_array($role, [ROLE_SUPER_ADMIN, ROLE_ADMIN], true) && $facultyId === null;
-    $canCreateTests = in_array($role, [ROLE_SUPER_ADMIN, ROLE_ADMIN], true)
+    $isAdminPreview = in_array($role, [ROLE_ADMIN], true) && $facultyId === null;
+    $canCreateTests = in_array($role, [ROLE_ADMIN], true)
         || ($faculty !== null && (int) ($faculty['can_create_tests'] ?? 0) === 1);
 
     $batches = [];

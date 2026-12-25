@@ -19,12 +19,14 @@ admin_render_header('Users & Role Management', 'users');
                     <th>ID</th>
                     <th>Username</th>
                     <th>Current Role</th>
+                    <th>Created By</th>
+                    <th>Last Updated By</th>
                     <th>Created</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody id="usersBody">
-                <tr><td colspan="5">Loading staff users...</td></tr>
+                <tr><td colspan="7">Loading staff users...</td></tr>
             </tbody>
         </table>
     </div>
@@ -53,9 +55,6 @@ admin_render_header('Users & Role Management', 'users');
                         <option value="counsellor">Counsellor</option>
                         <option value="teacher">Teacher</option>
                         <option value="exam_manager">Exam Manager</option>
-                        <?php if (Auth::role() === ROLE_SUPER_ADMIN): ?>
-                            <option value="super_admin">Super Admin</option>
-                        <?php endif; ?>
                     </select>
                 </div>
                 <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
@@ -70,7 +69,6 @@ admin_render_header('Users & Role Management', 'users');
 <script>
 document.addEventListener('DOMContentLoaded', () => {
     const API = '<?= Response::e(BASE_URL . '/api/admin/users.php') ?>';
-    const isSuperAdmin = <?= Auth::role() === ROLE_SUPER_ADMIN ? 'true' : 'false' ?>;
     const myId = <?= (int) (Auth::id() ?? 0) ?>;
 
     async function loadUsers() {
@@ -79,7 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const users = res.data.users || [];
 
             const roles = [
-                { v: 'super_admin', l: 'Super Admin' },
                 { v: 'admin', l: 'Administrator' },
                 { v: 'exam_manager', l: 'Exam Manager' },
                 { v: 'counsellor', l: 'Counsellor' },
@@ -88,24 +85,26 @@ document.addEventListener('DOMContentLoaded', () => {
             ];
 
             document.getElementById('usersBody').innerHTML = users.map(u => {
-                const locked = (u.role === 'super_admin' && !isSuperAdmin);
                 const opts = roles
-                    .filter(r => r.v !== 'super_admin' || isSuperAdmin || u.role === 'super_admin')
                     .map(r => `<option value="${r.v}" ${u.role === r.v ? 'selected' : ''}>${r.l}</option>`).join('');
+                const createdBy = u.created_by_name ? AdminEMS.esc(u.created_by_name) : (u.created_by ? `#${u.created_by}` : '—');
+                const updatedBy = u.updated_by_name ? AdminEMS.esc(u.updated_by_name) : (u.updated_by ? `#${u.updated_by}` : '—');
 
                 return `
                     <tr>
                         <td>#${u.id}</td>
                         <td><strong>${AdminEMS.esc(u.username)}</strong> ${Number(u.id) === myId ? '<span class="badge-pill badge-gold">You</span>' : ''}</td>
                         <td>
-                            <select class="form-select" style="min-width:150px;" ${locked ? 'disabled' : ''} onchange="updateRole(${u.id}, this.value)">
+                            <select class="form-select" style="min-width:150px;" onchange="updateRole(${u.id}, this.value)">
                                 ${opts}
                             </select>
                         </td>
+                        <td>${createdBy}</td>
+                        <td>${updatedBy}</td>
                         <td>${AdminEMS.esc((u.created_at || '').slice(0, 10))}</td>
                         <td style="white-space:nowrap;">
-                            <button type="button" class="btn btn-secondary btn-sm" ${locked ? 'disabled' : ''} onclick="resetPass(${u.id})">Reset PW</button>
-                            <button type="button" class="btn btn-danger btn-sm" ${locked || Number(u.id) === myId ? 'disabled' : ''} onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="resetPass(${u.id})">Reset PW</button>
+                            <button type="button" class="btn btn-danger btn-sm" ${Number(u.id) === myId ? 'disabled' : ''} onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>
                         </td>
                     </tr>
                 `;

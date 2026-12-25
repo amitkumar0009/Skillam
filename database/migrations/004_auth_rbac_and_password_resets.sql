@@ -1,28 +1,5 @@
--- Migration 004: Unified Auth, RBAC Roles, and Student Portal Activation (skil3775_admission)
+-- Migration 004: Unified Auth and Student Portal Activation (skil3775_admission)
 -- Non-destructive: preserves all existing users, student_data, and examinee_tbl records.
-
-ALTER TABLE `user_roles`
-    MODIFY COLUMN `role` ENUM(
-        'super_admin',
-        'admin',
-        'counsellor',
-        'counselor',
-        'teacher',
-        'faculty',
-        'exam_manager',
-        'student',
-        'examinee'
-    ) NOT NULL DEFAULT 'admin';
-
--- Seed default RBAC roles for existing staff accounts if not already assigned
-INSERT IGNORE INTO `user_roles` (`user_id`, `role`)
-SELECT
-    `id`,
-    CASE
-        WHEN LOWER(`username`) = 'admin' THEN 'super_admin'
-        ELSE 'admin'
-    END
-FROM `users`;
 
 CREATE TABLE IF NOT EXISTS `student_auth` (
     `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,

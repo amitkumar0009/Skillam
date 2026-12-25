@@ -11,7 +11,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once CORE_PATH . '/Notifier.php';
 
-Auth::requireApiAuth([ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_COUNSELLOR]);
+Auth::requireApiAuth([ROLE_ADMIN, ROLE_COUNSELLOR]);
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -145,11 +145,10 @@ if ($method === 'GET') {
     }
 
     $counsellors = Database::fetchAll(
-        "SELECT u.id, u.username, COALESCE(ur.role, 'admin') AS role
-         FROM users u
-         LEFT JOIN user_roles ur ON ur.user_id = u.id
-         WHERE COALESCE(ur.role, 'admin') IN ('super_admin','admin','counsellor','counselor')
-         ORDER BY u.username ASC",
+        "SELECT id, username, COALESCE(role, 'admin') AS role
+         FROM users
+         WHERE COALESCE(role, 'admin') IN ('admin','counsellor','counselor')
+         ORDER BY username ASC",
         [],
         'admission'
     );

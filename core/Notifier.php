@@ -64,10 +64,9 @@ class Notifier
         try {
             $placeholders = implode(',', array_fill(0, count($roles), '?'));
             $staff = Database::fetchAll(
-                "SELECT u.id, COALESCE(ur.role, 'admin') AS role
-                 FROM users u
-                 LEFT JOIN user_roles ur ON ur.user_id = u.id
-                 WHERE COALESCE(ur.role, 'admin') IN ({$placeholders})",
+                "SELECT id, COALESCE(role, 'admin') AS role
+                 FROM users
+                 WHERE COALESCE(role, 'admin') IN ({$placeholders})",
                 array_values($roles),
                 'admission'
             );

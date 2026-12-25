@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/_bootstrap.php';
 
-Auth::requireRole([ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_EXAM_MANAGER, ROLE_STUDENT]);
+Auth::requireRole([ROLE_ADMIN, ROLE_EXAM_MANAGER, ROLE_STUDENT]);
 
 $user = Auth::user() ?? [];
 $logoUrl = BASE_URL . '/images/skillam%20logo.webp';

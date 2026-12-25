@@ -1,20 +1,23 @@
 <?php
 /**
  * Admin RBAC Role Management API
- * Restricted to super_admin and admin.
+ * Restricted to admin.
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/_bootstrap.php';
 
-Auth::requireApiAuth([ROLE_SUPER_ADMIN, ROLE_ADMIN]);
+Auth::requireApiAuth([ROLE_ADMIN]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $rows = Database::fetchAll(
-        'SELECT u.id, u.username, u.created_at, COALESCE(ur.role, "admin") AS role
+        'SELECT u.id, u.username, COALESCE(u.role, "admin") AS role,
+                u.created_at, u.updated_at, u.created_by, u.updated_by,
+                cb.username AS created_by_name, ub.username AS updated_by_name
          FROM users u
-         LEFT JOIN user_roles ur ON ur.user_id = u.id
+         LEFT JOIN users cb ON cb.id = u.created_by
+         LEFT JOIN users ub ON ub.id = u.updated_by
          ORDER BY u.id ASC',
         [],
         'admission'
@@ -28,14 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $targetUserId = (int) ($input['user_id'] ?? 0);
     $newRole      = Auth::normalizeRole((string) ($input['role'] ?? ''));
-    $allowedRoles = [ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_COUNSELLOR, ROLE_TEACHER, ROLE_EXAM_MANAGER, ROLE_STUDENT];
+    $allowedRoles = [ROLE_ADMIN, ROLE_COUNSELLOR, ROLE_TEACHER, ROLE_EXAM_MANAGER, ROLE_STUDENT];
 
     if ($targetUserId <= 0 || !in_array($newRole, $allowedRoles, true)) {
         Response::error('Invalid user_id or role.', 422);
-    }
-
-    if ($newRole === ROLE_SUPER_ADMIN && Auth::role() !== ROLE_SUPER_ADMIN) {
-        Response::error('Only super_admin can assign the super_admin role.', 403);
     }
 
     $exists = Database::fetchOne('SELECT id FROM users WHERE id = ? LIMIT 1', [$targetUserId], 'admission');
@@ -44,10 +43,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     Database::execute(
-        'INSERT INTO user_roles (user_id, role, assigned_by)
-         VALUES (?, ?, ?)
-         ON DUPLICATE KEY UPDATE role = VALUES(role), assigned_by = VALUES(assigned_by)',
-        [$targetUserId, $newRole, Auth::id()],
+        'UPDATE users SET role = ?, updated_by = ? WHERE id = ?',
+        [$newRole, Auth::id(), $targetUserId],
         'admission'
     );
 

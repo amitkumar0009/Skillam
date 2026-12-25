@@ -1,18 +1,5 @@
--- Migration 001: RBAC user_roles and cms_content (skil3775_admission)
+-- Migration 001: cms_content (skil3775_admission)
 -- Non-destructive: does NOT alter or drop existing users or student_data tables.
-
-CREATE TABLE IF NOT EXISTS `user_roles` (
-    `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
-    `user_id` INT(11) NOT NULL,
-    `role` ENUM('super_admin','admin','counselor','faculty','student','examinee') NOT NULL DEFAULT 'admin',
-    `assigned_by` INT(11) NULL,
-    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    UNIQUE KEY `uq_user_roles_user` (`user_id`),
-    KEY `idx_user_roles_role` (`role`),
-    CONSTRAINT `fk_user_roles_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `cms_content` (
     `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,

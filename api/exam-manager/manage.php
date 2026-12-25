@@ -18,7 +18,7 @@ if (!Auth::check()) {
 }
 
 $role = Auth::role() ?? ROLE_STUDENT;
-if (!in_array($role, [ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_EXAM_MANAGER], true)) {
+if (!in_array($role, [ROLE_ADMIN, ROLE_EXAM_MANAGER], true)) {
     Response::error('Forbidden: Exam Manager or Admin role required.', 403);
 }
 

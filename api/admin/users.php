@@ -1,22 +1,27 @@
 <?php
 /**
  * Admin User & Role Management API
- * Strict RBAC: Super Admin / Admin. Only Super Admin can create/modify/delete Super Admin accounts.
+ * Strict RBAC: Admin only. Uses single `users` table with `created_by` and `updated_by` audit columns.
  */
 
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/_bootstrap.php';
 
-Auth::requireApiAuth([ROLE_SUPER_ADMIN, ROLE_ADMIN]);
+Auth::requireApiAuth([ROLE_ADMIN]);
 
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
     $users = Database::fetchAll(
-        "SELECT u.id, u.username, u.created_at, COALESCE(ur.role, 'admin') AS role
+        "SELECT u.id, u.username, COALESCE(u.role, 'admin') AS role,
+                u.created_at, u.updated_at,
+                u.created_by, u.updated_by,
+                cb.username AS created_by_name,
+                ub.username AS updated_by_name
          FROM users u
-         LEFT JOIN user_roles ur ON ur.user_id = u.id
+         LEFT JOIN users cb ON cb.id = u.created_by
+         LEFT JOIN users ub ON ub.id = u.updated_by
          ORDER BY u.id ASC"
     );
 
@@ -31,8 +36,8 @@ if ($method === 'POST') {
     api_verify_csrf($input);
 
     $action       = (string) ($input['action'] ?? '');
-    $allowedRoles = [ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_EXAM_MANAGER, ROLE_COUNSELLOR, ROLE_TEACHER, ROLE_STUDENT];
-    $actorRole    = Auth::role();
+    $allowedRoles = [ROLE_ADMIN, ROLE_EXAM_MANAGER, ROLE_COUNSELLOR, ROLE_TEACHER, ROLE_STUDENT];
+    $actorId      = Auth::id();
 
     if ($action === 'create') {
         $username = trim((string) ($input['username'] ?? ''));
@@ -45,27 +50,17 @@ if ($method === 'POST') {
         if (!in_array($role, $allowedRoles, true)) {
             Response::error('Invalid role.', 422);
         }
-        if ($role === ROLE_SUPER_ADMIN && $actorRole !== ROLE_SUPER_ADMIN) {
-            Response::error('Only Super Admin can create a Super Admin user.', 403);
-        }
 
         $exists = Database::fetchOne('SELECT id FROM users WHERE username = ? LIMIT 1', [$username]);
         if ($exists) {
             Response::error('Username already exists.', 409);
         }
 
-        $hash = password_hash($password, PASSWORD_DEFAULT);
-        $newId = Database::transaction(function () use ($username, $hash, $role) {
-            $uid = Database::insert(
-                'INSERT INTO users (username, password, created_at) VALUES (?, ?, NOW())',
-                [$username, $hash]
-            );
-            Database::execute(
-                'INSERT INTO user_roles (user_id, role, assigned_by) VALUES (?, ?, ?)',
-                [(int) $uid, $role, Auth::id()]
-            );
-            return (int) $uid;
-        });
+        $hash  = password_hash($password, PASSWORD_DEFAULT);
+        $newId = (int) Database::insert(
+            'INSERT INTO users (username, password, role, created_by, updated_by, created_at) VALUES (?, ?, ?, ?, ?, NOW())',
+            [$username, $hash, $role, $actorId, $actorId]
+        );
 
         Auth::logAudit('user.create', 'users', (string) $newId, ['username' => $username, 'role' => $role]);
         Response::success(['id' => $newId], 'Staff user created.', 201);
@@ -77,31 +72,22 @@ if ($method === 'POST') {
     }
 
     $target = Database::fetchOne(
-        "SELECT u.id, u.username, COALESCE(ur.role, 'admin') AS role
-         FROM users u
-         LEFT JOIN user_roles ur ON ur.user_id = u.id
-         WHERE u.id = ? LIMIT 1",
+        "SELECT id, username, COALESCE(role, 'admin') AS role FROM users WHERE id = ? LIMIT 1",
         [$targetId]
     );
     if (!$target) {
         Response::error('User not found.', 404);
     }
 
-    $targetRole = Auth::normalizeRole((string) $target['role']);
-
     if ($action === 'update_role') {
         $newRole = Auth::normalizeRole((string) ($input['role'] ?? ''));
         if (!in_array($newRole, $allowedRoles, true)) {
             Response::error('Invalid role.', 422);
         }
-        if (($targetRole === ROLE_SUPER_ADMIN || $newRole === ROLE_SUPER_ADMIN) && $actorRole !== ROLE_SUPER_ADMIN) {
-            Response::error('Only Super Admin can assign or modify a Super Admin account.', 403);
-        }
 
         Database::execute(
-            'INSERT INTO user_roles (user_id, role, assigned_by) VALUES (?, ?, ?)
-             ON DUPLICATE KEY UPDATE role = VALUES(role), assigned_by = VALUES(assigned_by)',
-            [$targetId, $newRole, Auth::id()]
+            'UPDATE users SET role = ?, updated_by = ? WHERE id = ?',
+            [$newRole, $actorId, $targetId]
         );
         Auth::logAudit('rbac.role_updated', 'users', (string) $targetId, ['new_role' => $newRole]);
         Response::success([], 'Role updated.');
@@ -112,20 +98,17 @@ if ($method === 'POST') {
         if (mb_strlen($password) < 6) {
             Response::error('Password must be at least 6 characters.', 422);
         }
-        if ($targetRole === ROLE_SUPER_ADMIN && $actorRole !== ROLE_SUPER_ADMIN) {
-            Response::error('Only Super Admin can reset a Super Admin password.', 403);
-        }
-        Database::execute('UPDATE users SET password = ? WHERE id = ?', [password_hash($password, PASSWORD_DEFAULT), $targetId]);
+        Database::execute(
+            'UPDATE users SET password = ?, updated_by = ? WHERE id = ?',
+            [password_hash($password, PASSWORD_DEFAULT), $actorId, $targetId]
+        );
         Auth::logAudit('user.password_reset', 'users', (string) $targetId);
         Response::success([], 'Password updated.');
     }
 
     if ($action === 'delete') {
-        if ($targetId === Auth::id()) {
+        if ($targetId === $actorId) {
             Response::error('You cannot delete your own account.', 422);
-        }
-        if ($targetRole === ROLE_SUPER_ADMIN && $actorRole !== ROLE_SUPER_ADMIN) {
-            Response::error('Only Super Admin can delete a Super Admin account.', 403);
         }
         Database::execute('DELETE FROM users WHERE id = ?', [$targetId]);
         Auth::logAudit('user.delete', 'users', (string) $targetId);

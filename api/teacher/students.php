@@ -9,7 +9,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once BASE_PATH . '/portal/teacher/_context.php';
 
-Auth::requireApiAuth([ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_TEACHER]);
+Auth::requireApiAuth([ROLE_ADMIN, ROLE_TEACHER]);
 $ctx = teacher_resolve_context();
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {

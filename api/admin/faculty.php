@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/_bootstrap.php';
 
-Auth::requireApiAuth([ROLE_SUPER_ADMIN, ROLE_ADMIN]);
+Auth::requireApiAuth([ROLE_ADMIN]);
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -40,10 +40,9 @@ if ($method === 'GET') {
     unset($f);
 
     $staffUsers = Database::fetchAll(
-        "SELECT u.id, u.username, COALESCE(ur.role, 'admin') AS role
-         FROM users u
-         LEFT JOIN user_roles ur ON ur.user_id = u.id
-         ORDER BY u.username ASC"
+        "SELECT id, username, COALESCE(role, 'admin') AS role
+         FROM users
+         ORDER BY username ASC"
     );
 
     Response::success([

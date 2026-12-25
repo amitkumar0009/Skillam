@@ -2,14 +2,14 @@
 /**
  * Exam Manager & Admin Assessment Console
  *
- * Accessible to: super_admin, admin, exam_manager
+ * Accessible to: admin, exam_manager
  */
 
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/_bootstrap.php';
 
-Auth::requireRole([ROLE_SUPER_ADMIN, ROLE_ADMIN, ROLE_EXAM_MANAGER]);
+Auth::requireRole([ROLE_ADMIN, ROLE_EXAM_MANAGER]);
 
 $user = Auth::user() ?? [];
 $name = (string) ($user['name'] ?? 'Exam Manager');
@@ -146,7 +146,7 @@ $adminUrl = portal_url('admin/index.php');
             </a>
             <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
                 <span class="em-pill"><?= Response::e($roleLabel) ?>: <?= Response::e($name) ?></span>
-                <?php if (in_array($role, [ROLE_SUPER_ADMIN, ROLE_ADMIN], true)): ?>
+                <?php if (in_array($role, [ROLE_ADMIN], true)): ?>
                     <a href="<?= Response::e($adminUrl) ?>" class="btn btn-secondary btn-sm">Admin EMS</a>
                 <?php endif; ?>
                 <a href="<?= Response::e(portal_url('test/')) ?>" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">

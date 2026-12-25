@@ -43,6 +43,10 @@ $migrations = [
         'file' => __DIR__ . '/migrations/009_admission_and_notifications.sql',
         'conn' => 'admission',
     ],
+    [
+        'file' => __DIR__ . '/migrations/010_single_users_table_no_super_admin.sql',
+        'conn' => 'admission',
+    ],
 ];
 
 foreach ($migrations as $item) {
