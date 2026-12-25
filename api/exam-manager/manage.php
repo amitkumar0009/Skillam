@@ -77,21 +77,10 @@ try {
                 'exam'
             );
 
-            $auditLogs = Database::fetchAll(
-                "SELECT id, actor_user_id, actor_role, action, entity_type, entity_id, details_json, ip_address, created_at
-                 FROM audit_logs
-                 WHERE action LIKE 'exam.%'
-                 ORDER BY id DESC
-                 LIMIT 50",
-                [],
-                'admission'
-            );
-
             Response::success([
                 'courses'             => $courses,
                 'exams'               => $exams,
                 'pending_evaluations' => $pendingEvaluations,
-                'audit_logs'          => $auditLogs,
             ]);
         }
 

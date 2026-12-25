@@ -1,4 +1,4 @@
--- Migration 001: RBAC user_roles, audit_logs, and cms_content (skil3775_admission)
+-- Migration 001: RBAC user_roles and cms_content (skil3775_admission)
 -- Non-destructive: does NOT alter or drop existing users or student_data tables.
 
 CREATE TABLE IF NOT EXISTS `user_roles` (
@@ -12,24 +12,6 @@ CREATE TABLE IF NOT EXISTS `user_roles` (
     UNIQUE KEY `uq_user_roles_user` (`user_id`),
     KEY `idx_user_roles_role` (`role`),
     CONSTRAINT `fk_user_roles_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `audit_logs` (
-    `id` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-    `user_id` INT(11) NULL,
-    `user_role` VARCHAR(32) NULL,
-    `action` VARCHAR(100) NOT NULL,
-    `entity_type` VARCHAR(64) NULL,
-    `entity_id` VARCHAR(64) NULL,
-    `details` JSON NULL,
-    `ip_address` VARCHAR(45) NULL,
-    `user_agent` VARCHAR(255) NULL,
-    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (`id`),
-    KEY `idx_audit_user` (`user_id`),
-    KEY `idx_audit_action` (`action`),
-    KEY `idx_audit_entity` (`entity_type`, `entity_id`),
-    KEY `idx_audit_created` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `cms_content` (

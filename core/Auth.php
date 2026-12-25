@@ -682,35 +682,12 @@ class Auth
     }
 
     /**
-     * Write an audit log entry safely without interrupting auth flow.
+     * Audit logging is disabled (audit_logs table removed).
      *
      * @param array<string, mixed> $details
      */
     public static function logAudit(string $action, ?string $entityType = null, ?string $entityId = null, array $details = []): void
     {
-        if (!class_exists('Database')) {
-            return;
-        }
-
-        try {
-            $user = $_SESSION[self::SESSION_USER_KEY] ?? null;
-            Database::insert(
-                'INSERT INTO audit_logs (user_id, user_role, action, entity_type, entity_id, details, ip_address, user_agent)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-                [
-                    $user !== null ? (int) $user['id'] : null,
-                    $user !== null ? (string) $user['role'] : null,
-                    mb_substr($action, 0, 100),
-                    $entityType !== null ? mb_substr($entityType, 0, 64) : null,
-                    $entityId !== null ? mb_substr($entityId, 0, 64) : null,
-                    $details !== [] ? json_encode($details, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null,
-                    $_SERVER['REMOTE_ADDR'] ?? null,
-                    isset($_SERVER['HTTP_USER_AGENT']) ? mb_substr((string) $_SERVER['HTTP_USER_AGENT'], 0, 255) : null,
-                ],
-                'admission'
-            );
-        } catch (Throwable $e) {
-            // Do not break auth flow if audit logging fails
-        }
+        // No-op: audit_logs has been removed from the database.
     }
 }

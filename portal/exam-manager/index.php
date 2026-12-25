@@ -166,7 +166,6 @@ $adminUrl = portal_url('admin/index.php');
             <button type="button" class="em-tab" data-tab="questions"><i class="fas fa-database"></i> Question Bank</button>
             <button type="button" class="em-tab" data-tab="evaluate"><i class="fas fa-pen-nib"></i> Descriptive Evaluation <span id="emPendingBadge" class="em-pill warn">0</span></button>
             <button type="button" class="em-tab" data-tab="results"><i class="fas fa-chart-column"></i> Results &amp; Export</button>
-            <button type="button" class="em-tab" data-tab="audit"><i class="fas fa-shield-halved"></i> Audit Logs</button>
         </nav>
 
         <div id="emContent">

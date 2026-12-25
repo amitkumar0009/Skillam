@@ -15,7 +15,6 @@
     courses: [],
     exams: [],
     pendingEvaluations: [],
-    auditLogs: [],
     selectedExamId: 0,
     questions: [],
     results: [],
@@ -54,7 +53,6 @@
     state.courses = data.courses || [];
     state.exams = data.exams || [];
     state.pendingEvaluations = data.pending_evaluations || [];
-    state.auditLogs = data.audit_logs || [];
     if (!state.selectedExamId && state.exams.length > 0) {
       state.selectedExamId = Number(state.exams[0].ex_id);
     }
@@ -69,7 +67,6 @@
     else if (state.activeTab === 'questions') renderQuestionsTab();
     else if (state.activeTab === 'evaluate') renderEvaluateTab();
     else if (state.activeTab === 'results') renderResultsTab();
-    else if (state.activeTab === 'audit') renderAuditTab();
   }
 
   function toDtLocal(sqlDt) {
@@ -533,31 +530,6 @@
       state.selectedExamId = Number(e.target.value);
       renderResultsTab();
     });
-  }
-
-  // -------------------------------------------------------------------------
-  // Tab 5: Audit Logs
-  // -------------------------------------------------------------------------
-  function renderAuditTab() {
-    const rows = state.auditLogs.map((l) => `
-      <tr>
-        <td>${esc(l.created_at)}</td>
-        <td><code>${esc(l.action)}</code></td>
-        <td>${esc(l.actor_role || '—')} (#${esc(l.actor_user_id || '—')})</td>
-        <td>${esc(l.entity_type)} #${esc(l.entity_id)}</td>
-        <td style="font-size:0.78rem;"><code>${esc(l.details_json || '')}</code></td>
-      </tr>`).join('');
-
-    contentEl.innerHTML = `
-      <section class="em-card">
-        <h3 style="font-family:var(--font-serif);color:var(--color-deep-wine);margin:0 0 0.75rem;">Recent Examination Audit Logs</h3>
-        <div class="em-table-wrap">
-          <table class="em-table">
-            <thead><tr><th>Timestamp</th><th>Action</th><th>Actor</th><th>Entity</th><th>Details</th></tr></thead>
-            <tbody>${rows || '<tr><td colspan="5">No exam audit events yet.</td></tr>'}</tbody>
-          </table>
-        </div>
-      </section>`;
   }
 
   function switchTab(tab) {

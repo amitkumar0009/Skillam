@@ -30,29 +30,6 @@ admin_render_header('Users & Role Management', 'users');
     </div>
 </section>
 
-<section class="ems-card">
-    <div class="ems-card-header">
-        <h2 class="ems-card-title">Recent Security & Audit Logs</h2>
-    </div>
-    <div class="ems-table-wrap">
-        <table class="ems-table">
-            <thead>
-                <tr>
-                    <th>Time</th>
-                    <th>User ID</th>
-                    <th>Role</th>
-                    <th>Action</th>
-                    <th>Entity</th>
-                    <th>IP</th>
-                </tr>
-            </thead>
-            <tbody id="auditBody">
-                <tr><td colspan="6">Loading audit logs...</td></tr>
-            </tbody>
-        </table>
-    </div>
-</section>
-
 <div id="userDrawer" class="ems-drawer-overlay" role="dialog" aria-modal="true">
     <div class="ems-drawer">
         <div class="ems-drawer-head">
@@ -100,7 +77,6 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const res = await AdminEMS.api(API);
             const users = res.data.users || [];
-            const logs = res.data.audit_logs || [];
 
             const roles = [
                 { v: 'super_admin', l: 'Super Admin' },
@@ -134,17 +110,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     </tr>
                 `;
             }).join('');
-
-            document.getElementById('auditBody').innerHTML = logs.map(l => `
-                <tr>
-                    <td>${AdminEMS.esc(l.created_at)}</td>
-                    <td>${l.user_id ?? '—'}</td>
-                    <td><span class="badge-pill badge-neutral">${AdminEMS.esc(l.user_role || '—')}</span></td>
-                    <td><code>${AdminEMS.esc(l.action)}</code></td>
-                    <td>${AdminEMS.esc((l.entity_type || '') + ' ' + (l.entity_id || ''))}</td>
-                    <td>${AdminEMS.esc(l.ip_address || '—')}</td>
-                </tr>
-            `).join('');
         } catch (err) {
             AdminEMS.toast(err.message, 'error');
         }

@@ -20,16 +20,8 @@ if ($method === 'GET') {
          ORDER BY u.id ASC"
     );
 
-    $auditLogs = Database::fetchAll(
-        'SELECT id, user_id, user_role, action, entity_type, entity_id, ip_address, created_at
-         FROM audit_logs
-         ORDER BY id DESC
-         LIMIT 30'
-    );
-
     Response::success([
         'users'        => $users,
-        'audit_logs'   => $auditLogs,
         'current_user' => ['id' => Auth::id(), 'role' => Auth::role()],
     ]);
 }
