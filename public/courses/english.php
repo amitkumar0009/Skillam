@@ -41,28 +41,20 @@ require dirname(__DIR__) . '/includes/header.php';
 ?>
     <main>
         <!-- Promotional Hero -->
-        <section class="cat-hero">
-            <div class="container cat-hero-grid">
-                <div>
-                    <span class="cat-hero-eyebrow"><i class="fas fa-comments"></i> Language &amp; Communication</span>
+        <section class="cat-hero av-hero">
+            <div class="container av-hero-inner">
+                <div class="av-hero-content">
                     <h1 class="cat-hero-title">Speak Confidently. <span>Communicate Better.</span></h1>
-                    <p class="cat-hero-sub">Build fluency in Spoken English, grammar, pronunciation, public speaking, and personality development.</p>
+                    <p class="av-hero-tagline">Spoken English &bull; Grammar &bull; Personality Development</p>
                     <div class="cat-hero-actions">
                         <a href="#courses" class="btn btn-gold"><i class="fas fa-book-open"></i> View Programs</a>
                         <a href="#contact" class="btn btn-outline-light js-enquire-course" data-category="english" data-course="<?= Response::e($firstCourseTitle) ?>">Enquire Now</a>
-                        <a href="https://wa.me/918130846706?text=Hello%20Skillam%2C%20I%20would%20like%20to%20enquire%20about%20English%20Language%20Courses." target="_blank" rel="noopener" class="btn btn-outline-light"><i class="fab fa-whatsapp"></i> WhatsApp</a>
                     </div>
+                    <p class="av-hero-note">Free Demo Class &middot; Speaking, Grammar, Pronunciation &amp; Interviews</p>
                 </div>
-                <div class="cat-hero-media">
-                    <img src="<?= Response::e(skillam_url('images/english.webp')) ?>" alt="Students practicing English communication at Skillam" loading="eager" decoding="async">
-                    <div class="cat-hero-caption">
-                        <div>
-                            <strong>Spoken English &amp; Personality</strong>
-                            <span>Speaking, Grammar, Pronunciation &amp; Interviews</span>
-                        </div>
-                        <span class="badge badge-gold">Free Demo Class</span>
-                    </div>
-                </div>
+            </div>
+            <div class="av-hero-media">
+                <img src="<?= Response::e(skillam_url('images/english.webp')) ?>" alt="Students practicing English communication at Skillam" loading="eager" decoding="async">
             </div>
         </section>
 

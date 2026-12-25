@@ -55,49 +55,21 @@ $whySkillam = [
 require dirname(__DIR__) . '/includes/header.php';
 ?>
     <main>
-        <!-- Redesigned Hero Section (Burgundy / Wine + Large Visual Showcase) -->
-        <section class="comp-hero" aria-label="Computer & IT Academy Hero">
-            <div class="container comp-hero-grid">
-                <div class="comp-anim">
-                    <span class="comp-hero-eyebrow"><i class="fas fa-laptop-code"></i> Computer &amp; IT Academy</span>
-                    <h1 class="comp-hero-title">Learn Today. <span>Lead Tomorrow.</span></h1>
-                    <p class="comp-hero-sub">Build practical computer and IT skills through hands-on training, expert guidance, and career-focused programs.</p>
-                    <div class="comp-hero-actions">
+        <!-- Promotional Hero -->
+        <section class="cat-hero av-hero" aria-label="Computer & IT Academy Hero">
+            <div class="container av-hero-inner">
+                <div class="av-hero-content">
+                    <h1 class="cat-hero-title">Learn Today. <span>Lead Tomorrow.</span></h1>
+                    <p class="av-hero-tagline">Practical Lab Training &bull; MS Office &bull; IT Skills</p>
+                    <div class="cat-hero-actions">
                         <a href="#courses" class="btn btn-gold"><i class="fas fa-th-large"></i> Explore Courses</a>
                         <a href="#contact" class="btn btn-outline-light js-enquire-course" data-category="computer" data-course="<?= Response::e($firstCourseTitle) ?>">Enquire Now</a>
-                        <a href="https://wa.me/918130846706?text=Hello%20Skillam%2C%20I%20would%20like%20to%20enquire%20about%20Computer%20Courses." target="_blank" rel="noopener" class="btn btn-outline-light"><i class="fab fa-whatsapp"></i> WhatsApp</a>
                     </div>
+                    <p class="av-hero-note">100% Practical Computer Lab &middot; Delhi &amp; Kanpur Centres</p>
                 </div>
-
-                <div class="comp-hero-media comp-anim comp-anim--delay">
-                    <div class="comp-hero-frame">
-                        <img src="<?= Response::e(skillam_url('images/computer-hero.jpg')) ?>" alt="Students practicing computer and IT skills with an instructor at Skillam lab" loading="eager" decoding="async">
-                        <div class="comp-hero-float">
-                            <div class="comp-hero-float-icon" aria-hidden="true">
-                                <i class="fas fa-desktop"></i>
-                            </div>
-                            <div>
-                                <strong>100% Practical Computer Lab</strong>
-                                <span>Hands-on training &amp; guided workstation sessions</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="comp-info-strip" aria-label="Program highlights">
-                        <div class="comp-info-item">
-                            <i class="fas fa-laptop-code" aria-hidden="true"></i>
-                            <span>Practical Lab Training</span>
-                        </div>
-                        <div class="comp-info-item">
-                            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-                            <span>Delhi &amp; Kanpur Centres</span>
-                        </div>
-                        <div class="comp-info-item">
-                            <i class="fas fa-clock" aria-hidden="true"></i>
-                            <span>Weekday &amp; Weekend Batches</span>
-                        </div>
-                    </div>
-                </div>
+            </div>
+            <div class="av-hero-media">
+                <img src="<?= Response::e(skillam_url('images/computer-hero.jpg')) ?>" alt="Students practicing computer and IT skills with an instructor at Skillam lab" loading="eager" decoding="async">
             </div>
         </section>
 

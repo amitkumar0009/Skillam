@@ -52,28 +52,20 @@ require dirname(__DIR__) . '/includes/header.php';
 ?>
     <main>
         <!-- Promotional Hero -->
-        <section class="cat-hero">
-            <div class="container cat-hero-grid">
-                <div>
-                    <span class="cat-hero-eyebrow"><i class="fas fa-plane-departure"></i> Skillam Aviation Academy</span>
-                    <h1 class="cat-hero-title">Turn Your Passion for Aviation <span>Into a Career.</span></h1>
-                    <p class="cat-hero-sub">Industry-aligned training for Cabin Crew, Airport Ground Staff, and Airport Operations &amp; Customer Service (AO/CS).</p>
+        <section class="cat-hero av-hero">
+            <div class="container av-hero-inner">
+                <div class="av-hero-content">
+                    <h1 class="cat-hero-title">Give Wings to Your Career <span>at Skillam!</span></h1>
+                    <p class="av-hero-tagline">Cabin Crew &bull; Ground Staff &bull; AO/CS</p>
                     <div class="cat-hero-actions">
                         <a href="#courses" class="btn btn-gold"><i class="fas fa-plane"></i> Explore Programs</a>
                         <a href="#contact" class="btn btn-outline-light js-enquire-course" data-category="aviation" data-course="<?= Response::e($firstCourseTitle) ?>">Enquire Now</a>
-                        <a href="https://wa.me/918130846706?text=Hello%20Skillam%2C%20I%20would%20like%20to%20enquire%20about%20Aviation%20Courses." target="_blank" rel="noopener" class="btn btn-outline-light"><i class="fab fa-whatsapp"></i> WhatsApp</a>
                     </div>
+                    <p class="av-hero-note">10+2 Eligible &middot; Pay After Placement on eligible programs</p>
                 </div>
-                <div class="cat-hero-media">
-                    <img src="<?= Response::e(skillam_url('images/Smiling Airline Crew at the Airport.png')) ?>" alt="Skillam Aviation Training Academy" loading="eager" decoding="async">
-                    <div class="cat-hero-caption">
-                        <div>
-                            <strong>Cabin Crew &bull; Ground Staff &bull; AO/CS</strong>
-                            <span>Pay After Placement Available on Eligible Programs</span>
-                        </div>
-                        <span class="badge badge-gold">10+2 Eligible</span>
-                    </div>
-                </div>
+            </div>
+            <div class="av-hero-media">
+                <img src="<?= Response::e(skillam_url('images/Smiling Airline Crew at the Airport.png')) ?>" alt="Skillam Aviation Training Academy" loading="eager" decoding="async">
             </div>
         </section>
 
