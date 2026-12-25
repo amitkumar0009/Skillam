@@ -1,10 +1,8 @@
 <?php
 /**
  * Admin Student Management API
- * Preserves legacy student_data mappings:
- *   u_aadhar = Joining Date
- *   u_mother = Batch Timing
- *   u_family = LMC Validation
+ * Uses unified `new_users` table (role = 'student') with proper column names
+ * including `lmc_start_date` and `lmc_end_date`.
  */
 
 declare(strict_types=1);
@@ -22,31 +20,31 @@ $method = $_SERVER['REQUEST_METHOD'];
  */
 function build_student_filters(array $src): array
 {
-    $where = [];
+    $where = ["role = 'student'"];
     $params = [];
 
     $q = trim((string) ($src['q'] ?? ''));
     if ($q !== '') {
         $like = '%' . $q . '%';
-        $where[] = '(u_card LIKE ? OR u_f_name LIKE ? OR u_l_name LIKE ? OR u_phone LIKE ? OR u_email LIKE ? OR u_father LIKE ?)';
+        $where[] = '(u_card LIKE ? OR first_name LIKE ? OR last_name LIKE ? OR phone LIKE ? OR email LIKE ? OR father_name LIKE ?)';
         array_push($params, $like, $like, $like, $like, $like, $like);
     }
 
     $course = trim((string) ($src['course'] ?? ''));
     if ($course !== '') {
-        $where[] = 'TRIM(u_course) = ?';
+        $where[] = 'TRIM(course) = ?';
         $params[] = $course;
     }
 
     $timing = trim((string) ($src['timing'] ?? ''));
     if ($timing !== '') {
-        $where[] = 'TRIM(u_mother) = ?';
+        $where[] = 'TRIM(batch_timing) = ?';
         $params[] = $timing;
     }
 
     $validation = trim((string) ($src['validation'] ?? ''));
     if ($validation !== '') {
-        $where[] = 'TRIM(u_family) = ?';
+        $where[] = 'TRIM(lmc_validation) = ?';
         $params[] = $validation;
     }
 
@@ -56,7 +54,7 @@ function build_student_filters(array $src): array
         $params[] = $staffId;
     }
 
-    $sqlWhere = $where !== [] ? ('WHERE ' . implode(' AND ', $where)) : '';
+    $sqlWhere = 'WHERE ' . implode(' AND ', $where);
     return [$sqlWhere, $params];
 }
 
@@ -68,21 +66,21 @@ if ($method === 'GET') {
         [$sqlWhere, $params] = build_student_filters($_GET);
 
         $rows = Database::fetchAll(
-            "SELECT id, u_card, u_f_name, u_l_name, u_father, u_phone, u_email, u_gender, u_birthday,
-                    u_course, u_aadhar AS joining_date, u_mother AS batch_timing, u_family AS lmc_validation,
-                    staff_id, u_state, u_dist, u_village, u_pincode, uploaded
-             FROM student_data
+            "SELECT id, u_card, first_name, last_name, father_name, phone, email, gender, date_of_birth,
+                    course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date,
+                    staff_id, state, address, pincode, uploaded_at
+             FROM new_users
              {$sqlWhere}
              ORDER BY id DESC",
             $params
         );
 
-        Auth::logAudit('students.export', 'student_data', null, ['format' => $format, 'count' => count($rows)]);
+        Auth::logAudit('students.export', 'new_users', null, ['format' => $format, 'count' => count($rows)]);
 
         $headers = [
             'ID', 'U-Card', 'First Name', 'Last Name', 'Father Name', 'Phone', 'Email', 'Gender',
-            'DOB', 'Course', 'Joining Date (u_aadhar)', 'Batch Timing (u_mother)', 'LMC Validation (u_family)',
-            'Staff ID', 'State', 'District', 'Address', 'Pincode', 'Uploaded At'
+            'DOB', 'Course', 'Joining Date', 'Batch Timing', 'LMC Validation', 'LMC Start Date', 'LMC End Date',
+            'Staff ID', 'State', 'Address', 'Pincode', 'Uploaded At'
         ];
 
         if ($format === 'excel' || $format === 'xls') {
@@ -120,10 +118,17 @@ if ($method === 'GET') {
     if (isset($_GET['id'])) {
         $id = (int) $_GET['id'];
         $student = Database::fetchOne(
-            'SELECT id, u_card, u_f_name, u_l_name, u_father, u_aadhar, u_birthday, u_gender,
-                    u_email, u_phone, u_state, u_dist, u_village, u_police, u_pincode,
-                    u_mother, u_course, u_family, staff_id, image, uploaded
-             FROM student_data WHERE id = ? LIMIT 1',
+            "SELECT id, u_card, first_name, last_name, father_name, joining_date, date_of_birth, gender,
+                    email, phone, state, address, pincode,
+                    batch_timing, course, lmc_validation, lmc_start_date, lmc_end_date,
+                    staff_id, avatar_image, uploaded_at,
+                    first_name AS u_f_name, last_name AS u_l_name, father_name AS u_father,
+                    joining_date AS u_aadhar, date_of_birth AS u_birthday, gender AS u_gender,
+                    email AS u_email, phone AS u_phone, state AS u_state,
+                    address AS u_village, pincode AS u_pincode,
+                    batch_timing AS u_mother, course AS u_course, lmc_validation AS u_family,
+                    avatar_image AS image, uploaded_at AS uploaded
+             FROM new_users WHERE id = ? AND role = 'student' LIMIT 1",
             [$id]
         );
         if (!$student) {
@@ -161,21 +166,23 @@ if ($method === 'GET') {
 
     [$sqlWhere, $params] = build_student_filters($_GET);
 
-    $total = (int) (Database::fetchOne("SELECT COUNT(*) AS c FROM student_data {$sqlWhere}", $params)['c'] ?? 0);
+    $total = (int) (Database::fetchOne("SELECT COUNT(*) AS c FROM new_users {$sqlWhere}", $params)['c'] ?? 0);
     $rows = Database::fetchAll(
-        "SELECT id, u_card, u_f_name, u_l_name, u_father, u_phone, u_email, u_gender, u_birthday,
-                u_course, u_aadhar AS joining_date, u_mother AS batch_timing, u_family AS lmc_validation,
-                staff_id, image, uploaded
-         FROM student_data
+        "SELECT id, u_card, first_name, last_name, father_name, phone, email, gender, date_of_birth,
+                course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date,
+                staff_id, avatar_image, uploaded_at,
+                first_name AS u_f_name, last_name AS u_l_name, course AS u_course,
+                phone AS u_phone, email AS u_email
+         FROM new_users
          {$sqlWhere}
          ORDER BY id DESC
          LIMIT ? OFFSET ?",
         array_merge($params, [$limit, $offset])
     );
 
-    $filterCourses = array_column(Database::fetchAll("SELECT DISTINCT TRIM(u_course) AS v FROM student_data WHERE TRIM(COALESCE(u_course,'')) != '' ORDER BY v ASC"), 'v');
-    $filterTimings = array_column(Database::fetchAll("SELECT DISTINCT TRIM(u_mother) AS v FROM student_data WHERE TRIM(COALESCE(u_mother,'')) != '' ORDER BY v ASC"), 'v');
-    $filterValidations = array_column(Database::fetchAll("SELECT DISTINCT TRIM(u_family) AS v FROM student_data WHERE TRIM(COALESCE(u_family,'')) != '' ORDER BY v ASC"), 'v');
+    $filterCourses = array_column(Database::fetchAll("SELECT DISTINCT TRIM(course) AS v FROM new_users WHERE role = 'student' AND TRIM(COALESCE(course,'')) != '' ORDER BY v ASC"), 'v');
+    $filterTimings = array_column(Database::fetchAll("SELECT DISTINCT TRIM(batch_timing) AS v FROM new_users WHERE role = 'student' AND TRIM(COALESCE(batch_timing,'')) != '' ORDER BY v ASC"), 'v');
+    $filterValidations = array_column(Database::fetchAll("SELECT DISTINCT TRIM(lmc_validation) AS v FROM new_users WHERE role = 'student' AND TRIM(COALESCE(lmc_validation,'')) != '' ORDER BY v ASC"), 'v');
 
     Response::success([
         'students' => $rows,
@@ -235,12 +242,13 @@ if ($method === 'POST') {
             Response::error('Password must be at least 6 characters.', 422);
         }
 
-        $student = Database::fetchOne('SELECT id, u_card FROM student_data WHERE id = ? LIMIT 1', [$id]);
+        $student = Database::fetchOne("SELECT id, u_card FROM new_users WHERE id = ? AND role = 'student' LIMIT 1", [$id]);
         if (!$student) {
             Response::error('Student not found.', 404);
         }
 
         $hash = password_hash($password, PASSWORD_DEFAULT);
+        Database::execute('UPDATE new_users SET password = ?, updated_by = ? WHERE id = ?', [$hash, Auth::id(), $id]);
         $authRow = Database::fetchOne('SELECT id, examinee_id FROM student_auth WHERE student_data_id = ? LIMIT 1', [$id]);
         if ($authRow) {
             Database::execute('UPDATE student_auth SET password_hash = ? WHERE id = ?', [$hash, (int) $authRow['id']]);
@@ -267,34 +275,36 @@ if ($method === 'POST') {
         if ($id <= 0) {
             Response::error('Invalid student ID.', 422);
         }
-        $affected = Database::execute('DELETE FROM student_data WHERE id = ?', [$id]);
+        $affected = Database::execute("DELETE FROM new_users WHERE id = ? AND role = 'student'", [$id]);
         if ($affected === 0) {
             Response::error('Student not found.', 404);
         }
-        Auth::logAudit('student.delete', 'student_data', (string) $id);
+        Auth::logAudit('student.delete', 'new_users', (string) $id);
         Response::success([], 'Student deleted.');
     }
 
-    // Create or Update student_data
-    $id          = (int) ($input['id'] ?? 0);
-    $uCard       = trim((string) ($input['u_card'] ?? ''));
-    $fName       = trim((string) ($input['u_f_name'] ?? ''));
-    $lName       = trim((string) ($input['u_l_name'] ?? ''));
-    $father      = trim((string) ($input['u_father'] ?? ''));
-    $dob         = trim((string) ($input['u_birthday'] ?? ''));
-    $gender      = trim((string) ($input['u_gender'] ?? ''));
-    $email       = trim((string) ($input['u_email'] ?? ''));
-    $phone       = trim((string) ($input['u_phone'] ?? ''));
-    $course      = trim((string) ($input['u_course'] ?? ''));
-    // Preserved legacy mappings:
-    $joiningDate = trim((string) ($input['u_aadhar'] ?? $input['joining_date'] ?? ''));
-    $batchTiming = trim((string) ($input['u_mother'] ?? $input['batch_timing'] ?? ''));
-    $lmcValid    = trim((string) ($input['u_family'] ?? $input['lmc_validation'] ?? 'Approved'));
-    $staffId     = trim((string) ($input['staff_id'] ?? '001'));
-    $state       = trim((string) ($input['u_state'] ?? ''));
-    $dist        = trim((string) ($input['u_dist'] ?? ''));
-    $village     = trim((string) ($input['u_village'] ?? ''));
-    $pincode     = trim((string) ($input['u_pincode'] ?? ''));
+    // Create or Update new_users (role = 'student')
+    $id           = (int) ($input['id'] ?? 0);
+    $uCard        = trim((string) ($input['u_card'] ?? ''));
+    $fName        = trim((string) ($input['first_name'] ?? $input['u_f_name'] ?? ''));
+    $lName        = trim((string) ($input['last_name'] ?? $input['u_l_name'] ?? ''));
+    $father       = trim((string) ($input['father_name'] ?? $input['u_father'] ?? ''));
+    $dob          = trim((string) ($input['date_of_birth'] ?? $input['u_birthday'] ?? ''));
+    $gender       = trim((string) ($input['gender'] ?? $input['u_gender'] ?? ''));
+    $email        = trim((string) ($input['email'] ?? $input['u_email'] ?? ''));
+    $phone        = trim((string) ($input['phone'] ?? $input['u_phone'] ?? ''));
+    $course       = trim((string) ($input['course'] ?? $input['u_course'] ?? ''));
+    $joiningDate  = trim((string) ($input['joining_date'] ?? $input['u_aadhar'] ?? ''));
+    $batchTiming  = trim((string) ($input['batch_timing'] ?? $input['u_mother'] ?? ''));
+    $lmcValid     = trim((string) ($input['lmc_validation'] ?? $input['u_family'] ?? 'Approved'));
+    $lmcStartRaw  = trim((string) ($input['lmc_start_date'] ?? ''));
+    $lmcEndRaw    = trim((string) ($input['lmc_end_date'] ?? ''));
+    $lmcStartDate = $lmcStartRaw !== '' ? $lmcStartRaw : null;
+    $lmcEndDate   = $lmcEndRaw !== '' ? $lmcEndRaw : null;
+    $staffId      = trim((string) ($input['staff_id'] ?? '001'));
+    $state        = trim((string) ($input['state'] ?? $input['u_state'] ?? ''));
+    $village      = trim((string) ($input['address'] ?? $input['u_village'] ?? ''));
+    $pincode      = trim((string) ($input['pincode'] ?? $input['u_pincode'] ?? ''));
 
     if ($fName === '' || $phone === '') {
         Response::error('First name and phone number are required.', 422);
@@ -304,85 +314,90 @@ if ($method === 'POST') {
         if ($uCard === '') {
             $uCard = 'SET' . date('ym') . str_pad((string) random_int(10, 9999), 4, '0', STR_PAD_LEFT);
         }
-        $uCard = mb_substr($uCard, 0, 12);
+        $uCard = mb_substr($uCard, 0, 20);
 
         $newId = Database::insert(
-            'INSERT INTO student_data
-             (u_card, u_f_name, u_l_name, u_father, u_aadhar, u_birthday, u_gender, u_email, u_phone,
-              u_state, u_dist, u_village, u_police, u_pincode, file, u_mother, u_course, u_family, staff_id, image, uploaded)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+            "INSERT INTO new_users
+             (role, u_card, first_name, last_name, father_name, joining_date, date_of_birth, gender, email, phone,
+              state, address, pincode, batch_timing, course, lmc_validation,
+              lmc_start_date, lmc_end_date, staff_id, uploaded_at, created_by, updated_by, created_at)
+             VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
             [
                 $uCard,
                 $fName,
                 $lName,
                 $father,
-                mb_substr($joiningDate !== '' ? $joiningDate : date('Y-m-d'), 0, 12),
+                mb_substr($joiningDate !== '' ? $joiningDate : date('Y-m-d'), 0, 30),
                 $dob,
-                mb_substr($gender, 0, 6),
+                mb_substr($gender, 0, 15),
                 $email,
-                mb_substr(preg_replace('/\D+/', '', $phone) ?: $phone, 0, 10),
+                mb_substr(preg_replace('/\D+/', '', $phone) ?: $phone, 0, 20),
                 mb_substr($state, 0, 100),
-                $dist,
                 $village,
-                '',
                 $pincode,
-                '',
-                mb_substr($batchTiming, 0, 30),
-                mb_substr($course, 0, 10),
+                mb_substr($batchTiming, 0, 50),
+                mb_substr($course, 0, 50),
                 $lmcValid !== '' ? $lmcValid : 'Approved',
-                mb_substr($staffId !== '' ? $staffId : '001', 0, 12),
-                '',
+                $lmcStartDate,
+                $lmcEndDate,
+                mb_substr($staffId !== '' ? $staffId : '001', 0, 20),
+                Auth::id(),
+                Auth::id(),
             ]
         );
 
-        Auth::logAudit('student.create', 'student_data', $newId, ['u_card' => $uCard]);
+        Auth::logAudit('student.create', 'new_users', $newId, ['u_card' => $uCard]);
         Response::success(['id' => (int) $newId, 'u_card' => $uCard], 'Student created successfully.', 201);
     }
 
     // Update
     Database::execute(
-        'UPDATE student_data SET
-            u_card = COALESCE(NULLIF(?, ""), u_card),
-            u_f_name = ?,
-            u_l_name = ?,
-            u_father = ?,
-            u_aadhar = ?,
-            u_birthday = ?,
-            u_gender = ?,
-            u_email = ?,
-            u_phone = ?,
-            u_state = ?,
-            u_dist = ?,
-            u_village = ?,
-            u_pincode = ?,
-            u_mother = ?,
-            u_course = ?,
-            u_family = ?,
-            staff_id = ?
-         WHERE id = ?',
+        "UPDATE new_users SET
+            u_card = COALESCE(NULLIF(?, ''), u_card),
+            first_name = ?,
+            last_name = ?,
+            father_name = ?,
+            joining_date = ?,
+            date_of_birth = ?,
+            gender = ?,
+            email = ?,
+            phone = ?,
+            state = ?,
+            address = ?,
+            pincode = ?,
+            batch_timing = ?,
+            course = ?,
+            lmc_validation = ?,
+            lmc_start_date = ?,
+            lmc_end_date = ?,
+            staff_id = ?,
+            updated_by = ?
+         WHERE id = ? AND role = 'student'",
         [
-            mb_substr($uCard, 0, 12),
+            mb_substr($uCard, 0, 20),
             $fName,
             $lName,
             $father,
-            mb_substr($joiningDate, 0, 12),
+            mb_substr($joiningDate, 0, 30),
             $dob,
-            mb_substr($gender, 0, 6),
+            mb_substr($gender, 0, 15),
             $email,
-            mb_substr(preg_replace('/\D+/', '', $phone) ?: $phone, 0, 10),
+            mb_substr(preg_replace('/\D+/', '', $phone) ?: $phone, 0, 20),
             mb_substr($state, 0, 100),
-            $dist,
             $village,
             $pincode,
-            mb_substr($batchTiming, 0, 30),
-            mb_substr($course, 0, 10),
+            mb_substr($batchTiming, 0, 50),
+            mb_substr($course, 0, 50),
             $lmcValid,
-            mb_substr($staffId, 0, 12),
+            $lmcStartDate,
+            $lmcEndDate,
+            mb_substr($staffId, 0, 20),
+            Auth::id(),
             $id,
         ]
     );
 
-    Auth::logAudit('student.update', 'student_data', (string) $id);
+    Auth::logAudit('student.update', 'new_users', (string) $id);
     Response::success(['id' => $id], 'Student updated successfully.');
 }
 

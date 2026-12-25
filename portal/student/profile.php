@@ -114,11 +114,7 @@ student_render_header('My Profile', 'profile', $ctx);
                     <label class="form-label" for="u_village">Address / Locality</label>
                     <input id="u_village" name="u_village" class="form-control" value="<?= Response::e((string) ($s['u_village'] ?? '')) ?>">
                 </div>
-                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;">
-                    <div>
-                        <label class="form-label" for="u_dist">District</label>
-                        <input id="u_dist" name="u_dist" class="form-control" value="<?= Response::e((string) ($s['u_dist'] ?? '')) ?>">
-                    </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
                     <div>
                         <label class="form-label" for="u_state">State</label>
                         <input id="u_state" name="u_state" class="form-control" value="<?= Response::e((string) ($s['u_state'] ?? '')) ?>">

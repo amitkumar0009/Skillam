@@ -27,11 +27,11 @@ if ($batchIds !== []) {
         "SELECT sub.id AS submission_id, sub.submitted_at, sub.status AS submission_status,
                 a.id AS assignment_id, a.title AS assignment_title, a.max_marks,
                 b.batch_code, b.batch_name,
-                st.u_card, CONCAT_WS(' ', st.u_f_name, st.u_l_name) AS student_name
+                st.u_card, CONCAT_WS(' ', st.first_name, st.last_name) AS student_name
          FROM assignment_submissions sub
          INNER JOIN assignments a ON a.id = sub.assignment_id
          INNER JOIN batches b ON b.id = a.batch_id
-         INNER JOIN student_data st ON st.id = sub.student_id
+         INNER JOIN new_users st ON st.id = sub.student_id
          WHERE a.batch_id IN ({$ph}) AND sub.status IN ('submitted', 'late')
          ORDER BY sub.submitted_at ASC
          LIMIT 8",

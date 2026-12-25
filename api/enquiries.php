@@ -89,7 +89,7 @@ try {
     );
 
     Notifier::notifyStaffRoles(
-        [ROLE_ADMIN, ROLE_COUNSELLOR],
+        [ROLE_ADMIN, ROLE_EMPLOYEE],
         'new_enquiry',
         'New Website Enquiry: ' . $fullName,
         'Course: ' . $course . ' | Phone: ' . $phone,

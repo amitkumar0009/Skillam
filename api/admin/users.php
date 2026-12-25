@@ -14,14 +14,18 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
     $users = Database::fetchAll(
-        "SELECT u.id, u.username, COALESCE(u.role, 'admin') AS role,
+        "SELECT u.id,
+                TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS username,
+                u.first_name, u.last_name,
+                COALESCE(u.role, 'admin') AS role,
                 u.created_at, u.updated_at,
                 u.created_by, u.updated_by,
-                cb.username AS created_by_name,
-                ub.username AS updated_by_name
-         FROM users u
-         LEFT JOIN users cb ON cb.id = u.created_by
-         LEFT JOIN users ub ON ub.id = u.updated_by
+                TRIM(CONCAT_WS(' ', cb.first_name, NULLIF(cb.last_name, ''))) AS created_by_name,
+                TRIM(CONCAT_WS(' ', ub.first_name, NULLIF(ub.last_name, ''))) AS updated_by_name
+         FROM new_users u
+         LEFT JOIN new_users cb ON cb.id = u.created_by
+         LEFT JOIN new_users ub ON ub.id = u.updated_by
+         WHERE u.role IN ('admin', 'employee')
          ORDER BY u.id ASC"
     );
 
@@ -36,33 +40,44 @@ if ($method === 'POST') {
     api_verify_csrf($input);
 
     $action       = (string) ($input['action'] ?? '');
-    $allowedRoles = [ROLE_ADMIN, ROLE_EXAM_MANAGER, ROLE_COUNSELLOR, ROLE_TEACHER, ROLE_STUDENT];
+    $allowedRoles = [ROLE_ADMIN, ROLE_EMPLOYEE, ROLE_STUDENT];
     $actorId      = Auth::id();
 
     if ($action === 'create') {
-        $username = trim((string) ($input['username'] ?? ''));
-        $password = (string) ($input['password'] ?? '');
-        $role     = Auth::normalizeRole((string) ($input['role'] ?? ROLE_ADMIN));
+        $firstName = trim((string) ($input['first_name'] ?? ''));
+        $lastName  = trim((string) ($input['last_name'] ?? ''));
+        $rawName   = trim((string) ($input['username'] ?? ''));
+        if ($firstName === '' && $rawName !== '') {
+            $parts = preg_split('/\s+/', $rawName, 2);
+            $firstName = $parts[0] ?? '';
+            $lastName  = $parts[1] ?? '';
+        }
+        $fullName  = trim($firstName . ' ' . $lastName);
+        $password  = (string) ($input['password'] ?? '');
+        $role      = Auth::normalizeRole((string) ($input['role'] ?? ROLE_ADMIN));
 
-        if (mb_strlen($username) < 3 || mb_strlen($password) < 6) {
-            Response::error('Username (min 3 chars) and password (min 6 chars) are required.', 422);
+        if (mb_strlen($firstName) < 2 || mb_strlen($password) < 6) {
+            Response::error('First name (min 2 chars) and password (min 6 chars) are required.', 422);
         }
         if (!in_array($role, $allowedRoles, true)) {
             Response::error('Invalid role.', 422);
         }
 
-        $exists = Database::fetchOne('SELECT id FROM users WHERE username = ? LIMIT 1', [$username]);
+        $exists = Database::fetchOne(
+            "SELECT id FROM new_users WHERE TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? AND role IN ('admin', 'employee') LIMIT 1",
+            [$fullName]
+        );
         if ($exists) {
-            Response::error('Username already exists.', 409);
+            Response::error('A staff user with this name already exists.', 409);
         }
 
         $hash  = password_hash($password, PASSWORD_DEFAULT);
         $newId = (int) Database::insert(
-            'INSERT INTO users (username, password, role, created_by, updated_by, created_at) VALUES (?, ?, ?, ?, ?, NOW())',
-            [$username, $hash, $role, $actorId, $actorId]
+            'INSERT INTO new_users (first_name, last_name, password, role, created_by, updated_by, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())',
+            [$firstName, $lastName !== '' ? $lastName : null, $hash, $role, $actorId, $actorId]
         );
 
-        Auth::logAudit('user.create', 'users', (string) $newId, ['username' => $username, 'role' => $role]);
+        Auth::logAudit('user.create', 'new_users', (string) $newId, ['name' => $fullName, 'role' => $role]);
         Response::success(['id' => $newId], 'Staff user created.', 201);
     }
 
@@ -72,7 +87,7 @@ if ($method === 'POST') {
     }
 
     $target = Database::fetchOne(
-        "SELECT id, username, COALESCE(role, 'admin') AS role FROM users WHERE id = ? LIMIT 1",
+        "SELECT id, TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) AS username, COALESCE(role, 'admin') AS role FROM new_users WHERE id = ? LIMIT 1",
         [$targetId]
     );
     if (!$target) {
@@ -86,10 +101,10 @@ if ($method === 'POST') {
         }
 
         Database::execute(
-            'UPDATE users SET role = ?, updated_by = ? WHERE id = ?',
+            'UPDATE new_users SET role = ?, updated_by = ? WHERE id = ?',
             [$newRole, $actorId, $targetId]
         );
-        Auth::logAudit('rbac.role_updated', 'users', (string) $targetId, ['new_role' => $newRole]);
+        Auth::logAudit('rbac.role_updated', 'new_users', (string) $targetId, ['new_role' => $newRole]);
         Response::success([], 'Role updated.');
     }
 
@@ -99,10 +114,10 @@ if ($method === 'POST') {
             Response::error('Password must be at least 6 characters.', 422);
         }
         Database::execute(
-            'UPDATE users SET password = ?, updated_by = ? WHERE id = ?',
+            'UPDATE new_users SET password = ?, updated_by = ? WHERE id = ?',
             [password_hash($password, PASSWORD_DEFAULT), $actorId, $targetId]
         );
-        Auth::logAudit('user.password_reset', 'users', (string) $targetId);
+        Auth::logAudit('user.password_reset', 'new_users', (string) $targetId);
         Response::success([], 'Password updated.');
     }
 
@@ -110,8 +125,8 @@ if ($method === 'POST') {
         if ($targetId === $actorId) {
             Response::error('You cannot delete your own account.', 422);
         }
-        Database::execute('DELETE FROM users WHERE id = ?', [$targetId]);
-        Auth::logAudit('user.delete', 'users', (string) $targetId);
+        Database::execute('DELETE FROM new_users WHERE id = ?', [$targetId]);
+        Auth::logAudit('user.delete', 'new_users', (string) $targetId);
         Response::success([], 'Staff user deleted.');
     }
 

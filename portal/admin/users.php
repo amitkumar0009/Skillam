@@ -17,7 +17,7 @@ admin_render_header('Users & Role Management', 'users');
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Username</th>
+                    <th>Name</th>
                     <th>Current Role</th>
                     <th>Created By</th>
                     <th>Last Updated By</th>
@@ -41,8 +41,12 @@ admin_render_header('Users & Role Management', 'users');
         <div class="ems-drawer-body">
             <form id="createUserForm">
                 <div class="form-group">
-                    <label class="form-label" for="uName">Username *</label>
-                    <input type="text" id="uName" class="form-control" minlength="3" required>
+                    <label class="form-label" for="uFirstName">First Name *</label>
+                    <input type="text" id="uFirstName" class="form-control" minlength="2" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="uLastName">Last Name</label>
+                    <input type="text" id="uLastName" class="form-control">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="uPass">Password *</label>
@@ -52,9 +56,8 @@ admin_render_header('Users & Role Management', 'users');
                     <label class="form-label" for="uRole">RBAC Role *</label>
                     <select id="uRole" class="form-select">
                         <option value="admin">Administrator</option>
-                        <option value="counsellor">Counsellor</option>
-                        <option value="teacher">Teacher</option>
-                        <option value="exam_manager">Exam Manager</option>
+                        <option value="employee">Employee</option>
+                        <option value="student">Student</option>
                     </select>
                 </div>
                 <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
@@ -78,9 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const roles = [
                 { v: 'admin', l: 'Administrator' },
-                { v: 'exam_manager', l: 'Exam Manager' },
-                { v: 'counsellor', l: 'Counsellor' },
-                { v: 'teacher', l: 'Teacher' },
+                { v: 'employee', l: 'Employee' },
                 { v: 'student', l: 'Student' },
             ];
 
@@ -159,7 +160,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 method: 'POST',
                 body: {
                     action: 'create',
-                    username: document.getElementById('uName').value,
+                    first_name: document.getElementById('uFirstName').value,
+                    last_name: document.getElementById('uLastName').value,
                     password: document.getElementById('uPass').value,
                     role: document.getElementById('uRole').value,
                 }

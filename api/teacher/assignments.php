@@ -11,7 +11,7 @@ require_once CORE_PATH . '/Upload.php';
 require_once CORE_PATH . '/Notifier.php';
 require_once BASE_PATH . '/portal/teacher/_context.php';
 
-Auth::requireApiAuth([ROLE_ADMIN, ROLE_TEACHER]);
+Auth::requireApiAuth([ROLE_ADMIN, ROLE_EMPLOYEE]);
 $ctx = teacher_resolve_context();
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -53,15 +53,15 @@ if ($method === 'GET') {
         $assignment = teacher_assert_assignment($ctx, $assignmentId, true);
 
         $rows = Database::fetchAll(
-            "SELECT st.id AS student_id, st.u_card, st.u_f_name, st.u_l_name, st.u_phone,
+            "SELECT st.id AS student_id, st.u_card, st.first_name AS u_f_name, st.last_name AS u_l_name, st.phone AS u_phone,
                     sub.id AS submission_id, sub.submission_text, sub.file_path,
                     sub.submitted_at, sub.marks_obtained, sub.feedback, sub.graded_at,
                     COALESCE(sub.status, 'not_submitted') AS submission_status
              FROM batch_students bs
-             INNER JOIN student_data st ON st.id = bs.student_id
+             INNER JOIN new_users st ON st.id = bs.student_id
              LEFT JOIN assignment_submissions sub ON sub.assignment_id = ? AND sub.student_id = st.id
              WHERE bs.batch_id = ? AND bs.status = 'active'
-             ORDER BY FIELD(COALESCE(sub.status, 'not_submitted'), 'submitted', 'late', 'resubmit', 'graded', 'not_submitted'), st.u_f_name ASC",
+             ORDER BY FIELD(COALESCE(sub.status, 'not_submitted'), 'submitted', 'late', 'resubmit', 'graded', 'not_submitted'), st.first_name ASC",
             [$assignmentId, (int) $assignment['batch_id']],
             'admission'
         );

@@ -33,7 +33,6 @@ $staffId = $s ? (string) ($s['staff_id'] ?: '—') : '—';
 
 $addrParts = $s ? array_filter([
     trim((string) ($s['u_village'] ?? '')),
-    trim((string) ($s['u_dist'] ?? '')),
     trim((string) ($s['u_state'] ?? '')),
     trim((string) ($s['u_pincode'] ?? '')),
 ]) : [];

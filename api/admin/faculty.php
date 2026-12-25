@@ -14,10 +14,10 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
     $faculty = Database::fetchAll(
-        'SELECT f.*, u.username
+        "SELECT f.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS username
          FROM faculty_profiles f
-         LEFT JOIN users u ON u.id = f.user_id
-         ORDER BY f.id DESC'
+         LEFT JOIN new_users u ON u.id = f.user_id
+         ORDER BY f.id DESC"
     );
 
     $batches = Database::fetchAll(
@@ -40,9 +40,10 @@ if ($method === 'GET') {
     unset($f);
 
     $staffUsers = Database::fetchAll(
-        "SELECT id, username, COALESCE(role, 'admin') AS role
-         FROM users
-         ORDER BY username ASC"
+        "SELECT id, TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) AS username, COALESCE(role, 'admin') AS role
+         FROM new_users
+         WHERE role IN ('admin', 'employee')
+         ORDER BY first_name ASC, last_name ASC"
     );
 
     Response::success([

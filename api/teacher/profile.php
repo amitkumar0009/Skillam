@@ -8,7 +8,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once BASE_PATH . '/portal/teacher/_context.php';
 
-Auth::requireApiAuth([ROLE_ADMIN, ROLE_TEACHER]);
+Auth::requireApiAuth([ROLE_ADMIN, ROLE_EMPLOYEE]);
 $ctx = teacher_resolve_context();
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
@@ -78,7 +78,7 @@ if ($action === 'change_password') {
     }
 
     $userRow = Database::fetchOne(
-        'SELECT id, password FROM users WHERE id = ? LIMIT 1',
+        'SELECT id, password FROM new_users WHERE id = ? LIMIT 1',
         [$ctx['user_id']],
         'admission'
     );
@@ -94,12 +94,12 @@ if ($action === 'change_password') {
 
     $newHash = password_hash($newPassword, PASSWORD_DEFAULT);
     Database::execute(
-        'UPDATE users SET password = ? WHERE id = ?',
+        'UPDATE new_users SET password = ? WHERE id = ?',
         [$newHash, $ctx['user_id']],
         'admission'
     );
 
-    Auth::logAudit('teacher.password.change', 'users', (string) $ctx['user_id']);
+    Auth::logAudit('teacher.password.change', 'new_users', (string) $ctx['user_id']);
     Response::success([], 'Password changed successfully.');
 }
 

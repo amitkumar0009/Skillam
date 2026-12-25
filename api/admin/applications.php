@@ -11,7 +11,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once CORE_PATH . '/Notifier.php';
 
-Auth::requireApiAuth([ROLE_ADMIN, ROLE_COUNSELLOR]);
+Auth::requireApiAuth([ROLE_ADMIN, ROLE_EMPLOYEE]);
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -46,14 +46,14 @@ if ($method === 'GET') {
     if (isset($_GET['id'])) {
         $id = (int) $_GET['id'];
         $app = Database::fetchOne(
-            'SELECT a.*, u.username AS counsellor_name,
+            "SELECT a.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS counsellor_name,
                     sd.u_card AS converted_u_card,
                     b.batch_name AS allocated_batch_name
              FROM admission_applications a
-             LEFT JOIN users u ON u.id = a.assigned_counsellor_id
-             LEFT JOIN student_data sd ON sd.id = a.converted_student_id
+             LEFT JOIN new_users u ON u.id = a.assigned_counsellor_id
+             LEFT JOIN new_users sd ON sd.id = a.converted_student_id
              LEFT JOIN batches b ON b.id = a.allocated_batch_id
-             WHERE a.id = ? LIMIT 1',
+             WHERE a.id = ? LIMIT 1",
             [$id],
             'admission'
         );
@@ -62,11 +62,11 @@ if ($method === 'GET') {
         }
 
         $docs = Database::fetchAll(
-            'SELECT d.*, u.username AS verifier_name
+            "SELECT d.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS verifier_name
              FROM application_documents d
-             LEFT JOIN users u ON u.id = d.verified_by
+             LEFT JOIN new_users u ON u.id = d.verified_by
              WHERE d.application_id = ?
-             ORDER BY d.id ASC',
+             ORDER BY d.id ASC",
             [$id],
             'admission'
         );
@@ -74,11 +74,11 @@ if ($method === 'GET') {
         $notes = [];
         if (!empty($app['enquiry_id'])) {
             $notes = Database::fetchAll(
-                'SELECT n.*, u.username AS author_name
+                "SELECT n.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS author_name
                  FROM enquiry_notes n
-                 LEFT JOIN users u ON u.id = n.created_by
+                 LEFT JOIN new_users u ON u.id = n.created_by
                  WHERE n.enquiry_id = ?
-                 ORDER BY n.id DESC',
+                 ORDER BY n.id DESC",
                 [(int) $app['enquiry_id']],
                 'admission'
             );
@@ -113,14 +113,14 @@ if ($method === 'GET') {
     $sqlWhere = $where !== [] ? ('WHERE ' . implode(' AND ', $where)) : '';
 
     $rows = Database::fetchAll(
-        "SELECT a.*, u.username AS counsellor_name,
+        "SELECT a.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS counsellor_name,
                 sd.u_card AS converted_u_card,
                 b.batch_name AS allocated_batch_name,
                 (SELECT COUNT(*) FROM application_documents d WHERE d.application_id = a.id) AS doc_count,
                 (SELECT COUNT(*) FROM application_documents d WHERE d.application_id = a.id AND d.verification_status = 'verified') AS verified_doc_count
          FROM admission_applications a
-         LEFT JOIN users u ON u.id = a.assigned_counsellor_id
-         LEFT JOIN student_data sd ON sd.id = a.converted_student_id
+         LEFT JOIN new_users u ON u.id = a.assigned_counsellor_id
+         LEFT JOIN new_users sd ON sd.id = a.converted_student_id
          LEFT JOIN batches b ON b.id = a.allocated_batch_id
          {$sqlWhere}
          ORDER BY a.id DESC",
@@ -145,10 +145,10 @@ if ($method === 'GET') {
     }
 
     $counsellors = Database::fetchAll(
-        "SELECT id, username, COALESCE(role, 'admin') AS role
-         FROM users
-         WHERE COALESCE(role, 'admin') IN ('admin','counsellor','counselor')
-         ORDER BY username ASC",
+        "SELECT id, TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) AS username, COALESCE(role, 'admin') AS role
+         FROM new_users
+         WHERE COALESCE(role, 'admin') IN ('admin','employee')
+         ORDER BY first_name ASC, last_name ASC",
         [],
         'admission'
     );
@@ -166,18 +166,18 @@ if ($method === 'GET') {
     $reminders = Database::fetchAll(
         "SELECT 'application' AS item_type, a.id, a.application_no AS ref_code, a.full_name, a.phone,
                 a.course_title AS course_name, a.status, a.follow_up_date, a.appointment_at,
-                u.username AS counsellor_name
+                TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS counsellor_name
          FROM admission_applications a
-         LEFT JOIN users u ON u.id = a.assigned_counsellor_id
+         LEFT JOIN new_users u ON u.id = a.assigned_counsellor_id
          WHERE a.status NOT IN ('admitted','rejected')
            AND ((a.follow_up_date IS NOT NULL AND a.follow_up_date <= CURDATE())
              OR (a.appointment_at IS NOT NULL AND DATE(a.appointment_at) >= CURDATE() AND DATE(a.appointment_at) <= DATE_ADD(CURDATE(), INTERVAL 7 DAY)))
          UNION ALL
          SELECT 'enquiry' AS item_type, e.id, CONCAT('ENQ-', e.id) AS ref_code, e.full_name, e.phone,
                 e.course_interest AS course_name, e.status, e.follow_up_date, e.appointment_at,
-                u.username AS counsellor_name
+                TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS counsellor_name
          FROM enquiries e
-         LEFT JOIN users u ON u.id = e.assigned_to
+         LEFT JOIN new_users u ON u.id = e.assigned_to
          WHERE e.status NOT IN ('admitted','rejected','converted','closed')
            AND ((e.follow_up_date IS NOT NULL AND e.follow_up_date <= CURDATE())
              OR (e.appointment_at IS NOT NULL AND DATE(e.appointment_at) >= CURDATE() AND DATE(e.appointment_at) <= DATE_ADD(CURDATE(), INTERVAL 7 DAY)))
@@ -327,7 +327,7 @@ if ($method === 'POST') {
         $lName = $parts[1] ?? '';
 
         $uCard = 'SET' . date('ym') . str_pad((string) random_int(10, 9999), 4, '0', STR_PAD_LEFT);
-        while (Database::fetchOne('SELECT id FROM student_data WHERE u_card = ? LIMIT 1', [$uCard], 'admission')) {
+        while (Database::fetchOne("SELECT id FROM new_users WHERE u_card = ? AND role = 'student' LIMIT 1", [$uCard], 'admission')) {
             $uCard = 'SET' . date('ym') . str_pad((string) random_int(10, 9999), 4, '0', STR_PAD_LEFT);
         }
 
@@ -353,33 +353,32 @@ if ($method === 'POST') {
             $passwordHash,
             $id
         ) {
-            // 1. Create student_data record
+            // 1. Create new_users student record
             $studentId = (int) Database::insert(
-                'INSERT INTO student_data
-                 (u_card, u_f_name, u_l_name, u_father, u_aadhar, u_birthday, u_gender, u_email, u_phone,
-                  u_state, u_dist, u_village, u_police, u_pincode, file, u_mother, u_course, u_family, staff_id, image, uploaded)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+                "INSERT INTO new_users
+                 (role, u_card, first_name, last_name, father_name, joining_date, date_of_birth, gender, email, phone,
+                  state, address, pincode, batch_timing, course, lmc_validation,
+                  staff_id, uploaded_at, created_by, updated_by, created_at)
+                 VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
                 [
                     $uCard,
-                    mb_substr($fName, 0, 50),
-                    mb_substr($lName, 0, 50),
-                    mb_substr((string) ($app['guardian_name'] ?? ''), 0, 50),
-                    mb_substr($joiningDate, 0, 12),
-                    mb_substr((string) ($app['date_of_birth'] ?? ''), 0, 20),
-                    mb_substr((string) ($app['gender'] ?? ''), 0, 10),
-                    mb_substr($email, 0, 100),
+                    mb_substr($fName, 0, 100),
+                    mb_substr($lName, 0, 100),
+                    mb_substr((string) ($app['guardian_name'] ?? ''), 0, 150),
+                    mb_substr($joiningDate, 0, 30),
+                    mb_substr((string) ($app['date_of_birth'] ?? ''), 0, 30),
+                    mb_substr((string) ($app['gender'] ?? ''), 0, 15),
+                    mb_substr($email, 0, 150),
                     $phone,
-                    mb_substr((string) ($app['state'] ?? ''), 0, 50),
-                    mb_substr((string) ($app['city'] ?? ''), 0, 50),
-                    mb_substr((string) ($app['address'] ?? ''), 0, 100),
-                    '',
-                    mb_substr((string) ($app['pincode'] ?? ''), 0, 10),
-                    '',
-                    mb_substr($batchTiming, 0, 30),
-                    mb_substr((string) $app['course_slug'], 0, 10),
+                    mb_substr((string) ($app['state'] ?? ''), 0, 100),
+                    (string) ($app['address'] ?? ''),
+                    mb_substr((string) ($app['pincode'] ?? ''), 0, 20),
+                    mb_substr($batchTiming, 0, 50),
+                    mb_substr((string) $app['course_slug'], 0, 50),
                     'Approved',
                     '001',
-                    '',
+                    Auth::id(),
+                    Auth::id(),
                 ],
                 'admission'
             );

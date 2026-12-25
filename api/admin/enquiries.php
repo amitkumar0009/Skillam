@@ -10,7 +10,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once CORE_PATH . '/Notifier.php';
 
-Auth::requireApiAuth([ROLE_ADMIN, ROLE_COUNSELLOR]);
+Auth::requireApiAuth([ROLE_ADMIN, ROLE_EMPLOYEE]);
 
 $method = $_SERVER['REQUEST_METHOD'];
 
@@ -18,21 +18,21 @@ if ($method === 'GET') {
     if (isset($_GET['id'])) {
         $id = (int) $_GET['id'];
         $enquiry = Database::fetchOne(
-            'SELECT e.*, u.username AS assigned_username
+            "SELECT e.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS assigned_username
              FROM enquiries e
-             LEFT JOIN users u ON u.id = e.assigned_to
-             WHERE e.id = ? LIMIT 1',
+             LEFT JOIN new_users u ON u.id = e.assigned_to
+             WHERE e.id = ? LIMIT 1",
             [$id]
         );
         if (!$enquiry) {
             Response::error('Enquiry not found.', 404);
         }
         $notes = Database::fetchAll(
-            'SELECT n.*, u.username AS author_name
+            "SELECT n.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS author_name
              FROM enquiry_notes n
-             LEFT JOIN users u ON u.id = n.created_by
+             LEFT JOIN new_users u ON u.id = n.created_by
              WHERE n.enquiry_id = ?
-             ORDER BY n.id DESC',
+             ORDER BY n.id DESC",
             [$id]
         );
         Response::success(['enquiry' => $enquiry, 'notes' => $notes]);
@@ -60,19 +60,19 @@ if ($method === 'GET') {
     $sqlWhere = $where !== [] ? ('WHERE ' . implode(' AND ', $where)) : '';
 
     $rows = Database::fetchAll(
-        "SELECT e.*, u.username AS assigned_username
+        "SELECT e.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS assigned_username
          FROM enquiries e
-         LEFT JOIN users u ON u.id = e.assigned_to
+         LEFT JOIN new_users u ON u.id = e.assigned_to
          {$sqlWhere}
          ORDER BY e.id DESC",
         $params
     );
 
     $counsellors = Database::fetchAll(
-        "SELECT id, username, COALESCE(role, 'admin') AS role
-         FROM users
-         WHERE COALESCE(role, 'admin') IN ('admin','counsellor','counselor')
-         ORDER BY username ASC"
+        "SELECT id, TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) AS username, COALESCE(role, 'admin') AS role
+         FROM new_users
+         WHERE COALESCE(role, 'admin') IN ('admin','employee')
+         ORDER BY first_name ASC, last_name ASC"
     );
 
     $countsRaw = Database::fetchAll('SELECT status, COUNT(*) AS cnt FROM enquiries GROUP BY status');
@@ -128,7 +128,7 @@ if ($method === 'POST') {
             );
         } else {
             Notifier::notifyStaffRoles(
-                [ROLE_ADMIN, ROLE_COUNSELLOR],
+                [ROLE_ADMIN, ROLE_EMPLOYEE],
                 'new_enquiry',
                 'New Enquiry: ' . $fullName,
                 'Course: ' . $course . ' | Source: ' . $source,
@@ -231,31 +231,23 @@ if ($method === 'POST') {
 
         $studentId = Database::transaction(function () use ($uCard, $fName, $lName, $joiningDate, $enquiry, $phone, $batchTiming, $course, $id) {
             $sid = Database::insert(
-                'INSERT INTO student_data
-                 (u_card, u_f_name, u_l_name, u_father, u_aadhar, u_birthday, u_gender, u_email, u_phone,
-                  u_state, u_dist, u_village, u_police, u_pincode, file, u_mother, u_course, u_family, staff_id, image, uploaded)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+                "INSERT INTO new_users
+                 (role, u_card, first_name, last_name, joining_date, email, phone,
+                  batch_timing, course, lmc_validation, staff_id, uploaded_at, created_by, updated_by, created_at)
+                 VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
                 [
                     $uCard,
                     $fName,
                     $lName,
-                    '',
-                    mb_substr($joiningDate, 0, 12),
-                    '',
-                    '',
+                    mb_substr($joiningDate, 0, 30),
                     (string) ($enquiry['email'] ?? ''),
                     $phone,
-                    '',
-                    '',
-                    '',
-                    '',
-                    '',
-                    '',
-                    mb_substr($batchTiming, 0, 30),
-                    mb_substr($course, 0, 10),
+                    mb_substr($batchTiming, 0, 50),
+                    mb_substr($course, 0, 50),
                     'Approved',
                     '001',
-                    '',
+                    Auth::id(),
+                    Auth::id(),
                 ]
             );
 

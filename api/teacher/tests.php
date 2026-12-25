@@ -10,7 +10,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once BASE_PATH . '/portal/teacher/_context.php';
 
-Auth::requireApiAuth([ROLE_ADMIN, ROLE_TEACHER]);
+Auth::requireApiAuth([ROLE_ADMIN, ROLE_EMPLOYEE]);
 $ctx = teacher_resolve_context();
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -98,9 +98,9 @@ if ($method === 'GET') {
         $asgnPct = $asgn && $asgn['avg_pct'] !== null ? (float) $asgn['avg_pct'] : 0.0;
 
         $batchStudents = Database::fetchAll(
-            "SELECT st.id, st.u_card, CONCAT_WS(' ', st.u_f_name, st.u_l_name) AS student_name
+            "SELECT st.id, st.u_card, CONCAT_WS(' ', st.first_name, st.last_name) AS student_name
              FROM batch_students bs
-             INNER JOIN student_data st ON st.id = bs.student_id
+             INNER JOIN new_users st ON st.id = bs.student_id
              WHERE bs.batch_id = ? AND bs.status = 'active'",
             [$bid],
             'admission'

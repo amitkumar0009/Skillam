@@ -9,7 +9,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once BASE_PATH . '/portal/teacher/_context.php';
 
-Auth::requireApiAuth([ROLE_ADMIN, ROLE_TEACHER]);
+Auth::requireApiAuth([ROLE_ADMIN, ROLE_EMPLOYEE]);
 $ctx = teacher_resolve_context();
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
@@ -23,8 +23,8 @@ if ($action === 'detail') {
     teacher_assert_student($ctx, $studentId, true);
 
     $student = Database::fetchOne(
-        'SELECT id, u_card, u_f_name, u_l_name, u_phone, u_email, u_course, u_gender, u_birthday
-         FROM student_data WHERE id = ? LIMIT 1',
+        "SELECT id, u_card, first_name AS u_f_name, last_name AS u_l_name, phone AS u_phone, email AS u_email, course AS u_course, gender AS u_gender, date_of_birth AS u_birthday
+         FROM new_users WHERE id = ? AND role = 'student' LIMIT 1",
         [$studentId],
         'admission'
     );
@@ -130,7 +130,7 @@ $ph = implode(',', array_fill(0, count($targetBatchIds), '?'));
 $params = $targetBatchIds;
 $searchSql = '';
 if ($search !== '') {
-    $searchSql = " AND (s.u_card LIKE ? OR CONCAT_WS(' ', s.u_f_name, s.u_l_name) LIKE ? OR s.u_phone LIKE ?)";
+    $searchSql = " AND (s.u_card LIKE ? OR CONCAT_WS(' ', s.first_name, s.last_name) LIKE ? OR s.phone LIKE ?)";
     $like = '%' . $search . '%';
     $params[] = $like;
     $params[] = $like;
@@ -138,7 +138,7 @@ if ($search !== '') {
 }
 
 $students = Database::fetchAll(
-    "SELECT s.id AS student_id, s.u_card, s.u_f_name, s.u_l_name, s.u_phone, s.u_email,
+    "SELECT s.id AS student_id, s.u_card, s.first_name AS u_f_name, s.last_name AS u_l_name, s.phone AS u_phone, s.email AS u_email,
             b.id AS batch_id, b.batch_code, b.batch_name, b.course_code,
             bs.status AS enrollment_status, bs.enrolled_at,
             (SELECT COUNT(*) FROM attendance a WHERE a.student_id = s.id AND a.batch_id = b.id) AS att_total,
@@ -153,10 +153,10 @@ $students = Database::fetchAll(
              INNER JOIN assignments asgn3 ON asgn3.id = sub2.assignment_id
              WHERE sub2.student_id = s.id AND asgn3.batch_id = b.id) AS avg_assignment_pct
      FROM batch_students bs
-     INNER JOIN student_data s ON s.id = bs.student_id
+     INNER JOIN new_users s ON s.id = bs.student_id
      INNER JOIN batches b ON b.id = bs.batch_id
      WHERE bs.batch_id IN ({$ph}) {$searchSql}
-     ORDER BY b.batch_code ASC, s.u_f_name ASC, s.u_l_name ASC",
+     ORDER BY b.batch_code ASC, s.first_name ASC, s.last_name ASC",
     $params,
     'admission'
 );

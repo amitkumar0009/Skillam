@@ -9,7 +9,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once BASE_PATH . '/portal/teacher/_context.php';
 
-Auth::requireApiAuth([ROLE_ADMIN, ROLE_TEACHER]);
+Auth::requireApiAuth([ROLE_ADMIN, ROLE_EMPLOYEE]);
 $ctx = teacher_resolve_context();
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -28,11 +28,11 @@ if ($method === 'GET') {
     $ph = implode(',', array_fill(0, count($targetIds), '?'));
     $rows = Database::fetchAll(
         "SELECT ba.*, b.batch_code, b.batch_name,
-                COALESCE(f.full_name, u.username, 'Instructor') AS author_name
+                COALESCE(f.full_name, NULLIF(TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))), ''), 'Instructor') AS author_name
          FROM batch_announcements ba
          INNER JOIN batches b ON b.id = ba.batch_id
          LEFT JOIN faculty_profiles f ON f.id = ba.faculty_id
-         LEFT JOIN users u ON u.id = ba.created_by
+         LEFT JOIN new_users u ON u.id = ba.created_by
          WHERE ba.batch_id IN ({$ph})
          ORDER BY ba.is_pinned DESC, ba.created_at DESC, ba.id DESC",
         $targetIds,

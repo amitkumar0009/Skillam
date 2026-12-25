@@ -116,21 +116,29 @@ admin_render_header('Student Management', 'students');
                         <input type="text" id="sCourse" class="form-control" placeholder="e.g. Aviation, English, Computer">
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="sJoiningDate">Joining Date <small>(u_aadhar)</small></label>
+                        <label class="form-label" for="sJoiningDate">Joining Date</label>
                         <input type="text" id="sJoiningDate" class="form-control" placeholder="YYYY-MM-DD">
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="sBatchTiming">Batch Timing <small>(u_mother)</small></label>
+                        <label class="form-label" for="sBatchTiming">Batch Timing</label>
                         <input type="text" id="sBatchTiming" class="form-control" placeholder="e.g. 5 TO 7">
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="sLmcValidation">LMC Validation <small>(u_family)</small></label>
+                        <label class="form-label" for="sLmcValidation">LMC Validation</label>
                         <select id="sLmcValidation" class="form-select">
                             <option value="Approved">Approved</option>
                             <option value="Pending">Pending</option>
                             <option value="Rejected">Rejected</option>
                             <option value="Inactive">Inactive</option>
                         </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sLmcStartDate">LMC Start Date</label>
+                        <input type="date" id="sLmcStartDate" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="sLmcEndDate">LMC End Date</label>
+                        <input type="date" id="sLmcEndDate" class="form-control">
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="sState">State</label>
@@ -287,7 +295,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('sCourse').value = s.u_course || '';
             document.getElementById('sJoiningDate').value = s.u_aadhar || '';
             document.getElementById('sBatchTiming').value = s.u_mother || '';
-            document.getElementById('sLmcValidation').value = s.u_family || 'Approved';
+            document.getElementById('sLmcValidation').value = s.lmc_validation || s.u_family || 'Approved';
+            document.getElementById('sLmcStartDate').value = s.lmc_start_date || '';
+            document.getElementById('sLmcEndDate').value = s.lmc_end_date || '';
             document.getElementById('sState').value = s.u_state || '';
             document.getElementById('sVillage').value = s.u_village || '';
 
@@ -380,7 +390,9 @@ document.addEventListener('DOMContentLoaded', () => {
             u_course: document.getElementById('sCourse').value,
             u_aadhar: document.getElementById('sJoiningDate').value,
             u_mother: document.getElementById('sBatchTiming').value,
-            u_family: document.getElementById('sLmcValidation').value,
+            lmc_validation: document.getElementById('sLmcValidation').value,
+            lmc_start_date: document.getElementById('sLmcStartDate').value,
+            lmc_end_date: document.getElementById('sLmcEndDate').value,
             u_state: document.getElementById('sState').value,
             u_village: document.getElementById('sVillage').value,
         };

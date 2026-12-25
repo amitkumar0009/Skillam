@@ -33,13 +33,13 @@ if ($action === 'export') {
         $headers = ['ID', 'Full Name', 'Phone', 'Email', 'Course Interest', 'Source', 'Status', 'Follow Up Date', 'Created At'];
     } else {
         $rows = Database::fetchAll(
-            'SELECT id, u_card, u_f_name, u_l_name, u_phone, u_course, u_aadhar AS joining_date, u_mother AS batch_timing, u_family AS lmc_validation, uploaded
-             FROM student_data
-             WHERE DATE(uploaded) BETWEEN ? AND ?
-             ORDER BY id DESC',
+            "SELECT id, u_card, first_name, last_name, phone, course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date, uploaded_at
+             FROM new_users
+             WHERE role = 'student' AND DATE(uploaded_at) BETWEEN ? AND ?
+             ORDER BY id DESC",
             [$from, $to]
         );
-        $headers = ['ID', 'U-Card', 'First Name', 'Last Name', 'Phone', 'Course', 'Joining Date', 'Batch Timing', 'LMC Validation', 'Uploaded'];
+        $headers = ['ID', 'U-Card', 'First Name', 'Last Name', 'Phone', 'Course', 'Joining Date', 'Batch Timing', 'LMC Validation', 'LMC Start Date', 'LMC End Date', 'Uploaded'];
     }
 
     if ($format === 'excel' || $format === 'xls') {
@@ -74,9 +74,10 @@ if ($action === 'export') {
 }
 
 $courseStats = Database::fetchAll(
-    "SELECT COALESCE(NULLIF(TRIM(u_course), ''), 'Unspecified') AS course, COUNT(*) AS total
-     FROM student_data
-     GROUP BY COALESCE(NULLIF(TRIM(u_course), ''), 'Unspecified')
+    "SELECT COALESCE(NULLIF(TRIM(course), ''), 'Unspecified') AS course, COUNT(*) AS total
+     FROM new_users
+     WHERE role = 'student'
+     GROUP BY COALESCE(NULLIF(TRIM(course), ''), 'Unspecified')
      ORDER BY total DESC"
 );
 

@@ -63,12 +63,19 @@ function student_resolve_context(): array
     $student = null;
     if ($studentDataId !== null) {
         $student = Database::fetchOne(
-            'SELECT id, u_card, u_f_name, u_l_name, u_father, u_aadhar, u_birthday, u_gender,
-                    u_email, u_phone, u_state, u_dist, u_village, u_police, u_pincode,
-                    u_mother, u_course, u_family, staff_id, image, uploaded
-             FROM student_data
-             WHERE id = ?
-             LIMIT 1',
+            "SELECT id, u_card, first_name, last_name, father_name, joining_date, date_of_birth, gender,
+                    email, phone, state, address, pincode,
+                    batch_timing, course, lmc_validation, lmc_start_date, lmc_end_date,
+                    staff_id, avatar_image, uploaded_at,
+                    first_name AS u_f_name, last_name AS u_l_name, father_name AS u_father,
+                    joining_date AS u_aadhar, date_of_birth AS u_birthday, gender AS u_gender,
+                    email AS u_email, phone AS u_phone, state AS u_state,
+                    address AS u_village, pincode AS u_pincode,
+                    batch_timing AS u_mother, course AS u_course, lmc_validation AS u_family,
+                    avatar_image AS image, uploaded_at AS uploaded
+             FROM new_users
+             WHERE id = ? AND role = 'student'
+             LIMIT 1",
             [$studentDataId],
             'admission'
         );

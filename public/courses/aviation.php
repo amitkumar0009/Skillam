@@ -259,25 +259,18 @@ require dirname(__DIR__) . '/includes/header.php';
 
                 <div class="av-career-list av-career-list--full">
                     <?php foreach ($careers as $idx => $career): ?>
-                        <button
-                            type="button"
-                            class="av-career-btn cat-reveal js-enquire-btn"
+                        <div
+                            class="av-career-btn cat-reveal"
                             style="--stagger: <?= $idx ?>;"
-                            data-category="aviation"
-                            data-course="<?= Response::e($career['course']) ?>"
-                            title="Enquire about <?= Response::e($career['title']) ?>"
                         >
                             <span class="av-career-btn-icon" aria-hidden="true">
                                 <i class="fas <?= Response::e($career['icon']) ?>"></i>
                             </span>
                             <span class="av-career-btn-body">
                                 <span class="av-career-btn-title"><?= Response::e($career['title']) ?></span>
-                                <span class="av-career-btn-tag"><?= Response::e($career['tag']) ?> &bull; Enquire</span>
+                                <span class="av-career-btn-tag"><?= Response::e($career['tag']) ?></span>
                             </span>
-                            <span class="av-career-btn-arrow" aria-hidden="true">
-                                <i class="fas fa-arrow-right"></i>
-                            </span>
-                        </button>
+                        </div>
                     <?php endforeach; ?>
                 </div>
             </div>

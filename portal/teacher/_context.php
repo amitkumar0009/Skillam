@@ -37,7 +37,7 @@ function teacher_resolve_context(): array
 {
     $user = Auth::user() ?? [];
     $userId = (int) ($user['id'] ?? 0);
-    $role = Auth::role() ?? ROLE_TEACHER;
+    $role = Auth::role() ?? ROLE_EMPLOYEE;
 
     $faculty = null;
     if ($userId > 0) {

@@ -9,7 +9,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once BASE_PATH . '/portal/teacher/_context.php';
 
-Auth::requireApiAuth([ROLE_ADMIN, ROLE_TEACHER]);
+Auth::requireApiAuth([ROLE_ADMIN, ROLE_EMPLOYEE]);
 $ctx = teacher_resolve_context();
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
@@ -40,7 +40,7 @@ if ($method === 'GET') {
 
         $ph = implode(',', array_fill(0, count($targetBatchIds), '?'));
         $rows = Database::fetchAll(
-            "SELECT s.id AS student_id, s.u_card, CONCAT_WS(' ', s.u_f_name, s.u_l_name) AS student_name,
+            "SELECT s.id AS student_id, s.u_card, CONCAT_WS(' ', s.first_name, s.last_name) AS student_name,
                     b.batch_code, b.batch_name,
                     SUM(a.status = 'present') AS present_days,
                     SUM(a.status = 'absent') AS absent_days,
@@ -48,10 +48,10 @@ if ($method === 'GET') {
                     SUM(a.status = 'excused') AS excused_days,
                     COUNT(*) AS total_days
              FROM attendance a
-             INNER JOIN student_data s ON s.id = a.student_id
+             INNER JOIN new_users s ON s.id = a.student_id
              INNER JOIN batches b ON b.id = a.batch_id
              WHERE a.attendance_date BETWEEN ? AND ? AND a.batch_id IN ({$ph})
-             GROUP BY s.id, s.u_card, s.u_f_name, s.u_l_name, b.id, b.batch_code, b.batch_name
+             GROUP BY s.id, s.u_card, s.first_name, s.last_name, b.id, b.batch_code, b.batch_name
              ORDER BY b.batch_code ASC, student_name ASC",
             array_merge([$from, $to], $targetBatchIds),
             'admission'
@@ -96,15 +96,15 @@ if ($method === 'GET') {
     teacher_assert_batch($ctx, $batchId, true);
 
     $students = Database::fetchAll(
-        "SELECT s.id AS student_id, s.u_card, s.u_f_name, s.u_l_name, s.u_phone,
+        "SELECT s.id AS student_id, s.u_card, s.first_name AS u_f_name, s.last_name AS u_l_name, s.phone AS u_phone,
                 COALESCE(a.status, 'present') AS status,
                 COALESCE(a.remarks, '') AS remarks,
                 IF(a.id IS NOT NULL, 1, 0) AS is_marked
          FROM batch_students bs
-         INNER JOIN student_data s ON s.id = bs.student_id
+         INNER JOIN new_users s ON s.id = bs.student_id
          LEFT JOIN attendance a ON a.batch_id = bs.batch_id AND a.student_id = bs.student_id AND a.attendance_date = ?
          WHERE bs.batch_id = ? AND bs.status = 'active'
-         ORDER BY s.u_f_name ASC, s.u_l_name ASC",
+         ORDER BY s.first_name ASC, s.last_name ASC",
         [$date, $batchId],
         'admission'
     );

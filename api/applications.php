@@ -27,20 +27,20 @@ if ($method === 'GET') {
     }
 
     $app = Database::fetchOne(
-        'SELECT a.id, a.application_no, a.tracking_pin, a.full_name, a.phone, a.email,
+        "SELECT a.id, a.application_no, a.tracking_pin, a.full_name, a.phone, a.email,
                 a.course_slug, a.course_title, a.preferred_branch, a.preferred_batch_timing,
                 a.status, a.appointment_at, a.follow_up_date, a.counsellor_remarks,
                 a.converted_student_id, a.allocated_batch_id, a.created_at, a.updated_at,
-                u.username AS counsellor_name,
+                TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS counsellor_name,
                 sd.u_card AS student_u_card,
                 b.batch_name AS allocated_batch_name,
                 b.schedule_text AS allocated_batch_schedule
          FROM admission_applications a
-         LEFT JOIN users u ON u.id = a.assigned_counsellor_id
-         LEFT JOIN student_data sd ON sd.id = a.converted_student_id
+         LEFT JOIN new_users u ON u.id = a.assigned_counsellor_id
+         LEFT JOIN new_users sd ON sd.id = a.converted_student_id
          LEFT JOIN batches b ON b.id = a.allocated_batch_id
          WHERE a.application_no = ?
-         LIMIT 1',
+         LIMIT 1",
         [$appNo],
         'admission'
     );
@@ -252,7 +252,7 @@ try {
 
     // Notify Admins & Counsellors
     Notifier::notifyStaffRoles(
-        [ROLE_ADMIN, ROLE_COUNSELLOR],
+        [ROLE_ADMIN, ROLE_EMPLOYEE],
         'application_submitted',
         'New Admission Application: ' . $appNo,
         $fullName . ' applied for ' . $courseTitle . ' (' . count($uploadedDocs) . ' document(s) uploaded).',

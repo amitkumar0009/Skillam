@@ -50,18 +50,16 @@ class Auth
     }
 
     /**
-     * Normalize legacy/alias role names to canonical RBAC roles.
+     * Normalize legacy/alias role names to canonical RBAC roles (admin, employee, student).
      */
     public static function normalizeRole(string $role): string
     {
         $role = strtolower(trim($role));
         return match ($role) {
-            'counselor', 'counsellor' => 'counsellor',
-            'faculty', 'teacher'      => 'teacher',
-            'examinee', 'student'     => 'student',
-            'exam_manager'            => 'exam_manager',
-            'super_admin', 'admin'    => 'admin',
-            default                   => 'student',
+            'super_admin', 'admin' => 'admin',
+            'employee', 'counselor', 'counsellor', 'faculty', 'teacher', 'exam_manager' => 'employee',
+            'examinee', 'student' => 'student',
+            default => 'student',
         };
     }
 
@@ -200,11 +198,9 @@ class Auth
         $resolved = self::normalizeRole($role ?? (self::role() ?? 'student'));
 
         return match ($resolved) {
-            'admin'                => $base . '/portal/admin/',
-            'counsellor'           => $base . '/portal/counsellor/',
-            'teacher'              => $base . '/portal/teacher/',
-            'exam_manager'         => $base . '/portal/exam-manager/',
-            default                => $base . '/portal/student/',
+            'admin'    => $base . '/portal/admin/',
+            'employee' => $base . '/portal/teacher/',
+            default    => $base . '/portal/student/',
         };
     }
 
@@ -287,7 +283,7 @@ class Auth
     }
 
     /**
-     * Resolve a staff/admin user's normalized role from users.role (defaults to admin).
+     * Resolve a staff/admin user's normalized role from new_users.role (defaults to admin).
      */
     public static function resolveStaffRole(int $userId, ?string $username = null): string
     {
@@ -296,7 +292,7 @@ class Auth
         }
 
         $row = Database::fetchOne(
-            'SELECT role FROM users WHERE id = ? LIMIT 1',
+            'SELECT role FROM new_users WHERE id = ? LIMIT 1',
             [$userId],
             'admission'
         );
@@ -309,7 +305,7 @@ class Auth
     }
 
     /**
-     * Authenticate a staff/admin account against `skil3775_admission.users`.
+     * Authenticate a staff/admin account against `new_users`.
      *
      * @return array{ok:bool, message:string, user?:array<string,mixed>}
      */
@@ -321,27 +317,32 @@ class Auth
         }
 
         $row = Database::fetchOne(
-            'SELECT id, username, password FROM users WHERE username = ? LIMIT 1',
-            [$username],
+            "SELECT id, first_name, last_name, password, role
+             FROM new_users
+             WHERE (TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? OR first_name = ?)
+               AND role IN ('admin', 'employee')
+             LIMIT 1",
+            [$username, $username],
             'admission'
         );
 
-        if (!$row || !password_verify($password, (string) $row['password'])) {
+        if (!$row || empty($row['password']) || !password_verify($password, (string) $row['password'])) {
             self::logAudit('auth.login_failed', 'staff', $username);
             return ['ok' => false, 'message' => 'Invalid staff username or password.'];
         }
 
         if (password_needs_rehash((string) $row['password'], PASSWORD_DEFAULT)) {
             $newHash = password_hash($password, PASSWORD_DEFAULT);
-            Database::execute('UPDATE users SET password = ? WHERE id = ?', [$newHash, (int) $row['id']], 'admission');
+            Database::execute('UPDATE new_users SET password = ? WHERE id = ?', [$newHash, (int) $row['id']], 'admission');
         }
 
-        $role = self::resolveStaffRole((int) $row['id'], (string) $row['username']);
+        $role = self::normalizeRole((string) ($row['role'] ?? 'admin'));
+        $fullName = trim((string) ($row['first_name'] ?? '') . ' ' . (string) ($row['last_name'] ?? ''));
         $user = [
             'id'           => (int) $row['id'],
-            'username'     => (string) $row['username'],
+            'username'     => $fullName,
             'role'         => $role,
-            'name'         => (string) $row['username'],
+            'name'         => $fullName,
             'email'        => '',
             'account_type' => 'staff',
         ];
@@ -476,8 +477,8 @@ class Auth
             }
 
             $staff = Database::fetchOne(
-                'SELECT id FROM users WHERE username = ? LIMIT 1',
-                [$identifier],
+                "SELECT id FROM new_users WHERE (TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? OR first_name = ?) AND role IN ('admin', 'employee') LIMIT 1",
+                [$identifier, $identifier],
                 'admission'
             );
             if ($staff) {
@@ -489,7 +490,7 @@ class Auth
         }
 
         $student = Database::fetchOne(
-            'SELECT id FROM student_data WHERE u_card = ? LIMIT 1',
+            "SELECT id FROM new_users WHERE u_card = ? AND role = 'student' LIMIT 1",
             [$identifier],
             'admission'
         );
@@ -498,8 +499,8 @@ class Auth
         }
 
         $staff = Database::fetchOne(
-            'SELECT id FROM users WHERE username = ? LIMIT 1',
-            [$identifier],
+            "SELECT id FROM new_users WHERE (TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? OR first_name = ?) AND role IN ('admin', 'employee') LIMIT 1",
+            [$identifier, $identifier],
             'admission'
         );
         if ($staff) {
@@ -547,10 +548,10 @@ class Auth
         }
 
         $student = Database::fetchOne(
-            'SELECT id, u_card, u_f_name, u_l_name, u_birthday, u_email, u_course
-             FROM student_data
-             WHERE u_card = ?
-             LIMIT 1',
+            "SELECT id, u_card, first_name, last_name, date_of_birth, email, course, password
+             FROM new_users
+             WHERE u_card = ? AND role = 'student'
+             LIMIT 1",
             [$uCard],
             'admission'
         );
@@ -567,10 +568,12 @@ class Auth
         );
 
         $verified = false;
-        if ($authRow && !empty($authRow['password_hash']) && password_verify($credential, (string) $authRow['password_hash'])) {
+        if (!empty($student['password']) && password_verify($credential, (string) $student['password'])) {
+            $verified = true;
+        } elseif ($authRow && !empty($authRow['password_hash']) && password_verify($credential, (string) $authRow['password_hash'])) {
             $verified = true;
         } else {
-            $storedDob = self::normalizeDate((string) $student['u_birthday']);
+            $storedDob = self::normalizeDate((string) ($student['date_of_birth'] ?? ''));
             $inputDob = self::normalizeDate($credential);
             if ($storedDob !== null && $inputDob !== null && hash_equals($storedDob, $inputDob)) {
                 $verified = true;
@@ -593,13 +596,13 @@ class Auth
             );
         }
 
-        $fullName = trim((string) $student['u_f_name'] . ' ' . (string) $student['u_l_name']);
+        $fullName = trim((string) ($student['first_name'] ?? '') . ' ' . (string) ($student['last_name'] ?? ''));
         $user = [
             'id'              => (int) $student['id'],
             'username'        => (string) $student['u_card'],
             'role'            => 'student',
             'name'            => $fullName !== '' ? $fullName : (string) $student['u_card'],
-            'email'           => trim((string) ($student['u_email'] ?? '')),
+            'email'           => trim((string) ($student['email'] ?? '')),
             'account_type'    => 'student',
             'u_card'          => (string) $student['u_card'],
             'student_data_id' => (int) $student['id'],
@@ -625,10 +628,10 @@ class Auth
         }
 
         $student = Database::fetchOne(
-            'SELECT id, u_card, u_f_name, u_l_name, u_birthday, u_email
-             FROM student_data
-             WHERE u_card = ?
-             LIMIT 1',
+            "SELECT id, u_card, first_name, last_name, date_of_birth, email
+             FROM new_users
+             WHERE u_card = ? AND role = 'student'
+             LIMIT 1",
             [$uCard],
             'admission'
         );
@@ -637,13 +640,18 @@ class Auth
             return ['ok' => false, 'message' => 'Student ID (U-Card) not found.'];
         }
 
-        $storedDob = self::normalizeDate((string) $student['u_birthday']);
+        $storedDob = self::normalizeDate((string) ($student['date_of_birth'] ?? ''));
         $inputDob = self::normalizeDate($dob);
         if ($storedDob === null || $inputDob === null || !hash_equals($storedDob, $inputDob)) {
             return ['ok' => false, 'message' => 'Date of Birth does not match our records.'];
         }
 
         $hash = password_hash($newPassword, PASSWORD_DEFAULT);
+        Database::execute(
+            'UPDATE new_users SET password = ? WHERE id = ?',
+            [$hash, (int) $student['id']],
+            'admission'
+        );
         $existing = Database::fetchOne('SELECT id FROM student_auth WHERE u_card = ? LIMIT 1', [$uCard], 'admission');
 
         if ($existing) {
@@ -660,13 +668,13 @@ class Auth
             );
         }
 
-        $fullName = trim((string) $student['u_f_name'] . ' ' . (string) $student['u_l_name']);
+        $fullName = trim((string) ($student['first_name'] ?? '') . ' ' . (string) ($student['last_name'] ?? ''));
         self::login([
             'id'              => (int) $student['id'],
             'username'        => $uCard,
             'role'            => 'student',
             'name'            => $fullName !== '' ? $fullName : $uCard,
-            'email'           => trim((string) ($student['u_email'] ?? '')),
+            'email'           => trim((string) ($student['email'] ?? '')),
             'account_type'    => 'student',
             'u_card'          => $uCard,
             'student_data_id' => (int) $student['id'],

@@ -30,7 +30,6 @@ if ($action === 'update_contact') {
     $phone = preg_replace('/\D+/', '', trim((string) ($input['u_phone'] ?? '')));
     $email = trim((string) ($input['u_email'] ?? ''));
     $village = trim((string) ($input['u_village'] ?? ''));
-    $dist = trim((string) ($input['u_dist'] ?? ''));
     $state = trim((string) ($input['u_state'] ?? ''));
     $pincode = trim((string) ($input['u_pincode'] ?? ''));
 
@@ -42,14 +41,13 @@ if ($action === 'update_contact') {
     }
 
     Database::execute(
-        'UPDATE student_data
-         SET u_phone = ?, u_email = ?, u_village = ?, u_dist = ?, u_state = ?, u_pincode = ?
-         WHERE id = ?',
+        "UPDATE new_users
+         SET phone = ?, email = ?, address = ?, state = ?, pincode = ?
+         WHERE id = ? AND role = 'student'",
         [
-            mb_substr($phone, 0, 10),
+            mb_substr($phone, 0, 20),
             $email,
             $village,
-            $dist,
             mb_substr($state, 0, 100),
             $pincode,
             $studentId,
@@ -57,7 +55,7 @@ if ($action === 'update_contact') {
         'admission'
     );
 
-    Auth::logAudit('student.profile_update', 'student_data', (string) $studentId);
+    Auth::logAudit('student.profile_update', 'new_users', (string) $studentId);
     Response::success([], 'Contact details updated successfully.');
 }
 
@@ -102,6 +100,12 @@ if ($action === 'change_password') {
         if (!$verified) {
             Response::error('Current password or Date of Birth is incorrect.', 403);
         }
+
+        Database::execute(
+            "UPDATE new_users SET password = ? WHERE id = ? AND role = 'student'",
+            [$newHash, $studentId],
+            'admission'
+        );
 
         if ($authRow) {
             Database::execute(

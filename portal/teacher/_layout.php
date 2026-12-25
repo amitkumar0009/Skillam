@@ -9,7 +9,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/_bootstrap.php';
 require_once __DIR__ . '/_context.php';
 
-Auth::requireRole([ROLE_ADMIN, ROLE_TEACHER]);
+Auth::requireRole([ROLE_ADMIN, ROLE_EMPLOYEE]);
 
 function teacher_render_header(string $pageTitle, string $activeNav, array $ctx): void
 {

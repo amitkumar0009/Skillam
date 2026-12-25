@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/_bootstrap.php';
 
-Auth::requireRole([ROLE_ADMIN, ROLE_COUNSELLOR]);
+Auth::requireRole([ROLE_ADMIN, ROLE_EMPLOYEE]);
 
 $user = Auth::user() ?? [];
-$name = (string) ($user['name'] ?? 'Counsellor');
-$role = (string) ($user['role'] ?? ROLE_COUNSELLOR);
+$name = (string) ($user['name'] ?? 'Employee');
+$role = (string) ($user['role'] ?? ROLE_EMPLOYEE);
 $roleLabel = APP_ROLES[$role]['label'] ?? ucfirst(str_replace('_', ' ', $role));
 $logoUrl = BASE_URL . '/images/skillam-logo.png';
 $adminAssets = portal_url('admin/assets');

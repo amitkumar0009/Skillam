@@ -50,16 +50,16 @@ class ExamEngine
                 return $exId;
             }
 
-            // Provision an examinee_tbl record from student_data so student can take exams
+            // Provision an examinee_tbl record from new_users so student can take exams
             $student = Database::fetchOne(
-                'SELECT id, u_card, u_f_name, u_l_name, u_gender, u_birthday, u_email, u_course
-                 FROM student_data WHERE id = ? LIMIT 1',
+                "SELECT id, u_card, first_name, last_name, gender, date_of_birth, email, course
+                 FROM new_users WHERE id = ? AND role = 'student' LIMIT 1",
                 [$studentDataId],
                 'admission'
             );
             if ($student) {
-                $fullName = trim((string) $student['u_f_name'] . ' ' . (string) $student['u_l_name']);
-                $email = trim((string) ($student['u_email'] ?? ''));
+                $fullName = trim((string) ($student['first_name'] ?? '') . ' ' . (string) ($student['last_name'] ?? ''));
+                $email = trim((string) ($student['email'] ?? ''));
                 if ($email === '') {
                     $email = strtolower((string) $student['u_card']) . '@student.skillam.local';
                 }
@@ -79,9 +79,9 @@ class ExamEngine
                          VALUES (?, ?, ?, ?, '1', ?, ?, 'active')",
                         [
                             $fullName !== '' ? $fullName : (string) $student['u_card'],
-                            (string) ($student['u_course'] ?: '0'),
-                            (string) ($student['u_gender'] ?: 'other'),
-                            (string) ($student['u_birthday'] ?: '2000-01-01'),
+                            (string) ($student['course'] ?: '0'),
+                            (string) ($student['gender'] ?: 'other'),
+                            (string) ($student['date_of_birth'] ?: '2000-01-01'),
                             $email,
                             password_hash(bin2hex(random_bytes(16)), PASSWORD_BCRYPT),
                         ],
