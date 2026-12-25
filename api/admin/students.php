@@ -1,7 +1,7 @@
 <?php
 /**
  * Admin Student Management API
- * Uses unified `new_users` table (role = 'student') with proper column names
+ * Uses unified `users` table (role = 'student') with proper column names
  * including `lmc_start_date` and `lmc_end_date`.
  */
 
@@ -69,13 +69,13 @@ if ($method === 'GET') {
             "SELECT id, u_card, first_name, last_name, father_name, phone, email, gender, date_of_birth,
                     course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date,
                     staff_id, state, address, pincode, uploaded_at
-             FROM new_users
+             FROM users
              {$sqlWhere}
              ORDER BY id DESC",
             $params
         );
 
-        Auth::logAudit('students.export', 'new_users', null, ['format' => $format, 'count' => count($rows)]);
+        Auth::logAudit('students.export', 'users', null, ['format' => $format, 'count' => count($rows)]);
 
         $headers = [
             'ID', 'U-Card', 'First Name', 'Last Name', 'Father Name', 'Phone', 'Email', 'Gender',
@@ -128,7 +128,7 @@ if ($method === 'GET') {
                     address AS u_village, pincode AS u_pincode,
                     batch_timing AS u_mother, course AS u_course, lmc_validation AS u_family,
                     avatar_image AS image, uploaded_at AS uploaded
-             FROM new_users WHERE id = ? AND role = 'student' LIMIT 1",
+             FROM users WHERE id = ? AND role = 'student' LIMIT 1",
             [$id]
         );
         if (!$student) {
@@ -166,23 +166,23 @@ if ($method === 'GET') {
 
     [$sqlWhere, $params] = build_student_filters($_GET);
 
-    $total = (int) (Database::fetchOne("SELECT COUNT(*) AS c FROM new_users {$sqlWhere}", $params)['c'] ?? 0);
+    $total = (int) (Database::fetchOne("SELECT COUNT(*) AS c FROM users {$sqlWhere}", $params)['c'] ?? 0);
     $rows = Database::fetchAll(
         "SELECT id, u_card, first_name, last_name, father_name, phone, email, gender, date_of_birth,
                 course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date,
                 staff_id, avatar_image, uploaded_at,
                 first_name AS u_f_name, last_name AS u_l_name, course AS u_course,
                 phone AS u_phone, email AS u_email
-         FROM new_users
+         FROM users
          {$sqlWhere}
          ORDER BY id DESC
          LIMIT ? OFFSET ?",
         array_merge($params, [$limit, $offset])
     );
 
-    $filterCourses = array_column(Database::fetchAll("SELECT DISTINCT TRIM(course) AS v FROM new_users WHERE role = 'student' AND TRIM(COALESCE(course,'')) != '' ORDER BY v ASC"), 'v');
-    $filterTimings = array_column(Database::fetchAll("SELECT DISTINCT TRIM(batch_timing) AS v FROM new_users WHERE role = 'student' AND TRIM(COALESCE(batch_timing,'')) != '' ORDER BY v ASC"), 'v');
-    $filterValidations = array_column(Database::fetchAll("SELECT DISTINCT TRIM(lmc_validation) AS v FROM new_users WHERE role = 'student' AND TRIM(COALESCE(lmc_validation,'')) != '' ORDER BY v ASC"), 'v');
+    $filterCourses = array_column(Database::fetchAll("SELECT DISTINCT TRIM(course) AS v FROM users WHERE role = 'student' AND TRIM(COALESCE(course,'')) != '' ORDER BY v ASC"), 'v');
+    $filterTimings = array_column(Database::fetchAll("SELECT DISTINCT TRIM(batch_timing) AS v FROM users WHERE role = 'student' AND TRIM(COALESCE(batch_timing,'')) != '' ORDER BY v ASC"), 'v');
+    $filterValidations = array_column(Database::fetchAll("SELECT DISTINCT TRIM(lmc_validation) AS v FROM users WHERE role = 'student' AND TRIM(COALESCE(lmc_validation,'')) != '' ORDER BY v ASC"), 'v');
 
     Response::success([
         'students' => $rows,
@@ -242,13 +242,13 @@ if ($method === 'POST') {
             Response::error('Password must be at least 6 characters.', 422);
         }
 
-        $student = Database::fetchOne("SELECT id, u_card FROM new_users WHERE id = ? AND role = 'student' LIMIT 1", [$id]);
+        $student = Database::fetchOne("SELECT id, u_card FROM users WHERE id = ? AND role = 'student' LIMIT 1", [$id]);
         if (!$student) {
             Response::error('Student not found.', 404);
         }
 
         $hash = password_hash($password, PASSWORD_DEFAULT);
-        Database::execute('UPDATE new_users SET password = ?, updated_by = ? WHERE id = ?', [$hash, Auth::id(), $id]);
+        Database::execute('UPDATE users SET password = ?, updated_by = ? WHERE id = ?', [$hash, Auth::id(), $id]);
         $authRow = Database::fetchOne('SELECT id, examinee_id FROM student_auth WHERE student_data_id = ? LIMIT 1', [$id]);
         if ($authRow) {
             Database::execute('UPDATE student_auth SET password_hash = ? WHERE id = ?', [$hash, (int) $authRow['id']]);
@@ -275,15 +275,15 @@ if ($method === 'POST') {
         if ($id <= 0) {
             Response::error('Invalid student ID.', 422);
         }
-        $affected = Database::execute("DELETE FROM new_users WHERE id = ? AND role = 'student'", [$id]);
+        $affected = Database::execute("DELETE FROM users WHERE id = ? AND role = 'student'", [$id]);
         if ($affected === 0) {
             Response::error('Student not found.', 404);
         }
-        Auth::logAudit('student.delete', 'new_users', (string) $id);
+        Auth::logAudit('student.delete', 'users', (string) $id);
         Response::success([], 'Student deleted.');
     }
 
-    // Create or Update new_users (role = 'student')
+    // Create or Update users (role = 'student')
     $id           = (int) ($input['id'] ?? 0);
     $uCard        = trim((string) ($input['u_card'] ?? ''));
     $fName        = trim((string) ($input['first_name'] ?? $input['u_f_name'] ?? ''));
@@ -317,7 +317,7 @@ if ($method === 'POST') {
         $uCard = mb_substr($uCard, 0, 20);
 
         $newId = Database::insert(
-            "INSERT INTO new_users
+            "INSERT INTO users
              (role, u_card, first_name, last_name, father_name, joining_date, date_of_birth, gender, email, phone,
               state, address, pincode, batch_timing, course, lmc_validation,
               lmc_start_date, lmc_end_date, staff_id, uploaded_at, created_by, updated_by, created_at)
@@ -346,13 +346,13 @@ if ($method === 'POST') {
             ]
         );
 
-        Auth::logAudit('student.create', 'new_users', $newId, ['u_card' => $uCard]);
+        Auth::logAudit('student.create', 'users', $newId, ['u_card' => $uCard]);
         Response::success(['id' => (int) $newId, 'u_card' => $uCard], 'Student created successfully.', 201);
     }
 
     // Update
     Database::execute(
-        "UPDATE new_users SET
+        "UPDATE users SET
             u_card = COALESCE(NULLIF(?, ''), u_card),
             first_name = ?,
             last_name = ?,
@@ -397,7 +397,7 @@ if ($method === 'POST') {
         ]
     );
 
-    Auth::logAudit('student.update', 'new_users', (string) $id);
+    Auth::logAudit('student.update', 'users', (string) $id);
     Response::success(['id' => $id], 'Student updated successfully.');
 }
 

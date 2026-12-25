@@ -283,7 +283,7 @@ class Auth
     }
 
     /**
-     * Resolve a staff/admin user's normalized role from new_users.role (defaults to admin).
+     * Resolve a staff/admin user's normalized role from users.role (defaults to admin).
      */
     public static function resolveStaffRole(int $userId, ?string $username = null): string
     {
@@ -292,7 +292,7 @@ class Auth
         }
 
         $row = Database::fetchOne(
-            'SELECT role FROM new_users WHERE id = ? LIMIT 1',
+            'SELECT role FROM users WHERE id = ? LIMIT 1',
             [$userId],
             'admission'
         );
@@ -305,7 +305,7 @@ class Auth
     }
 
     /**
-     * Authenticate a staff/admin account against `new_users`.
+     * Authenticate a staff/admin account against `users`.
      *
      * @return array{ok:bool, message:string, user?:array<string,mixed>}
      */
@@ -318,7 +318,7 @@ class Auth
 
         $row = Database::fetchOne(
             "SELECT id, first_name, last_name, password, role
-             FROM new_users
+             FROM users
              WHERE (TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? OR first_name = ?)
                AND role IN ('admin', 'employee')
              LIMIT 1",
@@ -333,7 +333,7 @@ class Auth
 
         if (password_needs_rehash((string) $row['password'], PASSWORD_DEFAULT)) {
             $newHash = password_hash($password, PASSWORD_DEFAULT);
-            Database::execute('UPDATE new_users SET password = ? WHERE id = ?', [$newHash, (int) $row['id']], 'admission');
+            Database::execute('UPDATE users SET password = ? WHERE id = ?', [$newHash, (int) $row['id']], 'admission');
         }
 
         $role = self::normalizeRole((string) ($row['role'] ?? 'admin'));
@@ -477,7 +477,7 @@ class Auth
             }
 
             $staff = Database::fetchOne(
-                "SELECT id FROM new_users WHERE (TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? OR first_name = ?) AND role IN ('admin', 'employee') LIMIT 1",
+                "SELECT id FROM users WHERE (TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? OR first_name = ?) AND role IN ('admin', 'employee') LIMIT 1",
                 [$identifier, $identifier],
                 'admission'
             );
@@ -490,7 +490,7 @@ class Auth
         }
 
         $student = Database::fetchOne(
-            "SELECT id FROM new_users WHERE u_card = ? AND role = 'student' LIMIT 1",
+            "SELECT id FROM users WHERE u_card = ? AND role = 'student' LIMIT 1",
             [$identifier],
             'admission'
         );
@@ -499,7 +499,7 @@ class Auth
         }
 
         $staff = Database::fetchOne(
-            "SELECT id FROM new_users WHERE (TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? OR first_name = ?) AND role IN ('admin', 'employee') LIMIT 1",
+            "SELECT id FROM users WHERE (TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? OR first_name = ?) AND role IN ('admin', 'employee') LIMIT 1",
             [$identifier, $identifier],
             'admission'
         );
@@ -549,7 +549,7 @@ class Auth
 
         $student = Database::fetchOne(
             "SELECT id, u_card, first_name, last_name, date_of_birth, email, course, password
-             FROM new_users
+             FROM users
              WHERE u_card = ? AND role = 'student'
              LIMIT 1",
             [$uCard],
@@ -629,7 +629,7 @@ class Auth
 
         $student = Database::fetchOne(
             "SELECT id, u_card, first_name, last_name, date_of_birth, email
-             FROM new_users
+             FROM users
              WHERE u_card = ? AND role = 'student'
              LIMIT 1",
             [$uCard],
@@ -648,7 +648,7 @@ class Auth
 
         $hash = password_hash($newPassword, PASSWORD_DEFAULT);
         Database::execute(
-            'UPDATE new_users SET password = ? WHERE id = ?',
+            'UPDATE users SET password = ? WHERE id = ?',
             [$hash, (int) $student['id']],
             'admission'
         );

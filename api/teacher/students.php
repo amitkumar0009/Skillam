@@ -24,7 +24,7 @@ if ($action === 'detail') {
 
     $student = Database::fetchOne(
         "SELECT id, u_card, first_name AS u_f_name, last_name AS u_l_name, phone AS u_phone, email AS u_email, course AS u_course, gender AS u_gender, date_of_birth AS u_birthday
-         FROM new_users WHERE id = ? AND role = 'student' LIMIT 1",
+         FROM users WHERE id = ? AND role = 'student' LIMIT 1",
         [$studentId],
         'admission'
     );
@@ -153,7 +153,7 @@ $students = Database::fetchAll(
              INNER JOIN assignments asgn3 ON asgn3.id = sub2.assignment_id
              WHERE sub2.student_id = s.id AND asgn3.batch_id = b.id) AS avg_assignment_pct
      FROM batch_students bs
-     INNER JOIN new_users s ON s.id = bs.student_id
+     INNER JOIN users s ON s.id = bs.student_id
      INNER JOIN batches b ON b.id = bs.batch_id
      WHERE bs.batch_id IN ({$ph}) {$searchSql}
      ORDER BY b.batch_code ASC, s.first_name ASC, s.last_name ASC",

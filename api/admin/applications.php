@@ -50,8 +50,8 @@ if ($method === 'GET') {
                     sd.u_card AS converted_u_card,
                     b.batch_name AS allocated_batch_name
              FROM admission_applications a
-             LEFT JOIN new_users u ON u.id = a.assigned_counsellor_id
-             LEFT JOIN new_users sd ON sd.id = a.converted_student_id
+             LEFT JOIN users u ON u.id = a.assigned_counsellor_id
+             LEFT JOIN users sd ON sd.id = a.converted_student_id
              LEFT JOIN batches b ON b.id = a.allocated_batch_id
              WHERE a.id = ? LIMIT 1",
             [$id],
@@ -64,7 +64,7 @@ if ($method === 'GET') {
         $docs = Database::fetchAll(
             "SELECT d.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS verifier_name
              FROM application_documents d
-             LEFT JOIN new_users u ON u.id = d.verified_by
+             LEFT JOIN users u ON u.id = d.verified_by
              WHERE d.application_id = ?
              ORDER BY d.id ASC",
             [$id],
@@ -76,7 +76,7 @@ if ($method === 'GET') {
             $notes = Database::fetchAll(
                 "SELECT n.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS author_name
                  FROM enquiry_notes n
-                 LEFT JOIN new_users u ON u.id = n.created_by
+                 LEFT JOIN users u ON u.id = n.created_by
                  WHERE n.enquiry_id = ?
                  ORDER BY n.id DESC",
                 [(int) $app['enquiry_id']],
@@ -119,8 +119,8 @@ if ($method === 'GET') {
                 (SELECT COUNT(*) FROM application_documents d WHERE d.application_id = a.id) AS doc_count,
                 (SELECT COUNT(*) FROM application_documents d WHERE d.application_id = a.id AND d.verification_status = 'verified') AS verified_doc_count
          FROM admission_applications a
-         LEFT JOIN new_users u ON u.id = a.assigned_counsellor_id
-         LEFT JOIN new_users sd ON sd.id = a.converted_student_id
+         LEFT JOIN users u ON u.id = a.assigned_counsellor_id
+         LEFT JOIN users sd ON sd.id = a.converted_student_id
          LEFT JOIN batches b ON b.id = a.allocated_batch_id
          {$sqlWhere}
          ORDER BY a.id DESC",
@@ -146,7 +146,7 @@ if ($method === 'GET') {
 
     $counsellors = Database::fetchAll(
         "SELECT id, TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) AS username, COALESCE(role, 'admin') AS role
-         FROM new_users
+         FROM users
          WHERE COALESCE(role, 'admin') IN ('admin','employee')
          ORDER BY first_name ASC, last_name ASC",
         [],
@@ -168,7 +168,7 @@ if ($method === 'GET') {
                 a.course_title AS course_name, a.status, a.follow_up_date, a.appointment_at,
                 TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS counsellor_name
          FROM admission_applications a
-         LEFT JOIN new_users u ON u.id = a.assigned_counsellor_id
+         LEFT JOIN users u ON u.id = a.assigned_counsellor_id
          WHERE a.status NOT IN ('admitted','rejected')
            AND ((a.follow_up_date IS NOT NULL AND a.follow_up_date <= CURDATE())
              OR (a.appointment_at IS NOT NULL AND DATE(a.appointment_at) >= CURDATE() AND DATE(a.appointment_at) <= DATE_ADD(CURDATE(), INTERVAL 7 DAY)))
@@ -177,7 +177,7 @@ if ($method === 'GET') {
                 e.course_interest AS course_name, e.status, e.follow_up_date, e.appointment_at,
                 TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS counsellor_name
          FROM enquiries e
-         LEFT JOIN new_users u ON u.id = e.assigned_to
+         LEFT JOIN users u ON u.id = e.assigned_to
          WHERE e.status NOT IN ('admitted','rejected','converted','closed')
            AND ((e.follow_up_date IS NOT NULL AND e.follow_up_date <= CURDATE())
              OR (e.appointment_at IS NOT NULL AND DATE(e.appointment_at) >= CURDATE() AND DATE(e.appointment_at) <= DATE_ADD(CURDATE(), INTERVAL 7 DAY)))
@@ -327,7 +327,7 @@ if ($method === 'POST') {
         $lName = $parts[1] ?? '';
 
         $uCard = 'SET' . date('ym') . str_pad((string) random_int(10, 9999), 4, '0', STR_PAD_LEFT);
-        while (Database::fetchOne("SELECT id FROM new_users WHERE u_card = ? AND role = 'student' LIMIT 1", [$uCard], 'admission')) {
+        while (Database::fetchOne("SELECT id FROM users WHERE u_card = ? AND role = 'student' LIMIT 1", [$uCard], 'admission')) {
             $uCard = 'SET' . date('ym') . str_pad((string) random_int(10, 9999), 4, '0', STR_PAD_LEFT);
         }
 
@@ -353,9 +353,9 @@ if ($method === 'POST') {
             $passwordHash,
             $id
         ) {
-            // 1. Create new_users student record
+            // 1. Create users student record
             $studentId = (int) Database::insert(
-                "INSERT INTO new_users
+                "INSERT INTO users
                  (role, u_card, first_name, last_name, father_name, joining_date, date_of_birth, gender, email, phone,
                   state, address, pincode, batch_timing, course, lmc_validation,
                   staff_id, uploaded_at, created_by, updated_by, created_at)

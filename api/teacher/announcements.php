@@ -32,7 +32,7 @@ if ($method === 'GET') {
          FROM batch_announcements ba
          INNER JOIN batches b ON b.id = ba.batch_id
          LEFT JOIN faculty_profiles f ON f.id = ba.faculty_id
-         LEFT JOIN new_users u ON u.id = ba.created_by
+         LEFT JOIN users u ON u.id = ba.created_by
          WHERE ba.batch_id IN ({$ph})
          ORDER BY ba.is_pinned DESC, ba.created_at DESC, ba.id DESC",
         $targetIds,

@@ -39,9 +39,9 @@ $fromDt = $fromDate . ' 00:00:00';
 $toDt   = $toDate . ' 23:59:59';
 
 // Core counts
-$totalStudents = (int) (Database::fetchOne("SELECT COUNT(*) AS c FROM new_users WHERE role = 'student'")['c'] ?? 0);
+$totalStudents = (int) (Database::fetchOne("SELECT COUNT(*) AS c FROM users WHERE role = 'student'")['c'] ?? 0);
 $activeStudents = (int) (Database::fetchOne(
-    "SELECT COUNT(*) AS c FROM new_users WHERE role = 'student' AND COALESCE(NULLIF(TRIM(lmc_validation), ''), 'Approved') NOT IN ('Rejected', 'Inactive', 'Dropped')"
+    "SELECT COUNT(*) AS c FROM users WHERE role = 'student' AND COALESCE(NULLIF(TRIM(lmc_validation), ''), 'Approved') NOT IN ('Rejected', 'Inactive', 'Dropped')"
 )['c'] ?? 0);
 
 $pendingEnquiries = (int) (Database::fetchOne(
@@ -63,7 +63,7 @@ try {
 $recentRegistrations = Database::fetchAll(
     "SELECT id, u_card, first_name AS u_f_name, last_name AS u_l_name, course AS u_course,
             joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date, uploaded_at AS uploaded
-     FROM new_users
+     FROM users
      WHERE role = 'student'
      ORDER BY id DESC
      LIMIT 8"
@@ -92,7 +92,7 @@ $diffDays = (int) round((strtotime($toDate) - strtotime($fromDate)) / 86400);
 if ($diffDays <= 45) {
     $trendRows = Database::fetchAll(
         "SELECT DATE(uploaded_at) AS label, COUNT(*) AS cnt
-         FROM new_users
+         FROM users
          WHERE role = 'student' AND uploaded_at BETWEEN ? AND ?
          GROUP BY DATE(uploaded_at)
          ORDER BY label ASC",
@@ -101,7 +101,7 @@ if ($diffDays <= 45) {
 } else {
     $trendRows = Database::fetchAll(
         "SELECT DATE_FORMAT(uploaded_at, '%Y-%m') AS label, COUNT(*) AS cnt
-         FROM new_users
+         FROM users
          WHERE role = 'student' AND uploaded_at BETWEEN ? AND ?
          GROUP BY DATE_FORMAT(uploaded_at, '%Y-%m')
          ORDER BY label ASC",
@@ -112,7 +112,7 @@ if ($diffDays <= 45) {
 // Course distribution
 $courseDist = Database::fetchAll(
     "SELECT COALESCE(NULLIF(TRIM(course), ''), 'Unspecified') AS label, COUNT(*) AS cnt
-     FROM new_users
+     FROM users
      WHERE role = 'student'
      GROUP BY COALESCE(NULLIF(TRIM(course), ''), 'Unspecified')
      ORDER BY cnt DESC

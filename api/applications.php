@@ -36,8 +36,8 @@ if ($method === 'GET') {
                 b.batch_name AS allocated_batch_name,
                 b.schedule_text AS allocated_batch_schedule
          FROM admission_applications a
-         LEFT JOIN new_users u ON u.id = a.assigned_counsellor_id
-         LEFT JOIN new_users sd ON sd.id = a.converted_student_id
+         LEFT JOIN users u ON u.id = a.assigned_counsellor_id
+         LEFT JOIN users sd ON sd.id = a.converted_student_id
          LEFT JOIN batches b ON b.id = a.allocated_batch_id
          WHERE a.application_no = ?
          LIMIT 1",

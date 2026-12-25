@@ -58,7 +58,7 @@ if ($method === 'GET') {
                     sub.submitted_at, sub.marks_obtained, sub.feedback, sub.graded_at,
                     COALESCE(sub.status, 'not_submitted') AS submission_status
              FROM batch_students bs
-             INNER JOIN new_users st ON st.id = bs.student_id
+             INNER JOIN users st ON st.id = bs.student_id
              LEFT JOIN assignment_submissions sub ON sub.assignment_id = ? AND sub.student_id = st.id
              WHERE bs.batch_id = ? AND bs.status = 'active'
              ORDER BY FIELD(COALESCE(sub.status, 'not_submitted'), 'submitted', 'late', 'resubmit', 'graded', 'not_submitted'), st.first_name ASC",

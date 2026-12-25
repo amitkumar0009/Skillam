@@ -31,7 +31,7 @@ if ($batchIds !== []) {
          FROM assignment_submissions sub
          INNER JOIN assignments a ON a.id = sub.assignment_id
          INNER JOIN batches b ON b.id = a.batch_id
-         INNER JOIN new_users st ON st.id = sub.student_id
+         INNER JOIN users st ON st.id = sub.student_id
          WHERE a.batch_id IN ({$ph}) AND sub.status IN ('submitted', 'late')
          ORDER BY sub.submitted_at ASC
          LIMIT 8",

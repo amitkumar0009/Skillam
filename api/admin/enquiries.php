@@ -20,7 +20,7 @@ if ($method === 'GET') {
         $enquiry = Database::fetchOne(
             "SELECT e.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS assigned_username
              FROM enquiries e
-             LEFT JOIN new_users u ON u.id = e.assigned_to
+             LEFT JOIN users u ON u.id = e.assigned_to
              WHERE e.id = ? LIMIT 1",
             [$id]
         );
@@ -30,7 +30,7 @@ if ($method === 'GET') {
         $notes = Database::fetchAll(
             "SELECT n.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS author_name
              FROM enquiry_notes n
-             LEFT JOIN new_users u ON u.id = n.created_by
+             LEFT JOIN users u ON u.id = n.created_by
              WHERE n.enquiry_id = ?
              ORDER BY n.id DESC",
             [$id]
@@ -62,7 +62,7 @@ if ($method === 'GET') {
     $rows = Database::fetchAll(
         "SELECT e.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS assigned_username
          FROM enquiries e
-         LEFT JOIN new_users u ON u.id = e.assigned_to
+         LEFT JOIN users u ON u.id = e.assigned_to
          {$sqlWhere}
          ORDER BY e.id DESC",
         $params
@@ -70,7 +70,7 @@ if ($method === 'GET') {
 
     $counsellors = Database::fetchAll(
         "SELECT id, TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) AS username, COALESCE(role, 'admin') AS role
-         FROM new_users
+         FROM users
          WHERE COALESCE(role, 'admin') IN ('admin','employee')
          ORDER BY first_name ASC, last_name ASC"
     );
@@ -231,7 +231,7 @@ if ($method === 'POST') {
 
         $studentId = Database::transaction(function () use ($uCard, $fName, $lName, $joiningDate, $enquiry, $phone, $batchTiming, $course, $id) {
             $sid = Database::insert(
-                "INSERT INTO new_users
+                "INSERT INTO users
                  (role, u_card, first_name, last_name, joining_date, email, phone,
                   batch_timing, course, lmc_validation, staff_id, uploaded_at, created_by, updated_by, created_at)
                  VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",

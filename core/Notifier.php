@@ -65,7 +65,7 @@ class Notifier
             $placeholders = implode(',', array_fill(0, count($roles), '?'));
             $staff = Database::fetchAll(
                 "SELECT id, COALESCE(role, 'admin') AS role
-                 FROM new_users
+                 FROM users
                  WHERE COALESCE(role, 'admin') IN ({$placeholders})",
                 array_values($roles),
                 'admission'
@@ -193,7 +193,7 @@ class Notifier
                 $ex = Database::fetchOne('SELECT exmne_email FROM examinee_tbl WHERE exmne_id = ? LIMIT 1', [$exmneId], 'exam');
                 $email = trim((string) ($ex['exmne_email'] ?? ''));
                 if ($email !== '') {
-                    $sd = Database::fetchOne("SELECT id FROM new_users WHERE email = ? AND role = 'student' ORDER BY id DESC LIMIT 1", [$email], 'admission');
+                    $sd = Database::fetchOne("SELECT id FROM users WHERE email = ? AND role = 'student' ORDER BY id DESC LIMIT 1", [$email], 'admission');
                     if ($sd) {
                         $studentId = (int) $sd['id'];
                     }

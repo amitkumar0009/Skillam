@@ -22,9 +22,9 @@ if ($method === 'GET') {
                 u.created_by, u.updated_by,
                 TRIM(CONCAT_WS(' ', cb.first_name, NULLIF(cb.last_name, ''))) AS created_by_name,
                 TRIM(CONCAT_WS(' ', ub.first_name, NULLIF(ub.last_name, ''))) AS updated_by_name
-         FROM new_users u
-         LEFT JOIN new_users cb ON cb.id = u.created_by
-         LEFT JOIN new_users ub ON ub.id = u.updated_by
+         FROM users u
+         LEFT JOIN users cb ON cb.id = u.created_by
+         LEFT JOIN users ub ON ub.id = u.updated_by
          WHERE u.role IN ('admin', 'employee')
          ORDER BY u.id ASC"
     );
@@ -64,7 +64,7 @@ if ($method === 'POST') {
         }
 
         $exists = Database::fetchOne(
-            "SELECT id FROM new_users WHERE TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? AND role IN ('admin', 'employee') LIMIT 1",
+            "SELECT id FROM users WHERE TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? AND role IN ('admin', 'employee') LIMIT 1",
             [$fullName]
         );
         if ($exists) {
@@ -73,11 +73,11 @@ if ($method === 'POST') {
 
         $hash  = password_hash($password, PASSWORD_DEFAULT);
         $newId = (int) Database::insert(
-            'INSERT INTO new_users (first_name, last_name, password, role, created_by, updated_by, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())',
+            'INSERT INTO users (first_name, last_name, password, role, created_by, updated_by, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())',
             [$firstName, $lastName !== '' ? $lastName : null, $hash, $role, $actorId, $actorId]
         );
 
-        Auth::logAudit('user.create', 'new_users', (string) $newId, ['name' => $fullName, 'role' => $role]);
+        Auth::logAudit('user.create', 'users', (string) $newId, ['name' => $fullName, 'role' => $role]);
         Response::success(['id' => $newId], 'Staff user created.', 201);
     }
 
@@ -87,7 +87,7 @@ if ($method === 'POST') {
     }
 
     $target = Database::fetchOne(
-        "SELECT id, TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) AS username, COALESCE(role, 'admin') AS role FROM new_users WHERE id = ? LIMIT 1",
+        "SELECT id, TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) AS username, COALESCE(role, 'admin') AS role FROM users WHERE id = ? LIMIT 1",
         [$targetId]
     );
     if (!$target) {
@@ -101,10 +101,10 @@ if ($method === 'POST') {
         }
 
         Database::execute(
-            'UPDATE new_users SET role = ?, updated_by = ? WHERE id = ?',
+            'UPDATE users SET role = ?, updated_by = ? WHERE id = ?',
             [$newRole, $actorId, $targetId]
         );
-        Auth::logAudit('rbac.role_updated', 'new_users', (string) $targetId, ['new_role' => $newRole]);
+        Auth::logAudit('rbac.role_updated', 'users', (string) $targetId, ['new_role' => $newRole]);
         Response::success([], 'Role updated.');
     }
 
@@ -114,10 +114,10 @@ if ($method === 'POST') {
             Response::error('Password must be at least 6 characters.', 422);
         }
         Database::execute(
-            'UPDATE new_users SET password = ?, updated_by = ? WHERE id = ?',
+            'UPDATE users SET password = ?, updated_by = ? WHERE id = ?',
             [password_hash($password, PASSWORD_DEFAULT), $actorId, $targetId]
         );
-        Auth::logAudit('user.password_reset', 'new_users', (string) $targetId);
+        Auth::logAudit('user.password_reset', 'users', (string) $targetId);
         Response::success([], 'Password updated.');
     }
 
@@ -125,8 +125,8 @@ if ($method === 'POST') {
         if ($targetId === $actorId) {
             Response::error('You cannot delete your own account.', 422);
         }
-        Database::execute('DELETE FROM new_users WHERE id = ?', [$targetId]);
-        Auth::logAudit('user.delete', 'new_users', (string) $targetId);
+        Database::execute('DELETE FROM users WHERE id = ?', [$targetId]);
+        Auth::logAudit('user.delete', 'users', (string) $targetId);
         Response::success([], 'Staff user deleted.');
     }
 

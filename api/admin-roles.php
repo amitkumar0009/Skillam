@@ -17,9 +17,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                 u.created_at, u.updated_at, u.created_by, u.updated_by,
                 TRIM(CONCAT_WS(' ', cb.first_name, NULLIF(cb.last_name, ''))) AS created_by_name,
                 TRIM(CONCAT_WS(' ', ub.first_name, NULLIF(ub.last_name, ''))) AS updated_by_name
-         FROM new_users u
-         LEFT JOIN new_users cb ON cb.id = u.created_by
-         LEFT JOIN new_users ub ON ub.id = u.updated_by
+         FROM users u
+         LEFT JOIN users cb ON cb.id = u.created_by
+         LEFT JOIN users ub ON ub.id = u.updated_by
          WHERE u.role IN ('admin', 'employee')
          ORDER BY u.id ASC",
         [],
@@ -40,13 +40,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         Response::error('Invalid user_id or role.', 422);
     }
 
-    $exists = Database::fetchOne('SELECT id FROM new_users WHERE id = ? LIMIT 1', [$targetUserId], 'admission');
+    $exists = Database::fetchOne('SELECT id FROM users WHERE id = ? LIMIT 1', [$targetUserId], 'admission');
     if (!$exists) {
         Response::error('Staff user not found.', 404);
     }
 
     Database::execute(
-        'UPDATE new_users SET role = ?, updated_by = ? WHERE id = ?',
+        'UPDATE users SET role = ?, updated_by = ? WHERE id = ?',
         [$newRole, Auth::id(), $targetUserId],
         'admission'
     );

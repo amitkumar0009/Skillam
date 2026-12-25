@@ -37,7 +37,7 @@ if ($method === 'GET') {
                     SUM(a.status = 'excused') AS excused_days,
                     COUNT(*) AS total_days
              FROM attendance a
-             INNER JOIN new_users s ON s.id = a.student_id
+             INNER JOIN users s ON s.id = a.student_id
              INNER JOIN batches b ON b.id = a.batch_id
              WHERE {$sqlWhere}
              GROUP BY s.id, s.u_card, s.first_name, s.last_name, b.id, b.batch_code, b.batch_name
@@ -102,7 +102,7 @@ if ($method === 'GET') {
                 COALESCE(a.remarks, '') AS remarks,
                 CASE WHEN a.id IS NULL THEN 0 ELSE 1 END AS is_marked
          FROM batch_students bs
-         INNER JOIN new_users s ON s.id = bs.student_id
+         INNER JOIN users s ON s.id = bs.student_id
          LEFT JOIN attendance a ON a.batch_id = bs.batch_id AND a.student_id = bs.student_id AND a.attendance_date = ?
          WHERE bs.batch_id = ? AND bs.status = 'active'
          ORDER BY s.first_name ASC, s.last_name ASC",

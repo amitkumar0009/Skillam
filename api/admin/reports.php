@@ -34,7 +34,7 @@ if ($action === 'export') {
     } else {
         $rows = Database::fetchAll(
             "SELECT id, u_card, first_name, last_name, phone, course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date, uploaded_at
-             FROM new_users
+             FROM users
              WHERE role = 'student' AND DATE(uploaded_at) BETWEEN ? AND ?
              ORDER BY id DESC",
             [$from, $to]
@@ -75,7 +75,7 @@ if ($action === 'export') {
 
 $courseStats = Database::fetchAll(
     "SELECT COALESCE(NULLIF(TRIM(course), ''), 'Unspecified') AS course, COUNT(*) AS total
-     FROM new_users
+     FROM users
      WHERE role = 'student'
      GROUP BY COALESCE(NULLIF(TRIM(course), ''), 'Unspecified')
      ORDER BY total DESC"

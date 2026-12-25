@@ -41,7 +41,7 @@ if ($action === 'update_contact') {
     }
 
     Database::execute(
-        "UPDATE new_users
+        "UPDATE users
          SET phone = ?, email = ?, address = ?, state = ?, pincode = ?
          WHERE id = ? AND role = 'student'",
         [
@@ -55,7 +55,7 @@ if ($action === 'update_contact') {
         'admission'
     );
 
-    Auth::logAudit('student.profile_update', 'new_users', (string) $studentId);
+    Auth::logAudit('student.profile_update', 'users', (string) $studentId);
     Response::success([], 'Contact details updated successfully.');
 }
 
@@ -102,7 +102,7 @@ if ($action === 'change_password') {
         }
 
         Database::execute(
-            "UPDATE new_users SET password = ? WHERE id = ? AND role = 'student'",
+            "UPDATE users SET password = ? WHERE id = ? AND role = 'student'",
             [$newHash, $studentId],
             'admission'
         );

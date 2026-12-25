@@ -73,7 +73,7 @@ function student_resolve_context(): array
                     address AS u_village, pincode AS u_pincode,
                     batch_timing AS u_mother, course AS u_course, lmc_validation AS u_family,
                     avatar_image AS image, uploaded_at AS uploaded
-             FROM new_users
+             FROM users
              WHERE id = ? AND role = 'student'
              LIMIT 1",
             [$studentDataId],

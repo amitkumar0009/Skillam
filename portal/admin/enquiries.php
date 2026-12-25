@@ -358,7 +358,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('btnConvertStudent').addEventListener('click', async () => {
         const id = Number(document.getElementById('meId').value);
-        if (!confirm('Convert this enquiry into a student record in new_users?')) return;
+        if (!confirm('Convert this enquiry into a student record in users?')) return;
         try {
             const res = await AdminEMS.api(API, { method: 'POST', body: { action: 'convert_to_student', id } });
             AdminEMS.toast(`Converted! New U-Card: ${res.data.u_card}`, 'success');

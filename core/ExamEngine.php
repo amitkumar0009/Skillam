@@ -50,10 +50,10 @@ class ExamEngine
                 return $exId;
             }
 
-            // Provision an examinee_tbl record from new_users so student can take exams
+            // Provision an examinee_tbl record from users so student can take exams
             $student = Database::fetchOne(
                 "SELECT id, u_card, first_name, last_name, gender, date_of_birth, email, course
-                 FROM new_users WHERE id = ? AND role = 'student' LIMIT 1",
+                 FROM users WHERE id = ? AND role = 'student' LIMIT 1",
                 [$studentDataId],
                 'admission'
             );

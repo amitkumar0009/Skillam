@@ -100,7 +100,7 @@ if ($method === 'GET') {
         $batchStudents = Database::fetchAll(
             "SELECT st.id, st.u_card, CONCAT_WS(' ', st.first_name, st.last_name) AS student_name
              FROM batch_students bs
-             INNER JOIN new_users st ON st.id = bs.student_id
+             INNER JOIN users st ON st.id = bs.student_id
              WHERE bs.batch_id = ? AND bs.status = 'active'",
             [$bid],
             'admission'
