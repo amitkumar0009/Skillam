@@ -167,8 +167,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const stWrap = document.getElementById('outStudentWrap');
-            if (a.student_u_card) {
-                document.getElementById('outUCard').textContent = a.student_u_card;
+            if (a.student_user_id) {
+                document.getElementById('outUCard').textContent = a.student_user_id;
                 document.getElementById('outBatch').textContent = a.allocated_batch_name || 'Assigned';
                 stWrap.style.display = 'block';
             } else {

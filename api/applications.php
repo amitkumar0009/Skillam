@@ -32,7 +32,7 @@ if ($method === 'GET') {
                 a.status, a.appointment_at, a.follow_up_date, a.counsellor_remarks,
                 a.converted_student_id, a.allocated_batch_id, a.created_at, a.updated_at,
                 TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS counsellor_name,
-                sd.u_card AS student_u_card,
+                sd.user_id AS student_user_id,
                 b.batch_name AS allocated_batch_name,
                 b.schedule_text AS allocated_batch_schedule
          FROM admission_applications a

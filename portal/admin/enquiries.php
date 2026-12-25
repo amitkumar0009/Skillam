@@ -361,7 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!confirm('Convert this enquiry into a student record in users?')) return;
         try {
             const res = await AdminEMS.api(API, { method: 'POST', body: { action: 'convert_to_student', id } });
-            AdminEMS.toast(`Converted! New U-Card: ${res.data.u_card}`, 'success');
+            AdminEMS.toast(`Converted! New U-Card: ${res.data.user_id}`, 'success');
             loadEnquiries();
             window.manageEnquiry(id);
         } catch (err) {

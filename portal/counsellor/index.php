@@ -424,7 +424,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('appsBody').innerHTML = d.applications.length ? d.applications.map(a => {
             const b = a.status === 'admitted' ? 'badge-success' : (a.status === 'rejected' ? 'badge-danger' : 'badge-wine');
-            const conv = a.converted_u_card ? `<br><small style="color:var(--color-success);font-weight:600;">Student: ${AdminEMS.esc(a.converted_u_card)}</small>` : '';
+            const conv = a.converted_user_id ? `<br><small style="color:var(--color-success);font-weight:600;">Student: ${AdminEMS.esc(a.converted_user_id)}</small>` : '';
             return `<tr>
                 <td><strong>${AdminEMS.esc(a.application_no)}</strong>${conv}</td>
                 <td><strong>${AdminEMS.esc(a.full_name)}</strong><br><small>${AdminEMS.esc(a.phone)}</small></td>
@@ -504,7 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const convForm = document.getElementById('amConvertForm');
         if (a.converted_student_id) {
             convInfo.style.display = 'block';
-            convInfo.innerHTML = `Converted to Student <strong>${AdminEMS.esc(a.converted_u_card || '#' + a.converted_student_id)}</strong> &bull; Batch: <strong>${AdminEMS.esc(a.allocated_batch_name || 'Assigned')}</strong>`;
+            convInfo.innerHTML = `Converted to Student <strong>${AdminEMS.esc(a.converted_user_id || '#' + a.converted_student_id)}</strong> &bull; Batch: <strong>${AdminEMS.esc(a.allocated_batch_name || 'Assigned')}</strong>`;
             convForm.style.display = 'none';
         } else {
             convInfo.style.display = 'none';
@@ -560,7 +560,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 joining_date: document.getElementById('amJoiningDate').value
             }
         });
-        AdminEMS.toast(`Student ${res.data.u_card} created & allocated to ${res.data.batch_name}!`);
+        AdminEMS.toast(`Student ${res.data.user_id} created & allocated to ${res.data.batch_name}!`);
         await window.openApp(id);
         loadApplications();
     });

@@ -47,7 +47,7 @@ if ($method === 'GET') {
         $id = (int) $_GET['id'];
         $app = Database::fetchOne(
             "SELECT a.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS counsellor_name,
-                    sd.u_card AS converted_u_card,
+                    sd.user_id AS converted_user_id,
                     b.batch_name AS allocated_batch_name
              FROM admission_applications a
              LEFT JOIN users u ON u.id = a.assigned_counsellor_id
@@ -114,7 +114,7 @@ if ($method === 'GET') {
 
     $rows = Database::fetchAll(
         "SELECT a.*, TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS counsellor_name,
-                sd.u_card AS converted_u_card,
+                sd.user_id AS converted_user_id,
                 b.batch_name AS allocated_batch_name,
                 (SELECT COUNT(*) FROM application_documents d WHERE d.application_id = a.id) AS doc_count,
                 (SELECT COUNT(*) FROM application_documents d WHERE d.application_id = a.id AND d.verification_status = 'verified') AS verified_doc_count
@@ -327,7 +327,7 @@ if ($method === 'POST') {
         $lName = $parts[1] ?? '';
 
         $uCard = 'SET' . date('ym') . str_pad((string) random_int(10, 9999), 4, '0', STR_PAD_LEFT);
-        while (Database::fetchOne("SELECT id FROM users WHERE u_card = ? AND role = 'student' LIMIT 1", [$uCard], 'admission')) {
+        while (Database::fetchOne("SELECT id FROM users WHERE user_id = ? AND role = 'student' LIMIT 1", [$uCard], 'admission')) {
             $uCard = 'SET' . date('ym') . str_pad((string) random_int(10, 9999), 4, '0', STR_PAD_LEFT);
         }
 
@@ -356,7 +356,7 @@ if ($method === 'POST') {
             // 1. Create users student record
             $studentId = (int) Database::insert(
                 "INSERT INTO users
-                 (role, u_card, first_name, last_name, father_name, joining_date, date_of_birth, gender, email, phone,
+                 (role, user_id, first_name, last_name, father_name, joining_date, date_of_birth, gender, email, phone,
                   state, address, pincode, batch_timing, course, lmc_validation,
                   staff_id, uploaded_at, created_by, updated_by, created_at)
                  VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
@@ -410,7 +410,7 @@ if ($method === 'POST') {
 
             // 3. Create student_auth link
             Database::insert(
-                'INSERT INTO student_auth (student_data_id, u_card, password_hash, examinee_id)
+                'INSERT INTO student_auth (student_data_id, user_id, password_hash, examinee_id)
                  VALUES (?, ?, ?, ?)',
                 [$studentId, $uCard, $passwordHash, $examineeId],
                 'admission'
@@ -455,7 +455,7 @@ if ($method === 'POST') {
             'student_id'  => $result['student_id'],
             'examinee_id' => $result['examinee_id'],
             'batch_id'    => $batchId,
-            'u_card'      => $uCard,
+            'user_id'      => $uCard,
         ]);
 
         Notifier::notifyUser(
@@ -471,7 +471,7 @@ if ($method === 'POST') {
         Response::success([
             'student_id'       => $result['student_id'],
             'examinee_id'      => $result['examinee_id'],
-            'u_card'           => $uCard,
+            'user_id'           => $uCard,
             'batch_name'       => $batch['batch_name'],
             'default_password' => $defaultPassword,
         ], 'Applicant converted to active student account & allocated to batch.');

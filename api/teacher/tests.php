@@ -98,7 +98,7 @@ if ($method === 'GET') {
         $asgnPct = $asgn && $asgn['avg_pct'] !== null ? (float) $asgn['avg_pct'] : 0.0;
 
         $batchStudents = Database::fetchAll(
-            "SELECT st.id, st.u_card, CONCAT_WS(' ', st.first_name, st.last_name) AS student_name
+            "SELECT st.id, st.user_id, CONCAT_WS(' ', st.first_name, st.last_name) AS student_name
              FROM batch_students bs
              INNER JOIN users st ON st.id = bs.student_id
              WHERE bs.batch_id = ? AND bs.status = 'active'",
@@ -132,7 +132,7 @@ if ($method === 'GET') {
             }
             $studentPerfRows[] = [
                 'student_id'   => $sid,
-                'u_card'       => $bs['u_card'],
+                'user_id'       => $bs['user_id'],
                 'student_name' => $bs['student_name'],
                 'batch_code'   => $b['batch_code'],
                 'exam_count'   => count($exResults),

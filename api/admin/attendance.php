@@ -29,7 +29,7 @@ if ($method === 'GET') {
         $sqlWhere = implode(' AND ', $where);
 
         $rows = Database::fetchAll(
-            "SELECT s.id AS student_id, s.u_card, CONCAT_WS(' ', s.first_name, s.last_name) AS student_name,
+            "SELECT s.id AS student_id, s.user_id, CONCAT_WS(' ', s.first_name, s.last_name) AS student_name,
                     b.batch_code, b.batch_name,
                     SUM(a.status = 'present') AS present_days,
                     SUM(a.status = 'absent') AS absent_days,
@@ -40,7 +40,7 @@ if ($method === 'GET') {
              INNER JOIN users s ON s.id = a.student_id
              INNER JOIN batches b ON b.id = a.batch_id
              WHERE {$sqlWhere}
-             GROUP BY s.id, s.u_card, s.first_name, s.last_name, b.id, b.batch_code, b.batch_name
+             GROUP BY s.id, s.user_id, s.first_name, s.last_name, b.id, b.batch_code, b.batch_name
              ORDER BY b.batch_code ASC, student_name ASC",
             $params
         );
@@ -97,7 +97,7 @@ if ($method === 'GET') {
     }
 
     $students = Database::fetchAll(
-        "SELECT s.id AS student_id, s.u_card, s.first_name AS u_f_name, s.last_name AS u_l_name, s.phone AS u_phone,
+        "SELECT s.id AS student_id, s.user_id, s.first_name AS u_f_name, s.last_name AS u_l_name, s.phone AS u_phone,
                 COALESCE(a.status, 'present') AS status,
                 COALESCE(a.remarks, '') AS remarks,
                 CASE WHEN a.id IS NULL THEN 0 ELSE 1 END AS is_marked

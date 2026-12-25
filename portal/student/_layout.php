@@ -59,7 +59,7 @@ function student_render_header(string $pageTitle, string $activeNav, array $ctx)
             <img src="<?= Response::e($avatarUrl) ?>" alt="<?= Response::e($ctx['display_name']) ?>" class="st-sidebar-avatar">
             <div class="st-sidebar-meta">
                 <div class="st-sidebar-name"><?= Response::e($ctx['display_name']) ?></div>
-                <div class="st-sidebar-ucard">ID: <?= Response::e($ctx['u_card']) ?></div>
+                <div class="st-sidebar-ucard">ID: <?= Response::e($ctx['user_id']) ?></div>
             </div>
         </div>
 
@@ -116,7 +116,7 @@ function student_render_header(string $pageTitle, string $activeNav, array $ctx)
                 </div>
                 <a href="<?= Response::e($studentBase . '/id-card.php') ?>" class="st-id-pill" title="Digital Student ID">
                     <i class="fas fa-id-card"></i>
-                    <span><?= Response::e($ctx['u_card']) ?></span>
+                    <span><?= Response::e($ctx['user_id']) ?></span>
                 </a>
                 <a href="<?= Response::e($studentBase . '/profile.php') ?>" class="st-topbar-avatar" title="My Profile">
                     <img src="<?= Response::e($avatarUrl) ?>" alt="<?= Response::e($ctx['display_name']) ?>">

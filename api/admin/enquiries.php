@@ -232,7 +232,7 @@ if ($method === 'POST') {
         $studentId = Database::transaction(function () use ($uCard, $fName, $lName, $joiningDate, $enquiry, $phone, $batchTiming, $course, $id) {
             $sid = Database::insert(
                 "INSERT INTO users
-                 (role, u_card, first_name, last_name, joining_date, email, phone,
+                 (role, user_id, first_name, last_name, joining_date, email, phone,
                   batch_timing, course, lmc_validation, staff_id, uploaded_at, created_by, updated_by, created_at)
                  VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
                 [
@@ -265,8 +265,8 @@ if ($method === 'POST') {
             return (int) $sid;
         });
 
-        Auth::logAudit('enquiry.convert', 'enquiries', (string) $id, ['student_id' => $studentId, 'u_card' => $uCard]);
-        Response::success(['student_id' => $studentId, 'u_card' => $uCard], 'Enquiry converted to student.');
+        Auth::logAudit('enquiry.convert', 'enquiries', (string) $id, ['student_id' => $studentId, 'user_id' => $uCard]);
+        Response::success(['student_id' => $studentId, 'user_id' => $uCard], 'Enquiry converted to student.');
     }
 
     if ($action === 'delete') {

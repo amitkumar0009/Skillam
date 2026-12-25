@@ -26,7 +26,7 @@ function build_student_filters(array $src): array
     $q = trim((string) ($src['q'] ?? ''));
     if ($q !== '') {
         $like = '%' . $q . '%';
-        $where[] = '(u_card LIKE ? OR first_name LIKE ? OR last_name LIKE ? OR phone LIKE ? OR email LIKE ? OR father_name LIKE ?)';
+        $where[] = '(user_id LIKE ? OR first_name LIKE ? OR last_name LIKE ? OR phone LIKE ? OR email LIKE ? OR father_name LIKE ?)';
         array_push($params, $like, $like, $like, $like, $like, $like);
     }
 
@@ -66,7 +66,7 @@ if ($method === 'GET') {
         [$sqlWhere, $params] = build_student_filters($_GET);
 
         $rows = Database::fetchAll(
-            "SELECT id, u_card, first_name, last_name, father_name, phone, email, gender, date_of_birth,
+            "SELECT id, user_id, first_name, last_name, father_name, phone, email, gender, date_of_birth,
                     course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date,
                     staff_id, state, address, pincode, uploaded_at
              FROM users
@@ -118,7 +118,7 @@ if ($method === 'GET') {
     if (isset($_GET['id'])) {
         $id = (int) $_GET['id'];
         $student = Database::fetchOne(
-            "SELECT id, u_card, first_name, last_name, father_name, joining_date, date_of_birth, gender,
+            "SELECT id, user_id, first_name, last_name, father_name, joining_date, date_of_birth, gender,
                     email, phone, state, address, pincode,
                     batch_timing, course, lmc_validation, lmc_start_date, lmc_end_date,
                     staff_id, avatar_image, uploaded_at,
@@ -168,7 +168,7 @@ if ($method === 'GET') {
 
     $total = (int) (Database::fetchOne("SELECT COUNT(*) AS c FROM users {$sqlWhere}", $params)['c'] ?? 0);
     $rows = Database::fetchAll(
-        "SELECT id, u_card, first_name, last_name, father_name, phone, email, gender, date_of_birth,
+        "SELECT id, user_id, first_name, last_name, father_name, phone, email, gender, date_of_birth,
                 course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date,
                 staff_id, avatar_image, uploaded_at,
                 first_name AS u_f_name, last_name AS u_l_name, course AS u_course,
@@ -242,7 +242,7 @@ if ($method === 'POST') {
             Response::error('Password must be at least 6 characters.', 422);
         }
 
-        $student = Database::fetchOne("SELECT id, u_card FROM users WHERE id = ? AND role = 'student' LIMIT 1", [$id]);
+        $student = Database::fetchOne("SELECT id, user_id FROM users WHERE id = ? AND role = 'student' LIMIT 1", [$id]);
         if (!$student) {
             Response::error('Student not found.', 404);
         }
@@ -261,8 +261,8 @@ if ($method === 'POST') {
             }
         } else {
             Database::insert(
-                'INSERT INTO student_auth (student_data_id, u_card, password_hash) VALUES (?, ?, ?)',
-                [$id, (string) $student['u_card'], $hash]
+                'INSERT INTO student_auth (student_data_id, user_id, password_hash) VALUES (?, ?, ?)',
+                [$id, (string) $student['user_id'], $hash]
             );
         }
 
@@ -285,7 +285,7 @@ if ($method === 'POST') {
 
     // Create or Update users (role = 'student')
     $id           = (int) ($input['id'] ?? 0);
-    $uCard        = trim((string) ($input['u_card'] ?? ''));
+    $uCard        = trim((string) ($input['user_id'] ?? ''));
     $fName        = trim((string) ($input['first_name'] ?? $input['u_f_name'] ?? ''));
     $lName        = trim((string) ($input['last_name'] ?? $input['u_l_name'] ?? ''));
     $father       = trim((string) ($input['father_name'] ?? $input['u_father'] ?? ''));
@@ -311,14 +311,15 @@ if ($method === 'POST') {
     }
 
     if ($action === 'create' || $id === 0) {
+        $effectiveJoiningDate = $joiningDate !== '' ? $joiningDate : date('Y-m-d');
         if ($uCard === '') {
-            $uCard = 'SET' . date('ym') . str_pad((string) random_int(10, 9999), 4, '0', STR_PAD_LEFT);
+            $uCard = generate_student_user_id($effectiveJoiningDate)['user_id'];
         }
         $uCard = mb_substr($uCard, 0, 20);
 
         $newId = Database::insert(
             "INSERT INTO users
-             (role, u_card, first_name, last_name, father_name, joining_date, date_of_birth, gender, email, phone,
+             (role, user_id, first_name, last_name, father_name, joining_date, date_of_birth, gender, email, phone,
               state, address, pincode, batch_timing, course, lmc_validation,
               lmc_start_date, lmc_end_date, staff_id, uploaded_at, created_by, updated_by, created_at)
              VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
@@ -346,14 +347,14 @@ if ($method === 'POST') {
             ]
         );
 
-        Auth::logAudit('student.create', 'users', $newId, ['u_card' => $uCard]);
-        Response::success(['id' => (int) $newId, 'u_card' => $uCard], 'Student created successfully.', 201);
+        Auth::logAudit('student.create', 'users', $newId, ['user_id' => $uCard]);
+        Response::success(['id' => (int) $newId, 'user_id' => $uCard], 'Student created successfully.', 201);
     }
 
     // Update
     Database::execute(
         "UPDATE users SET
-            u_card = COALESCE(NULLIF(?, ''), u_card),
+            user_id = COALESCE(NULLIF(?, ''), user_id),
             first_name = ?,
             last_name = ?,
             father_name = ?,

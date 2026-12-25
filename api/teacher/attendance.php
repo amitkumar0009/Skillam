@@ -40,7 +40,7 @@ if ($method === 'GET') {
 
         $ph = implode(',', array_fill(0, count($targetBatchIds), '?'));
         $rows = Database::fetchAll(
-            "SELECT s.id AS student_id, s.u_card, CONCAT_WS(' ', s.first_name, s.last_name) AS student_name,
+            "SELECT s.id AS student_id, s.user_id, CONCAT_WS(' ', s.first_name, s.last_name) AS student_name,
                     b.batch_code, b.batch_name,
                     SUM(a.status = 'present') AS present_days,
                     SUM(a.status = 'absent') AS absent_days,
@@ -51,7 +51,7 @@ if ($method === 'GET') {
              INNER JOIN users s ON s.id = a.student_id
              INNER JOIN batches b ON b.id = a.batch_id
              WHERE a.attendance_date BETWEEN ? AND ? AND a.batch_id IN ({$ph})
-             GROUP BY s.id, s.u_card, s.first_name, s.last_name, b.id, b.batch_code, b.batch_name
+             GROUP BY s.id, s.user_id, s.first_name, s.last_name, b.id, b.batch_code, b.batch_name
              ORDER BY b.batch_code ASC, student_name ASC",
             array_merge([$from, $to], $targetBatchIds),
             'admission'
@@ -72,7 +72,7 @@ if ($method === 'GET') {
             fputcsv($out, $headers);
             foreach ($rows as $r) {
                 fputcsv($out, [
-                    $r['student_id'], $r['u_card'], $r['student_name'], $r['batch_code'], $r['batch_name'],
+                    $r['student_id'], $r['user_id'], $r['student_name'], $r['batch_code'], $r['batch_name'],
                     $r['present_days'], $r['absent_days'], $r['late_days'], $r['excused_days'], $r['total_days'], $r['attendance_pct'],
                 ]);
             }
@@ -96,7 +96,7 @@ if ($method === 'GET') {
     teacher_assert_batch($ctx, $batchId, true);
 
     $students = Database::fetchAll(
-        "SELECT s.id AS student_id, s.u_card, s.first_name AS u_f_name, s.last_name AS u_l_name, s.phone AS u_phone,
+        "SELECT s.id AS student_id, s.user_id, s.first_name AS u_f_name, s.last_name AS u_l_name, s.phone AS u_phone,
                 COALESCE(a.status, 'present') AS status,
                 COALESCE(a.remarks, '') AS remarks,
                 IF(a.id IS NOT NULL, 1, 0) AS is_marked

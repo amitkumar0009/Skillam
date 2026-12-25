@@ -259,7 +259,7 @@ function skillam_courses(): array
             'duration'      => '3 Months',
             'mode'          => 'Offline',
             'eligibility'   => 'Beginners, Students & Working Professionals',
-            'image'         => 'images/english.webp',
+            'image'         => 'images/english-hero.jpg',
             'page_url'      => 'courses/english.php',
             'short_desc'    => 'Master fluent speaking, grammar, pronunciation, and personality development.',
             'highlights'    => [
@@ -285,7 +285,7 @@ function skillam_courses(): array
             'duration'      => '6 Months',
             'mode'          => 'Offline',
             'eligibility'   => '10+2 (Any Stream)',
-            'image'         => 'images/aviation.webp',
+            'image'         => 'images/Aviation Training.png',
             'page_url'      => 'courses/aviation.php',
             'short_desc'    => 'Comprehensive aviation career program covering airline operations, safety, and hospitality.',
             'highlights'    => [
@@ -309,7 +309,7 @@ function skillam_courses(): array
             'duration'      => '6–12 Months',
             'mode'          => 'Offline',
             'eligibility'   => '10+2 (Any Stream)',
-            'image'         => 'images/aviation1.webp',
+            'image'         => 'images/Cabin Crew Training.png',
             'page_url'      => 'courses/aviation.php#cabin',
             'short_desc'    => 'Prepare for in-flight service, safety drills, passenger care, and airline interviews.',
             'highlights'    => [
@@ -333,7 +333,7 @@ function skillam_courses(): array
             'duration'      => '6–12 Months',
             'mode'          => 'Offline',
             'eligibility'   => '10+2 (Any Stream)',
-            'image'         => 'images/aviation2.webp',
+            'image'         => 'images/Ground Staff Training.png',
             'page_url'      => 'courses/aviation.php#ground',
             'short_desc'    => 'Master check-in counters, baggage handling, boarding, and passenger coordination.',
             'highlights'    => [
@@ -357,7 +357,7 @@ function skillam_courses(): array
             'duration'      => '6–12 Months',
             'mode'          => 'Offline',
             'eligibility'   => '10+2 (Any Stream)',
-            'image'         => 'images/aviation6.webp',
+            'image'         => 'images/Hospitality Training.png',
             'page_url'      => 'courses/aviation.php#hospitality',
             'short_desc'    => 'Aviation & Hotel Hospitality training in guest relations, VIP lounge service, and customer care.',
             'highlights'    => [
@@ -381,7 +381,7 @@ function skillam_courses(): array
             'duration'      => '3 Months',
             'mode'          => 'Practical Lab',
             'eligibility'   => '10th Pass / Basic English Knowledge',
-            'image'         => 'images/computer.webp',
+            'image'         => 'images/course-basic-it.jpg',
             'page_url'      => 'courses/computer.php#basic',
             'short_desc'    => 'Build essential computer fluency in Windows, MS Office, internet, and digital tools.',
             'highlights'    => [
@@ -406,7 +406,7 @@ function skillam_courses(): array
             'duration'      => '3–6 Months',
             'mode'          => 'Practical Lab',
             'eligibility'   => 'Basic Computer Knowledge / 10+2',
-            'image'         => 'images/picture6.webp',
+            'image'         => 'images/course-advanced-it.jpg',
             'page_url'      => 'courses/computer.php#advanced',
             'short_desc'    => 'Advance your office productivity, data handling, and IT capabilities for modern workplaces.',
             'highlights'    => [
@@ -427,9 +427,9 @@ function skillam_courses(): array
     // Merge active courses managed in the admin database (`courses` table)
     $umbrellaCodes = ['aviation', 'english', 'computer'];
     $defaultImages = [
-        'aviation' => 'images/aviation.webp',
-        'english'  => 'images/english.webp',
-        'computer' => 'images/computer.webp',
+        'aviation' => 'images/Aviation Training.png',
+        'english'  => 'images/english-hero.jpg',
+        'computer' => 'images/computer-hero.jpg',
     ];
 
     try {

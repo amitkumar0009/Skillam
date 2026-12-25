@@ -46,3 +46,44 @@ function api_verify_csrf(array $input = []): void
         Response::error('Invalid or missing CSRF token.', 419);
     }
 }
+
+/**
+ * Generate the next student User ID (user_id) using SETYYMMSN format.
+ *
+ * - SET: fixed prefix
+ * - YY:  2-digit current year
+ * - MM:  2-digit current month
+ * - SN:  2+ digit sequence number = count of students with SETYYMM% ID + 1
+ *
+ * @return array{user_id: string, cnt: int, sn: string, yy: string, mm: string}
+ */
+function generate_student_user_id(?string $joiningDate = null): array
+{
+    $yy = date('y');
+    $mm = date('m');
+    $prefix = 'SET' . $yy . $mm;
+
+    $row = Database::fetchOne(
+        "SELECT COUNT(*) AS cnt FROM users WHERE role = 'student' AND user_id LIKE ?",
+        [$prefix . '%']
+    );
+    $cnt = (int) ($row['cnt'] ?? 0);
+    $seq = $cnt + 1;
+
+    do {
+        $sn = str_pad((string) $seq, 2, '0', STR_PAD_LEFT);
+        $uCard = $prefix . $sn;
+        $dup = Database::fetchOne('SELECT id FROM users WHERE user_id = ? LIMIT 1', [$uCard]);
+        if ($dup) {
+            $seq++;
+        }
+    } while ($dup);
+
+    return [
+        'user_id' => $uCard,
+        'cnt'     => $cnt,
+        'sn'      => $sn,
+        'yy'      => $yy,
+        'mm'      => $mm,
+    ];
+}

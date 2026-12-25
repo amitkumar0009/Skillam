@@ -34,7 +34,7 @@ student_render_header('My Profile', 'profile', $ctx);
         <div style="flex:1;min-width:200px;">
             <h2 style="margin:0;font-family:var(--font-serif);color:var(--color-deep-wine);"><?= Response::e($ctx['display_name']) ?></h2>
             <div style="font-size:var(--text-sm);color:var(--color-text-muted);margin-top:0.2rem;">
-                U-Card / ID: <strong style="font-family:var(--font-mono);"><?= Response::e($ctx['u_card']) ?></strong>
+                U-Card / ID: <strong style="font-family:var(--font-mono);"><?= Response::e($ctx['user_id']) ?></strong>
                 &bull; Account Type: <strong><?= Response::e(ucfirst((string) ($ctx['user']['account_type'] ?? 'student'))) ?></strong>
             </div>
         </div>

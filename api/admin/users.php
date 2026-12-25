@@ -1,7 +1,7 @@
 <?php
 /**
- * Admin User & Role Management API
- * Strict RBAC: Admin only. Uses single `users` table with `created_by` and `updated_by` audit columns.
+ * Unified User & Role Management API
+ * Strict RBAC: Admin only. Manages all `users` (admin, employee, student) in one place.
  */
 
 declare(strict_types=1);
@@ -13,11 +13,37 @@ Auth::requireApiAuth([ROLE_ADMIN]);
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
+    $action = (string) ($_GET['action'] ?? 'list');
+    if ($action === 'next_student_id') {
+        Response::success(generate_student_user_id());
+    }
+
+    $roleFilter = strtolower(trim((string) ($_GET['role'] ?? 'all')));
+    $query      = trim((string) ($_GET['q'] ?? ''));
+
+    $where  = ["COALESCE(u.role, 'student') IN ('admin', 'employee', 'student')"];
+    $params = [];
+
+    if (in_array($roleFilter, [ROLE_ADMIN, ROLE_EMPLOYEE, ROLE_STUDENT], true)) {
+        $where[]  = 'u.role = ?';
+        $params[] = $roleFilter;
+    }
+
+    if ($query !== '') {
+        $like = '%' . $query . '%';
+        $where[] = "(u.user_id LIKE ? OR u.first_name LIKE ? OR u.last_name LIKE ? OR TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) LIKE ? OR u.email LIKE ? OR CAST(u.id AS CHAR) = ?)";
+        array_push($params, $like, $like, $like, $like, $like, ltrim($query, '#'));
+    }
+
+    $whereSql = implode(' AND ', $where);
+
     $users = Database::fetchAll(
         "SELECT u.id,
+                u.user_id,
+                u.email,
                 TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS username,
                 u.first_name, u.last_name,
-                COALESCE(u.role, 'admin') AS role,
+                COALESCE(u.role, 'student') AS role,
                 u.created_at, u.updated_at,
                 u.created_by, u.updated_by,
                 TRIM(CONCAT_WS(' ', cb.first_name, NULLIF(cb.last_name, ''))) AS created_by_name,
@@ -25,12 +51,35 @@ if ($method === 'GET') {
          FROM users u
          LEFT JOIN users cb ON cb.id = u.created_by
          LEFT JOIN users ub ON ub.id = u.updated_by
-         WHERE u.role IN ('admin', 'employee')
-         ORDER BY u.id ASC"
+         WHERE {$whereSql}
+         ORDER BY u.id DESC",
+        $params
     );
+
+    $countRows = Database::fetchAll(
+        "SELECT COALESCE(role, 'student') AS role, COUNT(*) AS total
+         FROM users
+         WHERE COALESCE(role, 'student') IN ('admin', 'employee', 'student')
+         GROUP BY COALESCE(role, 'student')"
+    );
+    $counts = [
+        'all'      => 0,
+        'admin'    => 0,
+        'employee' => 0,
+        'student'  => 0,
+    ];
+    foreach ($countRows as $cr) {
+        $r = (string) ($cr['role'] ?? '');
+        $c = (int) ($cr['total'] ?? 0);
+        if (isset($counts[$r])) {
+            $counts[$r] = $c;
+            $counts['all'] += $c;
+        }
+    }
 
     Response::success([
         'users'        => $users,
+        'counts'       => $counts,
         'current_user' => ['id' => Auth::id(), 'role' => Auth::role()],
     ]);
 }
@@ -53,8 +102,18 @@ if ($method === 'POST') {
             $lastName  = $parts[1] ?? '';
         }
         $fullName  = trim($firstName . ' ' . $lastName);
-        $password  = (string) ($input['password'] ?? '');
-        $role      = Auth::normalizeRole((string) ($input['role'] ?? ROLE_ADMIN));
+        $uCard       = trim((string) ($input['user_id'] ?? ''));
+        $email       = trim((string) ($input['email'] ?? ''));
+        $password    = (string) ($input['password'] ?? '');
+        $role        = Auth::normalizeRole((string) ($input['role'] ?? ROLE_STUDENT));
+        $joiningDate = trim((string) ($input['joining_date'] ?? ''));
+        $phone       = trim((string) ($input['phone'] ?? ''));
+        $course      = trim((string) ($input['course'] ?? ''));
+        $batchTiming = trim((string) ($input['batch_timing'] ?? ''));
+        $staffId     = trim((string) ($input['staff_id'] ?? ''));
+        $fatherName  = trim((string) ($input['father_name'] ?? ''));
+        $gender      = trim((string) ($input['gender'] ?? ''));
+        $dob         = trim((string) ($input['date_of_birth'] ?? ''));
 
         if (mb_strlen($firstName) < 2 || mb_strlen($password) < 6) {
             Response::error('First name (min 2 chars) and password (min 6 chars) are required.', 422);
@@ -63,22 +122,71 @@ if ($method === 'POST') {
             Response::error('Invalid role.', 422);
         }
 
-        $exists = Database::fetchOne(
-            "SELECT id FROM users WHERE TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? AND role IN ('admin', 'employee') LIMIT 1",
-            [$fullName]
-        );
-        if ($exists) {
-            Response::error('A staff user with this name already exists.', 409);
+        if ($role === ROLE_STUDENT && $joiningDate === '') {
+            $joiningDate = date('Y-m-d');
         }
 
-        $hash  = password_hash($password, PASSWORD_DEFAULT);
-        $newId = (int) Database::insert(
-            'INSERT INTO users (first_name, last_name, password, role, created_by, updated_by, created_at) VALUES (?, ?, ?, ?, ?, ?, NOW())',
-            [$firstName, $lastName !== '' ? $lastName : null, $hash, $role, $actorId, $actorId]
-        );
+        if ($uCard !== '') {
+            $dupCard = Database::fetchOne('SELECT id FROM users WHERE user_id = ? LIMIT 1', [$uCard]);
+            if ($dupCard) {
+                Response::error('A user with this User ID already exists.', 409);
+            }
+        } elseif ($role === ROLE_STUDENT) {
+            $uCard = generate_student_user_id()['user_id'];
+        } else {
+            do {
+                $uCard = date('Y') . str_pad((string) random_int(1000, 9999), 4, '0', STR_PAD_LEFT);
+                $dupCard = Database::fetchOne('SELECT id FROM users WHERE user_id = ? LIMIT 1', [$uCard]);
+            } while ($dupCard);
+        }
 
-        Auth::logAudit('user.create', 'users', (string) $newId, ['name' => $fullName, 'role' => $role]);
-        Response::success(['id' => $newId], 'Staff user created.', 201);
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $cleanPhone = $phone !== '' ? mb_substr(preg_replace('/\D+/', '', $phone) ?: $phone, 0, 20) : null;
+
+        if ($role === ROLE_STUDENT) {
+            $newId = (int) Database::insert(
+                'INSERT INTO users (user_id, first_name, last_name, father_name, date_of_birth, gender, email, phone, course, joining_date, batch_timing, lmc_validation, staff_id, password, role, uploaded_at, created_by, updated_by, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())',
+                [
+                    mb_substr($uCard, 0, 20),
+                    $firstName,
+                    $lastName !== '' ? $lastName : null,
+                    $fatherName !== '' ? mb_substr($fatherName, 0, 150) : null,
+                    $dob !== '' ? mb_substr($dob, 0, 30) : null,
+                    $gender !== '' ? mb_substr($gender, 0, 15) : null,
+                    $email !== '' ? $email : null,
+                    $cleanPhone,
+                    $course !== '' ? mb_substr($course, 0, 50) : null,
+                    mb_substr($joiningDate, 0, 30),
+                    $batchTiming !== '' ? mb_substr($batchTiming, 0, 50) : null,
+                    'Approved',
+                    $staffId !== '' ? mb_substr($staffId, 0, 20) : '001',
+                    $hash,
+                    $role,
+                    $actorId,
+                    $actorId,
+                ]
+            );
+        } else {
+            $newId = (int) Database::insert(
+                'INSERT INTO users (user_id, first_name, last_name, email, phone, staff_id, password, role, created_by, updated_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+                [
+                    $uCard,
+                    $firstName,
+                    $lastName !== '' ? $lastName : null,
+                    $email !== '' ? $email : null,
+                    $cleanPhone,
+                    $staffId !== '' ? mb_substr($staffId, 0, 20) : null,
+                    $hash,
+                    $role,
+                    $actorId,
+                    $actorId,
+                ]
+            );
+        }
+
+        Auth::logAudit('user.create', 'users', (string) $newId, ['name' => $fullName, 'user_id' => $uCard, 'role' => $role]);
+        Response::success(['id' => $newId, 'user_id' => $uCard], 'User created.', 201);
     }
 
     $targetId = (int) ($input['user_id'] ?? 0);
@@ -87,7 +195,7 @@ if ($method === 'POST') {
     }
 
     $target = Database::fetchOne(
-        "SELECT id, TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) AS username, COALESCE(role, 'admin') AS role FROM users WHERE id = ? LIMIT 1",
+        "SELECT id, user_id, TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) AS username, COALESCE(role, 'student') AS role FROM users WHERE id = ? LIMIT 1",
         [$targetId]
     );
     if (!$target) {
@@ -127,7 +235,7 @@ if ($method === 'POST') {
         }
         Database::execute('DELETE FROM users WHERE id = ?', [$targetId]);
         Auth::logAudit('user.delete', 'users', (string) $targetId);
-        Response::success([], 'Staff user deleted.');
+        Response::success([], 'User deleted.');
     }
 
     Response::error('Unknown action.', 400);

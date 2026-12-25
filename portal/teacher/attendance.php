@@ -136,7 +136,7 @@ teacher_render_header('Attendance', 'attendance', $ctx);
             currentRows = (res.data.students || []).map(s => ({
                 student_id: Number(s.student_id),
                 name: ((s.u_f_name || '') + ' ' + (s.u_l_name || '')).trim(),
-                u_card: s.u_card || '',
+                user_id: s.user_id || '',
                 status: s.status || 'present',
                 remarks: s.remarks || '',
                 is_marked: Number(s.is_marked || 0)
@@ -157,7 +157,7 @@ teacher_render_header('Attendance', 'attendance', $ctx);
                 <div style="min-width:180px;">
                     <div style="font-weight:700;color:var(--color-deep-wine);">${trEscape(r.name)}</div>
                     <div style="font-size:0.78rem;color:var(--color-text-muted);">
-                        ${trEscape(r.u_card)} ${r.is_marked ? '<span class="tr-badge tr-badge-success">Saved</span>' : ''}
+                        ${trEscape(r.user_id)} ${r.is_marked ? '<span class="tr-badge tr-badge-success">Saved</span>' : ''}
                     </div>
                 </div>
                 <div class="tr-att-pills">
@@ -229,7 +229,7 @@ teacher_render_header('Attendance', 'attendance', $ctx);
             let html = '<table class="tr-table"><thead><tr><th>Student</th><th>Batch</th><th>Present</th><th>Absent</th><th>Late</th><th>Excused</th><th>%</th></tr></thead><tbody>';
             for (const r of rows) {
                 html += `<tr>
-                    <td><strong>${trEscape(r.student_name)}</strong><br><span style="font-size:0.76rem;color:var(--color-text-muted);">${trEscape(r.u_card)}</span></td>
+                    <td><strong>${trEscape(r.student_name)}</strong><br><span style="font-size:0.76rem;color:var(--color-text-muted);">${trEscape(r.user_id)}</span></td>
                     <td><span class="tr-badge">${trEscape(r.batch_code)}</span></td>
                     <td>${r.present_days}</td>
                     <td>${r.absent_days}</td>

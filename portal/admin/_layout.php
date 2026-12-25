@@ -23,7 +23,6 @@ function admin_render_header(string $pageTitle, string $activeNav): void
             ['id' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'fa-chart-pie', 'href' => $adminBase . '/index.php'],
         ]],
         ['group' => 'Academics & Admissions', 'items' => [
-            ['id' => 'students', 'label' => 'Students', 'icon' => 'fa-user-graduate', 'href' => $adminBase . '/students.php'],
             ['id' => 'courses', 'label' => 'Courses & Batches', 'icon' => 'fa-book-open', 'href' => $adminBase . '/courses.php'],
             ['id' => 'enquiries', 'label' => 'Enquiries Pipeline', 'icon' => 'fa-headset', 'href' => $adminBase . '/enquiries.php'],
             ['id' => 'counsellor', 'label' => 'Applications & Counsellor', 'icon' => 'fa-file-signature', 'href' => portal_url('counsellor/index.php')],
@@ -34,7 +33,7 @@ function admin_render_header(string $pageTitle, string $activeNav): void
         ['group' => 'Platform & Governance', 'items' => [
             ['id' => 'cms', 'label' => 'CMS Content', 'icon' => 'fa-newspaper', 'href' => $adminBase . '/cms.php'],
             ['id' => 'reports', 'label' => 'Reports & Analytics', 'icon' => 'fa-chart-line', 'href' => $adminBase . '/reports.php'],
-            ['id' => 'users', 'label' => 'Users & RBAC', 'icon' => 'fa-user-shield', 'href' => $adminBase . '/users.php'],
+            ['id' => 'users', 'label' => 'Users', 'icon' => 'fa-user-shield', 'href' => $adminBase . '/users.php'],
         ]],
     ];
     ?>

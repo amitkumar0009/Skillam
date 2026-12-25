@@ -117,7 +117,7 @@ admin_render_header('Executive Dashboard', 'dashboard');
 <section class="ems-card">
     <div class="ems-card-header">
         <h2 class="ems-card-title">Recent Student Registrations</h2>
-        <a href="students.php" class="btn btn-primary btn-sm">Manage All Students</a>
+        <a href="users.php?role=student" class="btn btn-primary btn-sm">Manage All Students</a>
     </div>
     <div class="ems-table-wrap">
         <table class="ems-table">
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 tbody.innerHTML = d.recent_registrations.map(r => `
                     <tr>
-                        <td><code>${AdminEMS.esc(r.u_card)}</code></td>
+                        <td><code>${AdminEMS.esc(r.user_id)}</code></td>
                         <td><strong>${AdminEMS.esc((r.u_f_name || '') + ' ' + (r.u_l_name || ''))}</strong></td>
                         <td>${AdminEMS.esc(r.u_course || '—')}</td>
                         <td>${AdminEMS.esc(r.joining_date || '—')}</td>

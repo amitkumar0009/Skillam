@@ -33,7 +33,7 @@ if ($action === 'export') {
         $headers = ['ID', 'Full Name', 'Phone', 'Email', 'Course Interest', 'Source', 'Status', 'Follow Up Date', 'Created At'];
     } else {
         $rows = Database::fetchAll(
-            "SELECT id, u_card, first_name, last_name, phone, course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date, uploaded_at
+            "SELECT id, user_id, first_name, last_name, phone, course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date, uploaded_at
              FROM users
              WHERE role = 'student' AND DATE(uploaded_at) BETWEEN ? AND ?
              ORDER BY id DESC",

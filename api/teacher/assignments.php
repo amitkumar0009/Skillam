@@ -53,7 +53,7 @@ if ($method === 'GET') {
         $assignment = teacher_assert_assignment($ctx, $assignmentId, true);
 
         $rows = Database::fetchAll(
-            "SELECT st.id AS student_id, st.u_card, st.first_name AS u_f_name, st.last_name AS u_l_name, st.phone AS u_phone,
+            "SELECT st.id AS student_id, st.user_id, st.first_name AS u_f_name, st.last_name AS u_l_name, st.phone AS u_phone,
                     sub.id AS submission_id, sub.submission_text, sub.file_path,
                     sub.submitted_at, sub.marks_obtained, sub.feedback, sub.graded_at,
                     COALESCE(sub.status, 'not_submitted') AS submission_status

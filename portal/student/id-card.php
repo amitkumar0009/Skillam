@@ -2,7 +2,7 @@
 /**
  * Modernized Wine & Beige Digital Student ID Card
  * Preserves all student_data fields:
- *   u_card, u_f_name, u_l_name, u_father, u_aadhar (Joining Date),
+ *   user_id, u_f_name, u_l_name, u_father, u_aadhar (Joining Date),
  *   u_mother (Batch Timing), u_family (LMC Validation), u_course,
  *   u_birthday, u_gender, u_phone, u_email, u_village/u_dist/u_state/u_pincode,
  *   staff_id, image
@@ -19,7 +19,7 @@ $logoUrl = BASE_URL . '/images/skillam-logo.png';
 $avatarUrl = BASE_URL . '/api/student/avatar.php';
 
 $fullName = $ctx['display_name'];
-$uCard = $ctx['u_card'];
+$uCard = $ctx['user_id'];
 $course = $s ? (string) ($s['u_course'] ?: '—') : (string) ($exm['cou_name'] ?? '—');
 $father = $s ? (string) ($s['u_father'] ?: '—') : '—';
 $joiningDate = $s ? (string) ($s['u_aadhar'] ?: '—') : '—';

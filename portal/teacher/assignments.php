@@ -175,7 +175,7 @@ teacher_render_header('Assignments & Grading', 'assignments', $ctx);
                     : '';
                 const badgeCls = s.submission_status === 'graded' ? 'tr-badge-success' : (s.submission_status === 'not_submitted' ? '' : 'tr-badge-warn');
                 html += `<tr>
-                    <td><strong>${name}</strong><br><span style="font-size:0.76rem;color:var(--color-text-muted);">${trEscape(s.u_card)}</span></td>
+                    <td><strong>${name}</strong><br><span style="font-size:0.76rem;color:var(--color-text-muted);">${trEscape(s.user_id)}</span></td>
                     <td><span class="tr-badge ${badgeCls}">${trEscape(s.submission_status)}</span></td>
                     <td style="max-width:240px;">
                         ${hasSub ? `<div style="font-size:0.82rem;margin-bottom:0.3rem;">${trEscape(s.submission_text || '—')}</div>${fileLink}` : '<span style="color:var(--color-text-muted);font-size:0.82rem;">Not submitted</span>'}

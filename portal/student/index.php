@@ -176,7 +176,7 @@ student_render_header('Student Dashboard', 'dashboard', $ctx);
             <div class="st-hero-kicker">Welcome back</div>
             <h2 class="st-hero-title"><?= Response::e($ctx['display_name']) ?></h2>
             <p class="st-hero-sub">
-                ID: <strong><?= Response::e($ctx['u_card']) ?></strong>
+                ID: <strong><?= Response::e($ctx['user_id']) ?></strong>
                 <?php if ($ctx['student'] && !empty($ctx['student']['u_course'])): ?>
                     &bull; <?= Response::e((string) $ctx['student']['u_course']) ?>
                 <?php elseif ($ctx['examinee'] && !empty($ctx['examinee']['cou_name'])): ?>

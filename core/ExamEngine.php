@@ -52,7 +52,7 @@ class ExamEngine
 
             // Provision an examinee_tbl record from users so student can take exams
             $student = Database::fetchOne(
-                "SELECT id, u_card, first_name, last_name, gender, date_of_birth, email, course
+                "SELECT id, user_id, first_name, last_name, gender, date_of_birth, email, course
                  FROM users WHERE id = ? AND role = 'student' LIMIT 1",
                 [$studentDataId],
                 'admission'
@@ -61,7 +61,7 @@ class ExamEngine
                 $fullName = trim((string) ($student['first_name'] ?? '') . ' ' . (string) ($student['last_name'] ?? ''));
                 $email = trim((string) ($student['email'] ?? ''));
                 if ($email === '') {
-                    $email = strtolower((string) $student['u_card']) . '@student.skillam.local';
+                    $email = strtolower((string) $student['user_id']) . '@student.skillam.local';
                 }
 
                 // Check if examinee already exists by email
@@ -78,7 +78,7 @@ class ExamEngine
                             (exmne_fullname, exmne_course, exmne_gender, exmne_birthdate, exmne_year_level, exmne_email, exmne_password, exmne_status)
                          VALUES (?, ?, ?, ?, '1', ?, ?, 'active')",
                         [
-                            $fullName !== '' ? $fullName : (string) $student['u_card'],
+                            $fullName !== '' ? $fullName : (string) $student['user_id'],
                             (string) ($student['course'] ?: '0'),
                             (string) ($student['gender'] ?: 'other'),
                             (string) ($student['date_of_birth'] ?: '2000-01-01'),

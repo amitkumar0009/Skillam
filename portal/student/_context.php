@@ -23,7 +23,7 @@ declare(strict_types=1);
  *   batch_ids: array<int, int>,
  *   course_codes: array<int, string>,
  *   display_name: string,
- *   u_card: string,
+ *   user_id: string,
  *   initials: string
  * }
  */
@@ -63,7 +63,7 @@ function student_resolve_context(): array
     $student = null;
     if ($studentDataId !== null) {
         $student = Database::fetchOne(
-            "SELECT id, u_card, first_name, last_name, father_name, joining_date, date_of_birth, gender,
+            "SELECT id, user_id, first_name, last_name, father_name, joining_date, date_of_birth, gender,
                     email, phone, state, address, pincode,
                     batch_timing, course, lmc_validation, lmc_start_date, lmc_end_date,
                     staff_id, avatar_image, uploaded_at,
@@ -147,7 +147,7 @@ function student_resolve_context(): array
         $displayName = trim((string) $examinee['exmne_fullname']);
     }
 
-    $uCard = $student ? (string) $student['u_card'] : (string) ($user['u_card'] ?? ($examinee ? 'EXM-' . $examinee['exmne_id'] : '—'));
+    $uCard = $student ? (string) $student['user_id'] : (string) ($user['user_id'] ?? ($examinee ? 'EXM-' . $examinee['exmne_id'] : '—'));
 
     $parts = preg_split('/\s+/', trim($displayName)) ?: ['S'];
     $initials = strtoupper(mb_substr($parts[0], 0, 1) . (isset($parts[1]) ? mb_substr($parts[1], 0, 1) : ''));
@@ -164,7 +164,7 @@ function student_resolve_context(): array
         'batch_ids'        => $batchIds,
         'course_codes'     => $courseCodes,
         'display_name'     => $displayName,
-        'u_card'           => $uCard,
+        'user_id'           => $uCard,
         'initials'         => $initials !== '' ? $initials : 'ST',
     ];
 }

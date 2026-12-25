@@ -82,7 +82,7 @@ class Auth
             'name'            => (string) ($user['name'] ?? $user['username']),
             'email'           => (string) ($user['email'] ?? ''),
             'account_type'    => (string) ($user['account_type'] ?? 'staff'),
-            'u_card'          => isset($user['u_card']) ? (string) $user['u_card'] : null,
+            'user_id'          => isset($user['user_id']) ? (string) $user['user_id'] : null,
             'exmne_id'        => isset($user['exmne_id']) ? (int) $user['exmne_id'] : null,
             'student_data_id' => isset($user['student_data_id']) ? (int) $user['student_data_id'] : null,
             'logged_at'       => time(),
@@ -452,63 +452,65 @@ class Auth
     }
 
     /**
-     * Single smart login: automatically authenticates Students (U-Card or Examinee Email)
-     * and Staff/Admins (Username) from one unified login form.
+     * Authenticate any user strictly by User ID (`users.user_id`) and password.
+     *
+     * @return array{ok:bool, message:string, user?:array<string,mixed>}
+     */
+    public static function attemptUserIdLogin(string $userId, string $password): array
+    {
+        $userId = trim($userId);
+
+        if ($userId === '' || $password === '') {
+            return ['ok' => false, 'message' => 'Please enter both User ID and Password.'];
+        }
+
+        $row = Database::fetchOne(
+            'SELECT id, user_id, first_name, last_name, email, password, role
+             FROM users
+             WHERE user_id = ?
+             LIMIT 1',
+            [$userId],
+            'admission'
+        );
+
+        if (!$row || empty($row['password']) || !password_verify($password, (string) $row['password'])) {
+            self::logAudit('auth.login_failed', 'user_id', $userId);
+            return ['ok' => false, 'message' => 'Invalid User ID or Password.'];
+        }
+
+        if (password_needs_rehash((string) $row['password'], PASSWORD_DEFAULT)) {
+            $newHash = password_hash($password, PASSWORD_DEFAULT);
+            Database::execute('UPDATE users SET password = ? WHERE id = ?', [$newHash, (int) $row['id']], 'admission');
+        }
+
+        $role = self::normalizeRole((string) ($row['role'] ?? 'student'));
+        $fullName = trim((string) ($row['first_name'] ?? '') . ' ' . (string) ($row['last_name'] ?? ''));
+
+        $user = [
+            'id'              => (int) $row['id'],
+            'username'        => (string) $row['user_id'],
+            'role'            => $role,
+            'name'            => $fullName !== '' ? $fullName : (string) $row['user_id'],
+            'email'           => (string) ($row['email'] ?? ''),
+            'account_type'    => $role === 'student' ? 'student' : 'staff',
+            'user_id'          => (string) $row['user_id'],
+            'student_data_id' => $role === 'student' ? (int) $row['id'] : null,
+        ];
+
+        self::login($user);
+        self::logAudit('auth.login_success', $user['account_type'], (string) $row['id'], ['role' => $role, 'user_id' => (string) $row['user_id']]);
+
+        return ['ok' => true, 'message' => 'Signed in successfully.', 'user' => self::user()];
+    }
+
+    /**
+     * Single smart login: delegates to strict User ID (`user_id`) + password authentication.
      *
      * @return array{ok:bool, message:string, user?:array<string,mixed>}
      */
     public static function attemptUnifiedLogin(string $identifier, string $credential): array
     {
-        $identifier = trim($identifier);
-        $credential = trim($credential);
-
-        if ($identifier === '' || $credential === '') {
-            return ['ok' => false, 'message' => 'Please enter your Student ID, Email, or Username and your Password or Date of Birth.'];
-        }
-
-        if (str_contains($identifier, '@')) {
-            $ex = Database::fetchOne(
-                'SELECT exmne_id FROM examinee_tbl WHERE exmne_email = ? LIMIT 1',
-                [$identifier],
-                'exam'
-            );
-            if ($ex) {
-                return self::attemptExamineeLogin($identifier, $credential);
-            }
-
-            $staff = Database::fetchOne(
-                "SELECT id FROM users WHERE (TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? OR first_name = ?) AND role IN ('admin', 'employee') LIMIT 1",
-                [$identifier, $identifier],
-                'admission'
-            );
-            if ($staff) {
-                return self::attemptStaffLogin($identifier, $credential);
-            }
-
-            self::logAudit('auth.login_failed', 'unified', $identifier);
-            return ['ok' => false, 'message' => 'Invalid Email, Username, or Password.'];
-        }
-
-        $student = Database::fetchOne(
-            "SELECT id FROM users WHERE u_card = ? AND role = 'student' LIMIT 1",
-            [$identifier],
-            'admission'
-        );
-        if ($student) {
-            return self::attemptStudentCardLogin($identifier, $credential);
-        }
-
-        $staff = Database::fetchOne(
-            "SELECT id FROM users WHERE (TRIM(CONCAT_WS(' ', first_name, NULLIF(last_name, ''))) = ? OR first_name = ?) AND role IN ('admin', 'employee') LIMIT 1",
-            [$identifier, $identifier],
-            'admission'
-        );
-        if ($staff) {
-            return self::attemptStaffLogin($identifier, $credential);
-        }
-
-        self::logAudit('auth.login_failed', 'unified', $identifier);
-        return ['ok' => false, 'message' => 'Invalid Student ID, Username, or Password / Date of Birth.'];
+        return self::attemptUserIdLogin($identifier, $credential);
     }
 
     /**
@@ -534,7 +536,7 @@ class Auth
     }
 
     /**
-     * Authenticate or activate a student using `student_data` (u_card + DOB or activated password).
+     * Authenticate or activate a student using `student_data` (user_id + DOB or activated password).
      *
      * @return array{ok:bool, message:string, user?:array<string,mixed>}
      */
@@ -548,9 +550,9 @@ class Auth
         }
 
         $student = Database::fetchOne(
-            "SELECT id, u_card, first_name, last_name, date_of_birth, email, course, password
+            "SELECT id, user_id, first_name, last_name, date_of_birth, email, course, password
              FROM users
-             WHERE u_card = ? AND role = 'student'
+             WHERE user_id = ? AND role = 'student'
              LIMIT 1",
             [$uCard],
             'admission'
@@ -562,7 +564,7 @@ class Auth
         }
 
         $authRow = Database::fetchOne(
-            'SELECT id, password_hash, examinee_id FROM student_auth WHERE u_card = ? LIMIT 1',
+            'SELECT id, password_hash, examinee_id FROM student_auth WHERE user_id = ? LIMIT 1',
             [$uCard],
             'admission'
         );
@@ -590,7 +592,7 @@ class Auth
             Database::execute('UPDATE student_auth SET last_login_at = NOW() WHERE id = ?', [(int) $authRow['id']], 'admission');
         } else {
             Database::insert(
-                'INSERT INTO student_auth (student_data_id, u_card, last_login_at) VALUES (?, ?, NOW())',
+                'INSERT INTO student_auth (student_data_id, user_id, last_login_at) VALUES (?, ?, NOW())',
                 [(int) $student['id'], $uCard],
                 'admission'
             );
@@ -599,12 +601,12 @@ class Auth
         $fullName = trim((string) ($student['first_name'] ?? '') . ' ' . (string) ($student['last_name'] ?? ''));
         $user = [
             'id'              => (int) $student['id'],
-            'username'        => (string) $student['u_card'],
+            'username'        => (string) $student['user_id'],
             'role'            => 'student',
-            'name'            => $fullName !== '' ? $fullName : (string) $student['u_card'],
+            'name'            => $fullName !== '' ? $fullName : (string) $student['user_id'],
             'email'           => trim((string) ($student['email'] ?? '')),
             'account_type'    => 'student',
-            'u_card'          => (string) $student['u_card'],
+            'user_id'          => (string) $student['user_id'],
             'student_data_id' => (int) $student['id'],
             'exmne_id'        => $authRow && !empty($authRow['examinee_id']) ? (int) $authRow['examinee_id'] : null,
         ];
@@ -628,9 +630,9 @@ class Auth
         }
 
         $student = Database::fetchOne(
-            "SELECT id, u_card, first_name, last_name, date_of_birth, email
+            "SELECT id, user_id, first_name, last_name, date_of_birth, email
              FROM users
-             WHERE u_card = ? AND role = 'student'
+             WHERE user_id = ? AND role = 'student'
              LIMIT 1",
             [$uCard],
             'admission'
@@ -652,7 +654,7 @@ class Auth
             [$hash, (int) $student['id']],
             'admission'
         );
-        $existing = Database::fetchOne('SELECT id FROM student_auth WHERE u_card = ? LIMIT 1', [$uCard], 'admission');
+        $existing = Database::fetchOne('SELECT id FROM student_auth WHERE user_id = ? LIMIT 1', [$uCard], 'admission');
 
         if ($existing) {
             Database::execute(
@@ -662,7 +664,7 @@ class Auth
             );
         } else {
             Database::insert(
-                'INSERT INTO student_auth (student_data_id, u_card, password_hash, last_login_at) VALUES (?, ?, ?, NOW())',
+                'INSERT INTO student_auth (student_data_id, user_id, password_hash, last_login_at) VALUES (?, ?, ?, NOW())',
                 [(int) $student['id'], $uCard, $hash],
                 'admission'
             );
@@ -676,7 +678,7 @@ class Auth
             'name'            => $fullName !== '' ? $fullName : $uCard,
             'email'           => trim((string) ($student['email'] ?? '')),
             'account_type'    => 'student',
-            'u_card'          => $uCard,
+            'user_id'          => $uCard,
             'student_data_id' => (int) $student['id'],
         ]);
 

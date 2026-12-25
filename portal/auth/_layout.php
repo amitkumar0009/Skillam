@@ -25,101 +25,109 @@ function render_auth_header(string $title, string $subtitle = ''): void
     <link rel="stylesheet" href="<?= Response::e(ASSETS_URL . '/css/components.css') ?>">
     <style>
         body {
-            background: linear-gradient(155deg, var(--color-warm-cream) 0%, var(--color-light-beige) 55%, var(--color-beige) 100%);
+            background: var(--color-warm-cream);
             min-height: 100vh;
             display: flex;
             flex-direction: column;
             color: var(--color-charcoal);
         }
+
         .auth-shell {
             flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 1.25rem 1rem 2rem;
+            padding: 1.5rem 1rem;
         }
+
         .auth-card {
             width: 100%;
-            max-width: 460px;
+            max-width: 420px;
             background: var(--color-white);
             border: 1px solid var(--color-border);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-lg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
             overflow: hidden;
         }
-        .auth-brand-bar {
-            background: linear-gradient(135deg, var(--color-deep-wine) 0%, var(--color-wine) 100%);
-            color: var(--color-white);
-            padding: 1.5rem 1.5rem 1.25rem;
+
+        .auth-header {
+            padding: 1.75rem 1.5rem 1.25rem;
             text-align: center;
+            border-bottom: 1px solid var(--color-light-beige);
         }
+
         .auth-brand-link {
             display: inline-flex;
             align-items: center;
-            gap: 0.625rem;
-            color: var(--color-white);
+            gap: 0.5rem;
+            color: var(--color-deep-wine);
             text-decoration: none;
             margin-bottom: 0.75rem;
         }
+
         .auth-brand-link img {
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            background: var(--color-white);
-            padding: 3px;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
             object-fit: contain;
         }
+
         .auth-brand-link span {
             font-family: var(--font-serif);
-            font-size: 1.25rem;
+            font-size: 1.15rem;
             font-weight: 700;
-            letter-spacing: 0.01em;
         }
+
         .auth-title {
             margin: 0;
             font-family: var(--font-serif);
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             font-weight: 700;
-            color: var(--color-white);
+            color: var(--color-deep-wine);
         }
+
         .auth-subtitle {
-            margin: 0.35rem 0 0;
+            margin: 0.25rem 0 0;
             font-size: var(--text-sm);
-            color: rgba(255, 255, 255, 0.86);
+            color: var(--color-text-muted);
         }
+
         .auth-body {
             padding: 1.5rem;
         }
-        .auth-tabs {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.375rem;
-            background: var(--color-light-beige);
-            padding: 0.3rem;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--color-border);
-            margin-bottom: 1.25rem;
+
+        .auth-pw-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
         }
-        .auth-tab {
-            min-height: 40px;
+
+        .auth-pw-wrap .form-control {
+            padding-right: 2.75rem;
+        }
+
+        .auth-pw-toggle {
+            position: absolute;
+            right: 0.35rem;
+            width: 36px;
+            height: 36px;
             border: none;
             background: transparent;
             color: var(--color-text-muted);
-            font-family: inherit;
-            font-size: 0.78rem;
-            font-weight: 600;
             border-radius: var(--radius-sm);
             cursor: pointer;
-            padding: 0.35rem 0.25rem;
-            transition: all var(--duration-fast) var(--ease-standard);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
-        .auth-tab.is-active {
-            background: var(--color-wine);
-            color: var(--color-white);
-            box-shadow: var(--shadow-xs);
+
+        .auth-pw-toggle:hover {
+            color: var(--color-wine);
+            background: var(--color-light-beige);
         }
+
         .auth-alert {
-            padding: 0.75rem 1rem;
+            padding: 0.7rem 0.9rem;
             border-radius: var(--radius-md);
             font-size: var(--text-sm);
             margin-bottom: 1rem;
@@ -127,22 +135,30 @@ function render_auth_header(string $title, string $subtitle = ''): void
             align-items: flex-start;
             gap: 0.5rem;
         }
+
+        .auth-alert i {
+            margin-top: 0.15rem;
+            flex-shrink: 0;
+        }
+
         .auth-alert-error {
             background: var(--color-danger-soft);
             color: var(--color-danger);
             border: 1px solid rgba(184, 58, 75, 0.25);
         }
+
         .auth-alert-success {
             background: var(--color-success-soft);
             color: var(--color-success);
             border: 1px solid rgba(46, 125, 91, 0.25);
         }
-        .auth-panel {
-            display: none;
+
+        .auth-hint {
+            font-size: var(--text-xs);
+            color: var(--color-text-muted);
+            margin-top: 0.3rem;
         }
-        .auth-panel.is-active {
-            display: block;
-        }
+
         .auth-links {
             display: flex;
             justify-content: space-between;
@@ -152,27 +168,25 @@ function render_auth_header(string $title, string $subtitle = ''): void
             margin-top: 1.25rem;
             padding-top: 1rem;
             border-top: 1px solid var(--color-border);
-            font-size: var(--text-sm);
+            font-size: var(--text-xs);
+            color: var(--color-text-muted);
         }
+
         .auth-links a {
             color: var(--color-wine);
             font-weight: 600;
             text-decoration: none;
         }
+
         .auth-links a:hover {
             text-decoration: underline;
-        }
-        .auth-hint {
-            font-size: var(--text-xs);
-            color: var(--color-text-muted);
-            margin-top: 0.25rem;
         }
     </style>
 </head>
 <body>
 <div class="auth-shell">
     <main class="auth-card">
-        <header class="auth-brand-bar">
+        <header class="auth-header">
             <a class="auth-brand-link" href="<?= Response::e($homeUrl) ?>">
                 <img src="<?= Response::e($logoUrl) ?>" alt="Skillam Logo">
                 <span>Skillam</span>

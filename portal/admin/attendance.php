@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             tbody.innerHTML = students.map(s => `
                 <tr data-sid="${s.student_id}">
-                    <td><code>${AdminEMS.esc(s.u_card)}</code></td>
+                    <td><code>${AdminEMS.esc(s.user_id)}</code></td>
                     <td><strong>${AdminEMS.esc((s.u_f_name || '') + ' ' + (s.u_l_name || ''))}</strong></td>
                     <td>
                         <select class="form-select att-status" style="min-width:130px;">
@@ -130,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const rows = res.data.report || [];
             document.getElementById('attReportBody').innerHTML = rows.length ? rows.map(r => `
                 <tr>
-                    <td><code>${AdminEMS.esc(r.u_card)}</code></td>
+                    <td><code>${AdminEMS.esc(r.user_id)}</code></td>
                     <td><strong>${AdminEMS.esc(r.student_name)}</strong></td>
                     <td>${AdminEMS.esc(r.batch_code)}</td>
                     <td>${r.present_days}</td>

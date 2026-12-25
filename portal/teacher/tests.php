@@ -225,7 +225,7 @@ teacher_render_header('Tests & Performance Analytics', 'tests', $ctx);
                 for (const s of perf) {
                     const avg = s.avg_exam_pct !== null ? `${s.avg_exam_pct}%` : '—';
                     html += `<tr>
-                        <td><strong>${trEscape(s.student_name)}</strong><br><span style="font-size:0.76rem;color:var(--color-text-muted);">${trEscape(s.u_card)}</span></td>
+                        <td><strong>${trEscape(s.student_name)}</strong><br><span style="font-size:0.76rem;color:var(--color-text-muted);">${trEscape(s.user_id)}</span></td>
                         <td><span class="tr-badge">${trEscape(s.batch_code)}</span></td>
                         <td>${s.exam_count}</td>
                         <td><strong>${avg}</strong></td>

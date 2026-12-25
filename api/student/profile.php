@@ -79,7 +79,7 @@ if ($action === 'change_password') {
 
     if ($ctx['student_data_id'] !== null && $ctx['student']) {
         $studentId = $ctx['student_data_id'];
-        $uCard = (string) $ctx['student']['u_card'];
+        $uCard = (string) $ctx['student']['user_id'];
         $authRow = Database::fetchOne(
             'SELECT id, password_hash FROM student_auth WHERE student_data_id = ? LIMIT 1',
             [$studentId],
@@ -115,7 +115,7 @@ if ($action === 'change_password') {
             );
         } else {
             Database::insert(
-                'INSERT INTO student_auth (student_data_id, u_card, password_hash, activated_at) VALUES (?, ?, ?, NOW())',
+                'INSERT INTO student_auth (student_data_id, user_id, password_hash, activated_at) VALUES (?, ?, ?, NOW())',
                 [$studentId, $uCard, $newHash],
                 'admission'
             );

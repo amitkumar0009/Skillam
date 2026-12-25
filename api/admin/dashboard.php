@@ -61,7 +61,7 @@ try {
 
 // Recent registrations
 $recentRegistrations = Database::fetchAll(
-    "SELECT id, u_card, first_name AS u_f_name, last_name AS u_l_name, course AS u_course,
+    "SELECT id, user_id, first_name AS u_f_name, last_name AS u_l_name, course AS u_course,
             joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date, uploaded_at AS uploaded
      FROM users
      WHERE role = 'student'

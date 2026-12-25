@@ -23,7 +23,7 @@ if ($action === 'detail') {
     teacher_assert_student($ctx, $studentId, true);
 
     $student = Database::fetchOne(
-        "SELECT id, u_card, first_name AS u_f_name, last_name AS u_l_name, phone AS u_phone, email AS u_email, course AS u_course, gender AS u_gender, date_of_birth AS u_birthday
+        "SELECT id, user_id, first_name AS u_f_name, last_name AS u_l_name, phone AS u_phone, email AS u_email, course AS u_course, gender AS u_gender, date_of_birth AS u_birthday
          FROM users WHERE id = ? AND role = 'student' LIMIT 1",
         [$studentId],
         'admission'
@@ -130,7 +130,7 @@ $ph = implode(',', array_fill(0, count($targetBatchIds), '?'));
 $params = $targetBatchIds;
 $searchSql = '';
 if ($search !== '') {
-    $searchSql = " AND (s.u_card LIKE ? OR CONCAT_WS(' ', s.first_name, s.last_name) LIKE ? OR s.phone LIKE ?)";
+    $searchSql = " AND (s.user_id LIKE ? OR CONCAT_WS(' ', s.first_name, s.last_name) LIKE ? OR s.phone LIKE ?)";
     $like = '%' . $search . '%';
     $params[] = $like;
     $params[] = $like;
@@ -138,7 +138,7 @@ if ($search !== '') {
 }
 
 $students = Database::fetchAll(
-    "SELECT s.id AS student_id, s.u_card, s.first_name AS u_f_name, s.last_name AS u_l_name, s.phone AS u_phone, s.email AS u_email,
+    "SELECT s.id AS student_id, s.user_id, s.first_name AS u_f_name, s.last_name AS u_l_name, s.phone AS u_phone, s.email AS u_email,
             b.id AS batch_id, b.batch_code, b.batch_name, b.course_code,
             bs.status AS enrollment_status, bs.enrolled_at,
             (SELECT COUNT(*) FROM attendance a WHERE a.student_id = s.id AND a.batch_id = b.id) AS att_total,

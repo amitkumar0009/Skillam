@@ -1,8 +1,7 @@
 <?php
 /**
- * Unified Smart Portal Login
- * Single login form for Students (U-Card / Email), Teachers, Counsellors, Exam Managers & Admins.
- * Automatically detects account type and routes to the appropriate portal.
+ * Portal Login
+ * Authenticates users strictly by User ID (user_id) and password.
  */
 
 declare(strict_types=1);
@@ -26,19 +25,10 @@ $success = isset($_GET['logged_out']) ? 'You have been signed out safely.' : '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     Csrf::verifyOrAbort();
 
-    $activate = !empty($_POST['activate_account']);
-    if ($activate) {
-        $result = Auth::activateStudentAccount(
-            (string) ($_POST['identifier'] ?? ''),
-            (string) ($_POST['dob'] ?? ''),
-            (string) ($_POST['new_password'] ?? '')
-        );
-    } else {
-        $result = Auth::attemptUnifiedLogin(
-            (string) ($_POST['identifier'] ?? ''),
-            (string) ($_POST['credential'] ?? '')
-        );
-    }
+    $result = Auth::attemptUserIdLogin(
+        (string) ($_POST['u_id'] ?? ''),
+        (string) ($_POST['password'] ?? '')
+    );
 
     if ($result['ok']) {
         $target = $safeRedirect !== '' ? $safeRedirect : Auth::dashboardUrl();
@@ -48,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-render_auth_header('Sign In', 'Sign in to Student, Test, Teacher, Counsellor, or Admin Portal');
+render_auth_header('Sign In', 'Sign in with your User ID and password');
 ?>
 
 <?php if ($error !== ''): ?>
@@ -65,57 +55,75 @@ render_auth_header('Sign In', 'Sign in to Student, Test, Teacher, Counsellor, or
     </div>
 <?php endif; ?>
 
-<form method="post" action="<?= Response::e(portal_url('auth/login.php') . ($safeRedirect !== '' ? '?redirect=' . urlencode($safeRedirect) : '')) ?>">
+<form id="login-form" method="post" action="<?= Response::e(portal_url('auth/login.php') . ($safeRedirect !== '' ? '?redirect=' . urlencode($safeRedirect) : '')) ?>">
     <?= Csrf::field() ?>
 
     <div class="form-group">
-        <label class="form-label" for="login-identifier">Student ID (U-Card), Email, or Staff Username</label>
-        <input class="form-control" type="text" id="login-identifier" name="identifier" required autocomplete="username" placeholder="e.g. 20210014, you@example.com, or username" value="<?= Response::e((string) ($_POST['identifier'] ?? '')) ?>">
+        <label class="form-label" for="login-uid">User ID</label>
+        <input class="form-control"
+               type="text"
+               id="login-uid"
+               name="u_id"
+               required
+               autocomplete="username"
+               placeholder="Enter your User ID"
+               value="<?= Response::e((string) ($_POST['u_id'] ?? '')) ?>">
     </div>
 
-    <div id="login-cred-fields">
-        <div class="form-group">
-            <label class="form-label" for="login-credential">Password or Date of Birth (YYYY-MM-DD)</label>
-            <input class="form-control" type="password" id="login-credential" name="credential" autocomplete="current-password" placeholder="Enter your password or DOB">
-            <div class="auth-hint">Students can access their Portal &amp; Online Tests after signing in.</div>
+    <div class="form-group">
+        <label class="form-label" for="login-password">Password</label>
+        <div class="auth-pw-wrap">
+            <input class="form-control"
+                   type="password"
+                   id="login-password"
+                   name="password"
+                   required
+                   autocomplete="current-password"
+                   placeholder="Enter your password">
+            <button type="button"
+                    class="auth-pw-toggle"
+                    data-toggle-password="login-password"
+                    aria-label="Show password"
+                    aria-pressed="false">
+                <i class="fas fa-eye" aria-hidden="true"></i>
+            </button>
         </div>
     </div>
 
-    <div id="student-activate-fields" style="display:none;">
-        <div class="form-group">
-            <label class="form-label" for="student-dob">Date of Birth (for U-Card verification)</label>
-            <input class="form-control" type="date" id="student-dob" name="dob">
-        </div>
-        <div class="form-group">
-            <label class="form-label" for="student-newpw">Create Portal Password</label>
-            <input class="form-control" type="password" id="student-newpw" name="new_password" minlength="6" placeholder="Minimum 6 characters">
-        </div>
-    </div>
-
-    <label style="display:flex;align-items:center;gap:0.5rem;font-size:var(--text-sm);margin-bottom:1rem;cursor:pointer;">
-        <input type="checkbox" id="activate-toggle" name="activate_account" value="1">
-        <span>First time with Student ID? Activate &amp; set a password</span>
-    </label>
-
-    <button type="submit" class="btn btn-primary btn-block">
-        <i class="fas fa-right-to-bracket" aria-hidden="true"></i> Sign In
+    <button type="submit" id="auth-submit-btn" class="btn btn-primary btn-block">
+        Sign In
     </button>
 </form>
 
 <div class="auth-links">
-    <span style="color:var(--color-text-muted);font-size:var(--text-xs);">Forgot password? Contact an administrator.</span>
-    <a href="<?= Response::e(PUBLIC_URL . '/index.php') ?>"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Website</a>
+    <span>Forgot password? Contact an administrator.</span>
+    <a href="<?= Response::e(PUBLIC_URL . '/index.php') ?>">Back to Website</a>
 </div>
 
 <script>
 (function () {
-    const toggle = document.getElementById('activate-toggle');
-    const loginFields = document.getElementById('login-cred-fields');
-    const activateFields = document.getElementById('student-activate-fields');
-    if (toggle && loginFields && activateFields) {
-        toggle.addEventListener('change', function () {
-            loginFields.style.display = toggle.checked ? 'none' : 'block';
-            activateFields.style.display = toggle.checked ? 'block' : 'none';
+    const form = document.getElementById('login-form');
+    const submitBtn = document.getElementById('auth-submit-btn');
+
+    document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const target = document.getElementById(btn.getAttribute('data-toggle-password'));
+            if (!target) return;
+            const show = target.type === 'password';
+            target.type = show ? 'text' : 'password';
+            btn.setAttribute('aria-pressed', String(show));
+            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            const icon = btn.querySelector('i');
+            if (icon) {
+                icon.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+            }
+        });
+    });
+
+    if (form && submitBtn) {
+        form.addEventListener('submit', () => {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Signing in...';
         });
     }
 })();

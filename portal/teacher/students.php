@@ -91,7 +91,7 @@ teacher_render_header('Batches & Students', 'students', $ctx);
                 html += `<tr>
                     <td>
                         <div style="font-weight:700;color:var(--color-deep-wine);">${name}</div>
-                        <div style="font-size:0.78rem;color:var(--color-text-muted);">${trEscape(s.u_card)} · ${trEscape(s.u_phone || '')}</div>
+                        <div style="font-size:0.78rem;color:var(--color-text-muted);">${trEscape(s.user_id)} · ${trEscape(s.u_phone || '')}</div>
                     </td>
                     <td><span class="tr-badge">${trEscape(s.batch_code)}</span></td>
                     <td><strong>${att}</strong></td>
@@ -129,7 +129,7 @@ teacher_render_header('Batches & Students', 'students', $ctx);
                         ${trEscape((st.u_f_name || '') + ' ' + (st.u_l_name || ''))}
                     </div>
                     <div style="font-size:0.82rem;color:var(--color-text-muted);margin-top:0.2rem;">
-                        U-Card: <strong>${trEscape(st.u_card)}</strong> · Phone: ${trEscape(st.u_phone || '—')} · Email: ${trEscape(st.u_email || '—')}
+                        U-Card: <strong>${trEscape(st.user_id)}</strong> · Phone: ${trEscape(st.u_phone || '—')} · Email: ${trEscape(st.u_email || '—')}
                     </div>
                 </div>
                 <div class="tr-kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:1rem;">
