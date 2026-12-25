@@ -17,6 +17,7 @@
     initGallery();
     initEnquiryForms();
     initEnquireButtons();
+    initScrollReveal();
   });
 
   function initStatCounters() {
@@ -337,19 +338,85 @@
   }
 
   function initEnquireButtons() {
+    const categorySelect = document.getElementById('enquiryCategory');
+    const courseSelect = document.getElementById('enquiryCourse');
+
+    if (categorySelect && courseSelect) {
+      categorySelect.addEventListener('change', function () {
+        const chosenCat = categorySelect.value;
+        const options = Array.from(courseSelect.options);
+        options.forEach(function (opt) {
+          if (!opt.value) return;
+          const optCat = opt.getAttribute('data-category') || '';
+          opt.hidden = Boolean(chosenCat && optCat !== chosenCat);
+        });
+        if (courseSelect.selectedOptions[0] && courseSelect.selectedOptions[0].hidden) {
+          courseSelect.value = '';
+        }
+      });
+
+      courseSelect.addEventListener('change', function () {
+        const selectedOpt = courseSelect.selectedOptions[0];
+        const optCat = selectedOpt ? selectedOpt.getAttribute('data-category') : '';
+        if (optCat && categorySelect.value !== optCat) {
+          categorySelect.value = optCat;
+        }
+      });
+    }
+
     document.addEventListener('click', function (e) {
       const btn = e.target.closest('.js-enquire-course');
       if (!btn) return;
       const courseName = btn.getAttribute('data-course');
+      const categoryName = btn.getAttribute('data-category');
       const select = document.getElementById('enquiryCourse');
+      const catSelect = document.getElementById('enquiryCategory');
+
+      if (catSelect && categoryName) {
+        catSelect.value = categoryName;
+        Array.from(select ? select.options : []).forEach(function (opt) {
+          if (!opt.value) return;
+          opt.hidden = (opt.getAttribute('data-category') || '') !== categoryName;
+        });
+      }
+
       if (select && courseName) {
         select.value = courseName;
+        select.classList.add('is-preselected-pulse');
+        setTimeout(function () { select.classList.remove('is-preselected-pulse'); }, 1800);
       }
+
       const contactSection = document.getElementById('contact');
       if (contactSection) {
         contactSection.scrollIntoView({ behavior: 'smooth' });
+        const nameInput = document.getElementById('enquiryName');
+        if (nameInput) {
+          setTimeout(function () { nameInput.focus({ preventScroll: true }); }, 450);
+        }
       }
     });
+  }
+
+  function initScrollReveal() {
+    const els = document.querySelectorAll('.cat-reveal');
+    if (!els.length) return;
+
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    els.forEach(function (el) { observer.observe(el); });
   }
 
   function initEnquiryForms() {

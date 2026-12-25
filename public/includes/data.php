@@ -219,14 +219,34 @@ function skillam_faculty(): array
     ];
 }
 
+function skillam_normalize_course_category(string $rawCategory): string
+{
+    $cat = strtolower(trim($rawCategory));
+    if (strpos($cat, 'aviation') !== false || strpos($cat, 'cabin') !== false || strpos($cat, 'ground') !== false) {
+        return 'aviation';
+    }
+    if (strpos($cat, 'english') !== false || strpos($cat, 'language') !== false || strpos($cat, 'communication') !== false) {
+        return 'english';
+    }
+    if (strpos($cat, 'computer') !== false || strpos($cat, 'it') !== false || strpos($cat, 'tech') !== false) {
+        return 'computer';
+    }
+    return $cat !== '' ? $cat : 'computer';
+}
+
 /**
- * Verified Courses Catalog (7 Core Programs).
+ * Verified Courses Catalog (Core Programs + Dynamic DB Courses).
  *
  * @return array<string, array<string, mixed>>
  */
 function skillam_courses(): array
 {
-    return [
+    static $cachedCourses = null;
+    if ($cachedCourses !== null) {
+        return $cachedCourses;
+    }
+
+    $catalog = [
         'english-language' => [
             'slug'          => 'english-language',
             'title'         => 'English Language',
@@ -399,6 +419,100 @@ function skillam_courses(): array
             ],
         ],
     ];
+
+    // Merge active courses managed in the admin database (`courses` table)
+    $umbrellaCodes = ['aviation', 'english', 'computer'];
+    $defaultImages = [
+        'aviation' => 'images/aviation.webp',
+        'english'  => 'images/english.webp',
+        'computer' => 'images/computer.webp',
+    ];
+
+    try {
+        $dbCourses = Database::fetchAll(
+            'SELECT course_code, title, category, duration, fees, eligibility, curriculum, description, is_active
+             FROM courses
+             ORDER BY id ASC'
+        );
+
+        foreach ($dbCourses as $row) {
+            $code = strtolower(trim((string) ($row['course_code'] ?? '')));
+            if ($code === '') {
+                continue;
+            }
+            $isActive = (int) ($row['is_active'] ?? 1) === 1;
+
+            if (isset($catalog[$code])) {
+                if (!$isActive) {
+                    unset($catalog[$code]);
+                    continue;
+                }
+                if (!empty($row['title'])) {
+                    $catalog[$code]['title'] = (string) $row['title'];
+                }
+                if (!empty($row['duration'])) {
+                    $catalog[$code]['duration'] = (string) $row['duration'];
+                }
+                if (!empty($row['eligibility'])) {
+                    $catalog[$code]['eligibility'] = (string) $row['eligibility'];
+                }
+                if (!empty($row['description'])) {
+                    $catalog[$code]['short_desc'] = (string) $row['description'];
+                }
+                continue;
+            }
+
+            if (!$isActive || in_array($code, $umbrellaCodes, true)) {
+                continue;
+            }
+
+            $normCat = skillam_normalize_course_category((string) ($row['category'] ?? ''));
+            $lines   = array_values(array_filter(array_map('trim', preg_split('/\r\n|\r|\n/', (string) ($row['curriculum'] ?? '')) ?: [])));
+            $modules = [];
+            foreach ($lines as $idx => $line) {
+                $modules[] = [
+                    'title'    => 'Module ' . ($idx + 1) . ': ' . $line,
+                    'duration' => (string) ($row['duration'] ?: 'Included'),
+                    'topics'   => $line,
+                ];
+            }
+
+            $catalog[$code] = [
+                'slug'        => $code,
+                'title'       => (string) $row['title'],
+                'category'    => $normCat,
+                'tag'         => (string) ($row['category'] ?: ucfirst($normCat)),
+                'duration'    => (string) ($row['duration'] ?: 'Flexible'),
+                'mode'        => 'Offline',
+                'eligibility' => (string) ($row['eligibility'] ?: 'Open to All'),
+                'image'       => $defaultImages[$normCat] ?? 'images/computer.webp',
+                'page_url'    => 'courses/detail.php?course=' . urlencode($code),
+                'short_desc'  => (string) ($row['description'] ?: 'Career-focused practical training at Skillam.'),
+                'highlights'  => array_slice($lines, 0, 3) ?: ['Practical Training', 'Expert Faculty', 'Skillam Certification'],
+                'careers'     => [],
+                'modules'     => $modules,
+            ];
+        }
+    } catch (Throwable $e) {
+        // Safe fallback to static catalog when DB is unavailable
+    }
+
+    $cachedCourses = $catalog;
+    return $cachedCourses;
+}
+
+/**
+ * Fetch courses belonging to a specific category ('computer', 'aviation', 'english').
+ *
+ * @return array<string, array<string, mixed>>
+ */
+function skillam_courses_by_category(string $category): array
+{
+    $norm = skillam_normalize_course_category($category);
+    return array_filter(
+        skillam_courses(),
+        static fn (array $course): bool => ($course['category'] ?? '') === $norm
+    );
 }
 
 /**

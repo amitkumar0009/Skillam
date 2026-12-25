@@ -6,10 +6,21 @@
 
 declare(strict_types=1);
 
-$preselectedCourse = $preselectedCourse ?? '';
-$enquirySource     = $enquirySource ?? 'website';
-$branches          = skillam_branches();
-$coursesList       = skillam_courses();
+$preselectedCourse   = $preselectedCourse ?? '';
+$preselectedCategory = $preselectedCategory ?? '';
+$enquirySource       = $enquirySource ?? 'website';
+$branches            = skillam_branches();
+$coursesList         = skillam_courses();
+
+if ($preselectedCategory === '' && $preselectedCourse !== '') {
+    foreach ($coursesList as $c) {
+        if (strcasecmp($c['title'], $preselectedCourse) === 0 || strcasecmp($c['slug'], $preselectedCourse) === 0) {
+            $preselectedCategory = (string) ($c['category'] ?? '');
+            $preselectedCourse   = $c['title'];
+            break;
+        }
+    }
+}
 ?>
 <div class="pub-grid-2" style="align-items: start;">
     <div class="card">
@@ -40,24 +51,37 @@ $coursesList       = skillam_courses();
 
                 <div class="pub-grid-2" style="gap: var(--space-3);">
                     <div class="form-group">
+                        <label class="form-label" for="enquiryCategory">Course Category</label>
+                        <select class="form-select" id="enquiryCategory">
+                            <option value="">All Categories</option>
+                            <option value="computer" <?= $preselectedCategory === 'computer' ? 'selected' : '' ?>>Computer &amp; IT</option>
+                            <option value="aviation" <?= $preselectedCategory === 'aviation' ? 'selected' : '' ?>>Aviation</option>
+                            <option value="english" <?= $preselectedCategory === 'english' ? 'selected' : '' ?>>Language (English)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label class="form-label" for="enquiryCourse">Select Course *</label>
                         <select class="form-select" id="enquiryCourse" name="course" required>
                             <option value="">-- Select a Course --</option>
                             <?php foreach ($coursesList as $c): ?>
-                                <option value="<?= Response::e($c['title']) ?>" <?= $preselectedCourse === $c['title'] ? 'selected' : '' ?>>
+                                <?php $cCat = (string) ($c['category'] ?? ''); ?>
+                                <option value="<?= Response::e($c['title']) ?>"
+                                        data-category="<?= Response::e($cCat) ?>"
+                                        <?= $preselectedCourse === $c['title'] ? 'selected' : '' ?>>
                                     <?= Response::e($c['title']) ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label class="form-label" for="enquiryBranch">Preferred Branch</label>
-                        <select class="form-select" id="enquiryBranch" name="branch">
-                            <option value="">Any / Online Counselling</option>
-                            <option value="Delhi (Dwarka Mor)">Delhi (Dwarka Mor)</option>
-                            <option value="Kanpur (Barra)">Kanpur (Barra)</option>
-                        </select>
-                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="enquiryBranch">Preferred Branch</label>
+                    <select class="form-select" id="enquiryBranch" name="branch">
+                        <option value="">Any / Online Counselling</option>
+                        <option value="Delhi (Dwarka Mor)">Delhi (Dwarka Mor)</option>
+                        <option value="Kanpur (Barra)">Kanpur (Barra)</option>
+                    </select>
                 </div>
 
                 <div class="form-group">
