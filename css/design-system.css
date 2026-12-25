@@ -269,6 +269,28 @@ textarea:focus-visible {
   color: var(--sk-sky);
 }
 
+.sk-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.08;
+}
+
+.sk-brand-tagline {
+  font-family: var(--sk-font-body, 'Inter', sans-serif);
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: var(--sk-muted, #475569);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+@media (max-width: 480px) {
+  .sk-brand-tagline {
+    font-size: 0.54rem;
+  }
+}
+
 .sk-nav-links {
   display: flex;
   align-items: center;

@@ -240,7 +240,7 @@ foreach ($allCourses as $c) {
                 } else if (age === '28plus' && c.slug === 'cabin-crew') {
                     status = 'Ground Staff / AO-CS Best Fit';
                     statusClass = 'badge-warning';
-                    note = 'Cabin Crew has airline age norms; Ground Staff & AO/CS are great fits.';
+                    note = 'Cabin Crew has airline age norms; Ground Staff & Hospitality are great fits.';
                 }
             } else if (c.category === 'english') {
                 note = eng === 'beginner'

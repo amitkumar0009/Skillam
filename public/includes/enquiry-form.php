@@ -203,7 +203,7 @@ $quickTopics = [
                 <div class="enq-success-summary js-enq-success-summary"></div>
                 <div class="enq-success-actions">
                     <button type="button" class="btn btn-outline js-enq-reset">Submit Another Enquiry</button>
-                    <a href="tel:+918130846706" class="btn btn-primary">
+                    <a href="tel:01145066413" class="btn btn-primary">
                         <i class="fas fa-phone-alt" aria-hidden="true"></i> Call Counsellor
                     </a>
                 </div>

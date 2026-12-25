@@ -120,6 +120,14 @@ body.av-page {
   color: var(--av-red);
 }
 
+.av-logo-tab-tagline {
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--av-muted);
+  margin-top: 2px;
+  letter-spacing: 0.01em;
+}
+
 /* Bottom-Left Compact Promo Pill */
 .av-excellence-badge {
   position: absolute;

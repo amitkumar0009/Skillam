@@ -44,17 +44,21 @@ require dirname(__DIR__) . '/includes/header.php';
         <section class="cat-hero av-hero">
             <div class="container av-hero-inner">
                 <div class="av-hero-content">
+                    <div class="pub-motto-pill">
+                        <i class="fas fa-sparkles" aria-hidden="true"></i>
+                        <span>Transforming a person into a personality</span>
+                    </div>
                     <h1 class="cat-hero-title">Speak Confidently. <span>Communicate Better.</span></h1>
                     <p class="av-hero-tagline">Spoken English &bull; Grammar &bull; Personality Development</p>
-                    <div class="cat-hero-actions">
-                        <a href="#courses" class="btn btn-gold"><i class="fas fa-book-open"></i> View Programs</a>
-                        <a href="#contact" class="btn btn-outline-light js-enquire-course" data-category="english" data-course="<?= Response::e($firstCourseTitle) ?>">Enquire Now</a>
+                    <div class="cat-hero-actions av-hero-actions">
+                        <a href="#courses" class="btn btn-gold"><i class="fas fa-book-open"></i> Explore Programs</a>
+                        <a href="#contact" class="btn pub-btn-cta av-btn-enroll js-enquire-course" data-category="english" data-course="<?= Response::e($firstCourseTitle) ?>">ENROLL - FREE COUNSELLING</a>
                     </div>
                     <p class="av-hero-note">Free Demo Class &middot; Speaking, Grammar, Pronunciation &amp; Interviews</p>
                 </div>
             </div>
             <div class="av-hero-media">
-                <img src="<?= Response::e(skillam_url('images/english.webp')) ?>" alt="Students practicing English communication at Skillam" loading="eager" decoding="async">
+                <img src="<?= Response::e(skillam_url('images/english-hero.jpg')) ?>" alt="Students practicing English communication at Skillam" loading="eager" decoding="async">
             </div>
         </section>
 

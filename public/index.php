@@ -7,8 +7,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
 
-$pageTitle       = 'Skillam | Aviation, Cabin Crew, Ground Staff & AO/CS Training';
-$pageDescription = 'Skillam Aviation Academy in Delhi and Kanpur offers Cabin Crew, Ground Staff, and AO/CS Training with grooming, safety drills, and placement assistance.';
+$pageTitle       = 'Skillam | Aviation, Cabin Crew, Ground Staff & Hospitality Training';
+$pageDescription = 'Skillam Aviation Academy in Delhi and Kanpur offers Cabin Crew, Ground Staff, and Hospitality Training with grooming, safety drills, and placement assistance.';
 $activeNav       = 'home';
 
 $heroCms         = skillam_cms_section('home', 'hero');
@@ -37,9 +37,13 @@ require __DIR__ . '/includes/header.php';
         <section class="pub-hero">
             <div class="container pub-hero-grid">
                 <div>
+                    <div class="pub-motto-pill">
+                        <i class="fas fa-sparkles" aria-hidden="true"></i>
+                        <span>Transforming a person into a personality</span>
+                    </div>
                     <div class="pub-hero-badge">
                         <i class="fas fa-plane-departure"></i>
-                        <span><?= Response::e($heroCms['subtitle'] ?? 'Skillam Aviation Academy — Cabin Crew, Ground Staff & AO/CS') ?></span>
+                        <span><?= Response::e($heroCms['subtitle'] ?? 'Skillam Aviation Academy — Cabin Crew, Ground Staff & Hospitality') ?></span>
                     </div>
                     <h1 class="pub-hero-title">
                         <?= Response::e($heroCms['title'] ?? 'Give Wings to Your Career in') ?> <br>
@@ -57,7 +61,7 @@ require __DIR__ . '/includes/header.php';
                     <div class="pub-hero-tracks" role="group" aria-label="Interactive Aviation Tracks">
                         <button type="button" class="pub-track-btn is-active" data-track="cabin"><i class="fas fa-plane"></i> Cabin Crew</button>
                         <button type="button" class="pub-track-btn" data-track="ground"><i class="fas fa-building"></i> Ground Staff</button>
-                        <button type="button" class="pub-track-btn" data-track="aocs"><i class="fas fa-headset"></i> AO/CS Training</button>
+                        <button type="button" class="pub-track-btn" data-track="aocs"><i class="fas fa-concierge-bell"></i> Hospitality Training</button>
                         <button type="button" class="pub-track-btn" data-track="aviation"><i class="fas fa-award"></i> Aviation Program</button>
                     </div>
                 </div>
@@ -75,7 +79,7 @@ require __DIR__ . '/includes/header.php';
                     <div class="pub-hero-float">
                         <div>
                             <strong id="heroFloatTitle">Pay After Placement Available</strong>
-                            <span id="heroFloatDesc">Cabin Crew, Ground Staff &amp; AO/CS Programs</span>
+                            <span id="heroFloatDesc">Cabin Crew, Ground Staff &amp; Hospitality Programs</span>
                         </div>
                         <a
                             id="heroFloatLink"
@@ -94,11 +98,11 @@ require __DIR__ . '/includes/header.php';
         <!-- Announcement Ticker -->
         <div class="pub-ticker" aria-label="Institute Highlights">
             <div class="pub-ticker-track">
-                <span class="pub-ticker-item"><i class="fas fa-plane"></i> <strong>Skillam Aviation:</strong> Cabin Crew, Ground Staff &amp; AO/CS Admissions Open</span>
+                <span class="pub-ticker-item"><i class="fas fa-plane"></i> <strong>Skillam Aviation:</strong> Cabin Crew, Ground Staff &amp; Hospitality Admissions Open</span>
                 <span class="pub-ticker-item"><i class="fas fa-award"></i> <strong>Pay After Placement:</strong> Available on Eligible Aviation Programs</span>
                 <span class="pub-ticker-item"><i class="fas fa-user-tie"></i> <strong>Airline Grooming &amp; Mock Interviews:</strong> Offline Batches in Delhi &amp; Kanpur</span>
                 <span class="pub-ticker-item"><i class="fas fa-shield-alt"></i> <strong>In-Flight Safety &amp; Airport Operations:</strong> 100% Practical Training</span>
-                <span class="pub-ticker-item"><i class="fas fa-plane"></i> <strong>Skillam Aviation:</strong> Cabin Crew, Ground Staff &amp; AO/CS Admissions Open</span>
+                <span class="pub-ticker-item"><i class="fas fa-plane"></i> <strong>Skillam Aviation:</strong> Cabin Crew, Ground Staff &amp; Hospitality Admissions Open</span>
                 <span class="pub-ticker-item"><i class="fas fa-award"></i> <strong>Pay After Placement:</strong> Available on Eligible Aviation Programs</span>
             </div>
         </div>
@@ -280,7 +284,7 @@ require __DIR__ . '/includes/header.php';
                         </div>
                         <div style="display: flex; flex-wrap: wrap; gap: var(--space-3);">
                             <a href="#contact" class="btn btn-gold">Reserve Your Seat</a>
-                            <a href="tel:+918130846706" class="btn btn-outline-light">Call +91 81308 46706</a>
+                            <a href="tel:01145066413" class="btn btn-outline-light"><i class="fas fa-phone-alt" aria-hidden="true"></i> Call 011-45066413</a>
                         </div>
                     </div>
                     <div>

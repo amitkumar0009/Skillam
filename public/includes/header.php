@@ -11,7 +11,7 @@
 declare(strict_types=1);
 
 $pageTitle       = $pageTitle ?? 'Skillam | Aviation, Cabin Crew, Spoken English & Computer Training';
-$pageDescription = $pageDescription ?? 'Skillam is a career-focused institute in Delhi and Kanpur offering Aviation Training, Cabin Crew, Ground Staff, AO/CS, Spoken English, Personality Development, and Computer Courses.';
+$pageDescription = $pageDescription ?? 'Skillam is a career-focused institute in Delhi and Kanpur offering Aviation Training, Cabin Crew, Ground Staff, Hospitality, Spoken English, Personality Development, and Computer Courses.';
 $activeNav       = $activeNav ?? 'home';
 ?>
 <!DOCTYPE html>
@@ -50,8 +50,8 @@ $activeNav       = $activeNav ?? 'home';
             </nav>
 
             <div class="pub-nav-actions">
-                <a href="tel:+918130846706" class="pub-phone-link">
-                    <i class="fas fa-phone-alt"></i> +91 81308 46706
+                <a href="tel:01145066413" class="pub-phone-link">
+                    <i class="fas fa-phone-alt" aria-hidden="true"></i> 011-45066413
                 </a>
                 <a href="<?= Response::e(skillam_url('portal/auth/login.php')) ?>" class="btn btn-sm pub-btn-portal">
                     <i class="fas fa-right-to-bracket"></i> Portal Login
@@ -89,7 +89,7 @@ $activeNav       = $activeNav ?? 'home';
             <div style="margin-top: var(--space-5); display: grid; gap: var(--space-2);">
                 <a href="<?= Response::e(public_url('apply.php')) ?>" class="btn btn-primary btn-block">Apply for Admission</a>
                 <a href="<?= Response::e(public_url('track-application.php')) ?>" class="btn btn-secondary btn-block">Track Application</a>
-                <a href="tel:+918130846706" class="btn btn-outline btn-block"><i class="fas fa-phone-alt"></i> +91 81308 46706</a>
+                <a href="tel:01145066413" class="btn btn-outline btn-block"><i class="fas fa-phone-alt" aria-hidden="true"></i> 011-45066413</a>
             </div>
         </div>
     </aside>

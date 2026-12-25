@@ -18,8 +18,9 @@ $branches = skillam_branches();
                         Career-focused training in Aviation, Cabin Crew, Ground Staff, Spoken English, Personality Development, and Computer Skills across Delhi &amp; Kanpur.
                     </p>
                     <div class="pub-socials">
-                        <a href="https://www.instagram.com/skillam_edtech/" target="_blank" rel="noopener" aria-label="Skillam Instagram"><i class="fab fa-instagram"></i></a>
-                        <a href="https://www.youtube.com/@SKILLUP_WITH_SKILLAM" target="_blank" rel="noopener" aria-label="Skillam YouTube"><i class="fab fa-youtube"></i></a>
+                        <a href="https://www.instagram.com/skillam_ed_tech?bqrl=MTdjZjFiZnNoYWtodQ==" target="_blank" rel="noopener" aria-label="Skillam Instagram"><i class="fab fa-instagram"></i></a>
+                        <a href="https://www.youtube.com/@SkillamEducation" target="_blank" rel="noopener" aria-label="Skillam YouTube"><i class="fab fa-youtube"></i></a>
+                        <a href="https://www.linkedin.com/company/skillameducationtechnology/" target="_blank" rel="noopener" aria-label="Skillam LinkedIn"><i class="fab fa-linkedin-in"></i></a>
                         <a href="https://wa.me/918130846706" target="_blank" rel="noopener" aria-label="Skillam WhatsApp"><i class="fab fa-whatsapp"></i></a>
                     </div>
                 </div>
@@ -65,7 +66,7 @@ $branches = skillam_branches();
 
     <!-- Mobile Sticky Action Bar -->
     <div class="pub-mobile-bar" role="region" aria-label="Quick Contact Actions">
-        <a href="tel:+918130846706"><i class="fas fa-phone-alt"></i> Call</a>
+        <a href="tel:01145066413"><i class="fas fa-phone-alt" aria-hidden="true"></i> Call</a>
         <a href="https://wa.me/918130846706?text=Hello%20Skillam%2C%20I%20would%20like%20to%20enquire%20about%20admissions." class="pub-mb-wa" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> WhatsApp</a>
         <a href="<?= Response::e(public_url('contact.php')) ?>" class="pub-mb-apply"><i class="fas fa-graduation-cap"></i> Enquire</a>
     </div>

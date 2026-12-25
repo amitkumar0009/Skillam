@@ -8,7 +8,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
 $pageTitle           = 'Aviation Training | Skillam';
-$pageDescription     = 'Turn your passion for aviation into a career with Skillam: Cabin Crew, Ground Staff, and AO/CS Training in Delhi & Kanpur.';
+$pageDescription     = 'Turn your passion for aviation into a career with Skillam: Cabin Crew, Ground Staff, and Hospitality Training in Delhi & Kanpur.';
 $activeNav           = 'aviation';
 $aviationCourses     = skillam_courses_by_category('aviation');
 $airlines            = skillam_airlines();
@@ -27,7 +27,7 @@ $highlights = [
 $careers = [
     'Cabin Crew / Air Hostess',
     'Airport Ground Staff',
-    'Airport Operations (AO/CS)',
+    'Aviation & Hotel Hospitality',
     'Ticketing Specialist',
     'Airline Customer Service',
     'VIP Lounge Coordinator',
@@ -55,8 +55,12 @@ require dirname(__DIR__) . '/includes/header.php';
         <section class="cat-hero av-hero">
             <div class="container av-hero-inner">
                 <div class="av-hero-content">
+                    <div class="pub-motto-pill">
+                        <i class="fas fa-sparkles" aria-hidden="true"></i>
+                        <span>Transforming a person into a personality</span>
+                    </div>
                     <h1 class="cat-hero-title">Give Wings to Your Career <span>at Skillam!</span></h1>
-                    <p class="av-hero-tagline">Cabin Crew &bull; Ground Staff &bull; AO/CS</p>
+                    <p class="av-hero-tagline">Cabin Crew &bull; Ground Staff &bull; Hospitality</p>
                     <div class="cat-hero-actions av-hero-actions">
                         <a href="#courses" class="btn btn-gold"><i class="fas fa-plane"></i> Explore Programs</a>
                         <a href="#contact" class="btn pub-btn-cta av-btn-enroll js-enquire-course" data-category="aviation" data-course="<?= Response::e($firstCourseTitle) ?>">ENROLL - FREE COUNSELLING</a>

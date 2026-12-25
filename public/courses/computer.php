@@ -59,11 +59,15 @@ require dirname(__DIR__) . '/includes/header.php';
         <section class="cat-hero av-hero" aria-label="Computer & IT Academy Hero">
             <div class="container av-hero-inner">
                 <div class="av-hero-content">
+                    <div class="pub-motto-pill">
+                        <i class="fas fa-sparkles" aria-hidden="true"></i>
+                        <span>Transforming a person into a personality</span>
+                    </div>
                     <h1 class="cat-hero-title">Learn Today. <span>Lead Tomorrow.</span></h1>
                     <p class="av-hero-tagline">Practical Lab Training &bull; MS Office &bull; IT Skills</p>
-                    <div class="cat-hero-actions">
-                        <a href="#courses" class="btn btn-gold"><i class="fas fa-th-large"></i> Explore Courses</a>
-                        <a href="#contact" class="btn btn-outline-light js-enquire-course" data-category="computer" data-course="<?= Response::e($firstCourseTitle) ?>">Enquire Now</a>
+                    <div class="cat-hero-actions av-hero-actions">
+                        <a href="#courses" class="btn btn-gold"><i class="fas fa-laptop-code"></i> Explore Programs</a>
+                        <a href="#contact" class="btn pub-btn-cta av-btn-enroll js-enquire-course" data-category="computer" data-course="<?= Response::e($firstCourseTitle) ?>">ENROLL - FREE COUNSELLING</a>
                     </div>
                     <p class="av-hero-note">100% Practical Computer Lab &middot; Delhi &amp; Kanpur Centres</p>
                 </div>
@@ -73,8 +77,8 @@ require dirname(__DIR__) . '/includes/header.php';
             </div>
         </section>
 
-        <!-- Courses Section (Immediate Transition on Warm Beige) -->
-        <section id="courses" class="pub-section pub-section--beige">
+        <!-- All Computer Subcourses -->
+        <section id="courses" class="pub-section">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-desktop"></i> Available Programs</span>
@@ -82,12 +86,13 @@ require dirname(__DIR__) . '/includes/header.php';
                     <p class="pub-subtitle">Choose a program to view its full curriculum, duration, and career outcomes.</p>
                 </div>
 
-                <div class="comp-courses-grid">
+                <div class="cat-swipe-hint"><i class="fas fa-arrows-left-right"></i> Swipe to browse programs</div>
+                <div class="cat-courses-rail">
                     <?php foreach ($computerCourses as $course):
                         $slug = (string) ($course['slug'] ?? '');
                         $cardImg = $courseCardImages[$slug] ?? (string) $course['image'];
                     ?>
-                        <article class="comp-course-card cat-reveal">
+                        <article class="cat-course-card cat-reveal">
                             <div class="pub-course-media">
                                 <img src="<?= Response::e(skillam_url($cardImg)) ?>" alt="<?= Response::e($course['title']) ?>" loading="lazy" decoding="async">
                                 <span class="pub-course-tag"><?= Response::e($course['tag']) ?></span>
@@ -111,7 +116,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <!-- Practical Training Highlights -->
-        <section class="pub-section">
+        <section class="pub-section pub-section--beige">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-bolt"></i> Practical Focus</span>
@@ -130,7 +135,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <!-- Classroom & Lab Photographs -->
-        <section class="pub-section pub-section--beige">
+        <section class="pub-section">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-images"></i> Inside Our Labs</span>
@@ -148,7 +153,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <!-- Career Opportunities -->
-        <section class="pub-section">
+        <section class="pub-section pub-section--beige">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-briefcase"></i> Career Paths</span>
@@ -166,7 +171,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <!-- Why Learn With Skillam -->
-        <section class="pub-section pub-section--beige">
+        <section class="pub-section">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-award"></i> The Skillam Advantage</span>
@@ -185,7 +190,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <!-- Instant Course Enquiry -->
-        <section id="contact" class="pub-section">
+        <section id="contact" class="pub-section pub-section--beige">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-paper-plane"></i> Quick Admission</span>
