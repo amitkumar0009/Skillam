@@ -57,9 +57,9 @@ require dirname(__DIR__) . '/includes/header.php';
                 <div class="av-hero-content">
                     <h1 class="cat-hero-title">Give Wings to Your Career <span>at Skillam!</span></h1>
                     <p class="av-hero-tagline">Cabin Crew &bull; Ground Staff &bull; AO/CS</p>
-                    <div class="cat-hero-actions">
+                    <div class="cat-hero-actions av-hero-actions">
                         <a href="#courses" class="btn btn-gold"><i class="fas fa-plane"></i> Explore Programs</a>
-                        <a href="#contact" class="btn btn-outline-light js-enquire-course" data-category="aviation" data-course="<?= Response::e($firstCourseTitle) ?>">Enquire Now</a>
+                        <a href="#contact" class="btn pub-btn-cta av-btn-enroll js-enquire-course" data-category="aviation" data-course="<?= Response::e($firstCourseTitle) ?>">ENROLL - FREE COUNSELLING</a>
                     </div>
                     <p class="av-hero-note">10+2 Eligible &middot; Pay After Placement on eligible programs</p>
                 </div>
