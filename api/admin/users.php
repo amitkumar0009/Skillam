@@ -7,6 +7,7 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/_bootstrap.php';
+require_once CORE_PATH . '/Upload.php';
 
 Auth::requireApiAuth([ROLE_ADMIN]);
 
@@ -44,6 +45,7 @@ if ($method === 'GET') {
                 TRIM(CONCAT_WS(' ', u.first_name, NULLIF(u.last_name, ''))) AS username,
                 u.first_name, u.last_name,
                 COALESCE(u.role, 'student') AS role,
+                u.lmc_validation, u.lmc_start_date, u.lmc_end_date,
                 u.created_at, u.updated_at,
                 u.created_by, u.updated_by,
                 TRIM(CONCAT_WS(' ', cb.first_name, NULLIF(cb.last_name, ''))) AS created_by_name,
@@ -114,6 +116,37 @@ if ($method === 'POST') {
         $fatherName  = trim((string) ($input['father_name'] ?? ''));
         $gender      = trim((string) ($input['gender'] ?? ''));
         $dob         = trim((string) ($input['date_of_birth'] ?? ''));
+        $state       = trim((string) ($input['state'] ?? ''));
+        $address     = trim((string) ($input['address'] ?? ''));
+        $pincode     = trim((string) ($input['pincode'] ?? ''));
+        $lmcRaw      = trim((string) ($input['lmc_validation'] ?? 'Active'));
+        $lmcLower    = strtolower($lmcRaw);
+        $lmcValid    = in_array($lmcLower, ['0', 'false', 'pending'], true)
+            ? 'Pending'
+            : (in_array($lmcLower, ['inactive', 'rejected'], true) ? 'InActive' : 'Active');
+        $lmcStartDate = trim((string) ($input['lmc_start_date'] ?? ''));
+        if ($lmcStartDate === '') {
+            $lmcStartDate = date('Y-m-d');
+        }
+        $lmcEndDate = trim((string) ($input['lmc_end_date'] ?? ''));
+        if ($lmcEndDate === '') {
+            $ts = strtotime($lmcStartDate . ' +90 days');
+            $lmcEndDate = $ts !== false ? date('Y-m-d', $ts) : date('Y-m-d', strtotime('+90 days'));
+        }
+
+        $avatarImage = null;
+        if (isset($_FILES['photo']) && (int) ($_FILES['photo']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $uploadRes = Upload::handle(
+                $_FILES['photo'],
+                UPLOAD_AVATARS_PATH,
+                ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'],
+                10 * 1024 * 1024
+            );
+            if (!$uploadRes['ok']) {
+                Response::error((string) ($uploadRes['error'] ?? 'Photo upload failed.'), 422);
+            }
+            $avatarImage = $uploadRes['filename'];
+        }
 
         if (mb_strlen($firstName) < 2 || mb_strlen($password) < 6) {
             Response::error('First name (min 2 chars) and password (min 6 chars) are required.', 422);
@@ -145,8 +178,8 @@ if ($method === 'POST') {
 
         if ($role === ROLE_STUDENT) {
             $newId = (int) Database::insert(
-                'INSERT INTO users (user_id, first_name, last_name, father_name, date_of_birth, gender, email, phone, course, joining_date, batch_timing, lmc_validation, staff_id, password, role, uploaded_at, created_by, updated_by, created_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())',
+                'INSERT INTO users (user_id, first_name, last_name, father_name, date_of_birth, gender, email, phone, state, address, pincode, course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date, staff_id, avatar_image, password, role, uploaded_at, created_by, updated_by, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())',
                 [
                     mb_substr($uCard, 0, 20),
                     $firstName,
@@ -156,11 +189,17 @@ if ($method === 'POST') {
                     $gender !== '' ? mb_substr($gender, 0, 15) : null,
                     $email !== '' ? $email : null,
                     $cleanPhone,
+                    $state !== '' ? mb_substr($state, 0, 100) : null,
+                    $address !== '' ? $address : null,
+                    $pincode !== '' ? mb_substr($pincode, 0, 20) : null,
                     $course !== '' ? mb_substr($course, 0, 50) : null,
                     mb_substr($joiningDate, 0, 30),
                     $batchTiming !== '' ? mb_substr($batchTiming, 0, 50) : null,
-                    'Approved',
+                    $lmcValid,
+                    $lmcStartDate,
+                    $lmcEndDate,
                     $staffId !== '' ? mb_substr($staffId, 0, 20) : '001',
+                    $avatarImage,
                     $hash,
                     $role,
                     $actorId,
@@ -169,7 +208,7 @@ if ($method === 'POST') {
             );
         } else {
             $newId = (int) Database::insert(
-                'INSERT INTO users (user_id, first_name, last_name, email, phone, staff_id, password, role, created_by, updated_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+                'INSERT INTO users (user_id, first_name, last_name, email, phone, staff_id, avatar_image, password, role, created_by, updated_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
                 [
                     $uCard,
                     $firstName,
@@ -177,6 +216,7 @@ if ($method === 'POST') {
                     $email !== '' ? $email : null,
                     $cleanPhone,
                     $staffId !== '' ? mb_substr($staffId, 0, 20) : null,
+                    $avatarImage,
                     $hash,
                     $role,
                     $actorId,

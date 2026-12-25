@@ -354,7 +354,6 @@ if ($method === 'POST') {
     // Update
     Database::execute(
         "UPDATE users SET
-            user_id = COALESCE(NULLIF(?, ''), user_id),
             first_name = ?,
             last_name = ?,
             father_name = ?,
@@ -375,7 +374,6 @@ if ($method === 'POST') {
             updated_by = ?
          WHERE id = ? AND role = 'student'",
         [
-            mb_substr($uCard, 0, 20),
             $fName,
             $lName,
             $father,

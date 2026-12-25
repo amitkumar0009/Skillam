@@ -448,6 +448,7 @@ admin_render_header('Users & Role Management', 'users');
                     <th>User ID</th>
                     <th>Name</th>
                     <th>Role</th>
+                    <th>LMC Status</th>
                     <th>Created By</th>
                     <th>Last Updated By</th>
                     <th>Created</th>
@@ -455,7 +456,7 @@ admin_render_header('Users & Role Management', 'users');
                 </tr>
             </thead>
             <tbody id="usersBody">
-                <tr><td colspan="8">Loading users...</td></tr>
+                <tr><td colspan="9">Loading users...</td></tr>
             </tbody>
         </table>
     </div>
@@ -536,7 +537,17 @@ admin_render_header('Users & Role Management', 'users');
                         </div>
                         <div class="form-group" style="margin-bottom:0.5rem;">
                             <label class="form-label" for="uBatchTiming">Batch Timing</label>
-                            <input type="text" id="uBatchTiming" class="form-control" placeholder="e.g. 5 TO 7">
+                            <select id="uBatchTiming" class="form-select">
+                                <option value="">Select batch</option>
+                                <option value="09-11">09-11</option>
+                                <option value="10-12">10-12</option>
+                                <option value="11-01">11-01</option>
+                                <option value="03-05">03-05</option>
+                                <option value="04-06">04-06</option>
+                                <option value="05-07">05-07</option>
+                                <option value="06-08">06-08</option>
+                                <option value="07-09">07-09</option>
+                            </select>
                         </div>
                         <div class="form-group" style="margin-bottom:0.5rem;">
                             <label class="form-label" for="uFatherName">Father's Name</label>
@@ -554,6 +565,39 @@ admin_render_header('Users & Role Management', 'users');
                         <div class="form-group" style="margin-bottom:0.5rem;">
                             <label class="form-label" for="uDob">Date of Birth</label>
                             <input type="date" id="uDob" class="form-control">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0.5rem;">
+                            <label class="form-label" for="uState">State</label>
+                            <input type="text" id="uState" class="form-control" placeholder="e.g. Delhi">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0.5rem;">
+                            <label class="form-label" for="uPincode">Pincode</label>
+                            <input type="text" id="uPincode" class="form-control" maxlength="20" placeholder="e.g. 110001">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0.5rem;grid-column:1 / -1;">
+                            <label class="form-label" for="uAddress">Address</label>
+                            <input type="text" id="uAddress" class="form-control" placeholder="Full residential address">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0.5rem;">
+                            <label class="form-label" for="uLmcStartDate">LMC Start Date</label>
+                            <input type="date" id="uLmcStartDate" class="form-control">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0.5rem;">
+                            <label class="form-label" for="uLmcEndDate">LMC End Date (90 days)</label>
+                            <input type="date" id="uLmcEndDate" class="form-control">
+                        </div>
+                        <div class="form-group" style="margin-bottom:0.5rem;">
+                            <label class="form-label" for="uPhoto">Photo (Max 10 MB)</label>
+                            <input type="file" id="uPhoto" class="form-control" accept="image/jpeg,image/png,image/webp">
+                            <span class="u-field-hint">JPG, PNG or WEBP up to 10 MB</span>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0.5rem;">
+                            <label class="form-label" for="uLmcValidation">LMC Status</label>
+                            <select id="uLmcValidation" class="form-select">
+                                <option value="Pending">Pending</option>
+                                <option value="Active" selected>Active</option>
+                                <option value="InActive">InActive</option>
+                            </select>
                         </div>
                     </div>
                     <div class="u-name-preview" id="uStudentIdFormulaBox">
@@ -647,22 +691,22 @@ admin_render_header('Users & Role Management', 'users');
     </div>
 </div>
 
-<!-- Student View / Edit Drawer (for Student rows) -->
-<div id="studentDrawer" class="ems-drawer-overlay" role="dialog" aria-modal="true" aria-labelledby="studentDrawerTitle">
-    <div class="ems-drawer">
-        <div class="ems-drawer-head">
+<!-- Student View / Edit Pop-up Modal (for Student rows) -->
+<div id="studentDrawer" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="studentDrawerTitle">
+    <div class="modal u-modal-dialog">
+        <div class="modal-header u-modal-header">
             <h3 id="studentDrawerTitle">Student Details</h3>
-            <button type="button" class="ems-drawer-close" onclick="AdminEMS.closeDrawer('studentDrawer')" aria-label="Close">
+            <button type="button" id="btnCloseStudentModal" class="ems-drawer-close" aria-label="Close">
                 <i class="fas fa-times"></i>
             </button>
         </div>
-        <div class="ems-drawer-body">
+        <div class="modal-body u-modal-body">
             <form id="studentForm">
                 <input type="hidden" id="sId" value="0">
                 <div class="ems-form-grid cols-2">
                     <div class="form-group">
-                        <label class="form-label" for="sUCard">U-Card / User ID</label>
-                        <input type="text" id="sUCard" class="form-control">
+                        <label class="form-label" for="sUCard">User ID</label>
+                        <input type="text" id="sUCard" class="form-control" readonly style="background:var(--color-light-beige);cursor:not-allowed;">
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="sStaffId">Staff / Centre ID</label>
@@ -714,12 +758,11 @@ admin_render_header('Users & Role Management', 'users');
                         <input type="text" id="sBatchTiming" class="form-control" placeholder="e.g. 5 TO 7">
                     </div>
                     <div class="form-group">
-                        <label class="form-label" for="sLmcValidation">LMC Validation</label>
+                        <label class="form-label" for="sLmcValidation">LMC Status</label>
                         <select id="sLmcValidation" class="form-select">
-                            <option value="Approved">Approved</option>
                             <option value="Pending">Pending</option>
-                            <option value="Rejected">Rejected</option>
-                            <option value="Inactive">Inactive</option>
+                            <option value="Active">Active</option>
+                            <option value="InActive">InActive</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -740,7 +783,7 @@ admin_render_header('Users & Role Management', 'users');
                     <input type="text" id="sVillage" class="form-control">
                 </div>
                 <div style="display:flex;gap:0.5rem;justify-content:flex-end;">
-                    <button type="button" class="btn btn-secondary" onclick="AdminEMS.closeDrawer('studentDrawer')">Cancel</button>
+                    <button type="button" id="btnCancelStudentModal" class="btn btn-secondary">Cancel</button>
                     <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Save Student</button>
                 </div>
             </form>
@@ -751,23 +794,7 @@ admin_render_header('Users & Role Management', 'users');
                     <select id="assignBatchSelect" class="form-select"></select>
                     <button type="button" id="btnAssignBatch" class="btn btn-primary btn-sm">Assign</button>
                 </div>
-                <ul id="studentBatchesList" style="list-style:none;padding:0;margin:0 0 1.25rem;display:flex;flex-direction:column;gap:0.4rem;"></ul>
-
-                <h4 style="margin-bottom:0.5rem;">Student Documents</h4>
-                <form id="docUploadForm" style="display:flex;flex-direction:column;gap:0.5rem;margin-bottom:0.75rem;">
-                    <input type="text" id="docTitle" class="form-control" placeholder="Document Title (e.g. Aadhaar / Marksheet)" required>
-                    <div style="display:flex;gap:0.5rem;">
-                        <select id="docType" class="form-select" style="max-width:150px;">
-                            <option value="id_proof">ID Proof</option>
-                            <option value="certificate">Certificate</option>
-                            <option value="photo">Photo</option>
-                            <option value="other">Other</option>
-                        </select>
-                        <input type="file" id="docFile" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-secondary btn-sm"><i class="fas fa-upload"></i> Upload Document</button>
-                </form>
-                <ul id="studentDocsList" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.4rem;"></ul>
+                <ul id="studentBatchesList" style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.4rem;"></ul>
             </div>
         </div>
     </div>
@@ -777,7 +804,6 @@ admin_render_header('Users & Role Management', 'users');
 document.addEventListener('DOMContentLoaded', () => {
     const API = '<?= Response::e(BASE_URL . '/api/admin/users.php') ?>';
     const STUDENT_API = '<?= Response::e(BASE_URL . '/api/admin/students.php') ?>';
-    const DOC_API = '<?= Response::e(BASE_URL . '/api/admin/student-documents.php') ?>';
     const BATCH_API = '<?= Response::e(BASE_URL . '/api/admin/batches.php') ?>';
     const COURSE_API = '<?= Response::e(BASE_URL . '/api/admin/courses.php') ?>';
     const myId = <?= (int) (Auth::id() ?? 0) ?>;
@@ -800,8 +826,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const uFatherNameEl = document.getElementById('uFatherName');
     const uGenderEl = document.getElementById('uGender');
     const uDobEl = document.getElementById('uDob');
+    const uStateEl = document.getElementById('uState');
+    const uPincodeEl = document.getElementById('uPincode');
+    const uAddressEl = document.getElementById('uAddress');
+    const uLmcStartDateEl = document.getElementById('uLmcStartDate');
+    const uLmcEndDateEl = document.getElementById('uLmcEndDate');
+    const uLmcValidationEl = document.getElementById('uLmcValidation');
+    const uPhotoEl = document.getElementById('uPhoto');
     const uStaffIdEl = document.getElementById('uStaffId');
     const userModalEl = document.getElementById('userModal');
+    const studentDrawerEl = document.getElementById('studentDrawer');
     const uStudentIdPreview = document.getElementById('uStudentIdPreview');
     const studentExportActions = document.getElementById('studentExportActions');
     const namePreviewEl = document.getElementById('uNamePreview');
@@ -829,6 +863,18 @@ document.addEventListener('DOMContentLoaded', () => {
         if (role === 'admin') return '<span class="badge-pill badge-wine">Administrator</span>';
         if (role === 'employee') return '<span class="badge-pill badge-gold">Employee</span>';
         return '<span class="badge-pill badge-success">Student</span>';
+    }
+
+    function lmcBadge(u) {
+        if (u.role !== 'student') return '—';
+        const status = String(u.lmc_validation || '').trim() || 'Pending';
+        const lower = status.toLowerCase();
+        let cls = 'badge-wine';
+        if (lower === 'active' || lower === 'approved') cls = 'badge-success';
+        else if (lower === 'pending') cls = 'badge-gold';
+        else if (lower === 'inactive' || lower === 'rejected') cls = 'badge-danger';
+        const exp = u.lmc_end_date ? `<div class="u-email-sub">Exp: ${AdminEMS.esc(u.lmc_end_date)}</div>` : '';
+        return `<span class="badge-pill ${cls}">${AdminEMS.esc(status)}</span>${exp}`;
     }
 
     function updateNamePreview() {
@@ -861,6 +907,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function todayIso() {
         const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function addDaysIso(isoDate, days) {
+        const parts = String(isoDate || '').split('-').map(Number);
+        const d = (parts.length === 3 && parts[0] && parts[1] && parts[2])
+            ? new Date(parts[0], parts[1] - 1, parts[2])
+            : new Date();
+        d.setDate(d.getDate() + days);
         const yyyy = d.getFullYear();
         const mm = String(d.getMonth() + 1).padStart(2, '0');
         const dd = String(d.getDate()).padStart(2, '0');
@@ -944,6 +1002,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('createUserForm').reset();
         lastAutoStudentId = '';
         uJoiningDateEl.value = todayIso();
+        uLmcValidationEl.value = 'Active';
+        uLmcStartDateEl.value = todayIso();
+        uLmcEndDateEl.value = addDaysIso(uLmcStartDateEl.value, 90);
         passEl.type = 'password';
         togglePassBtn.setAttribute('aria-pressed', 'false');
         togglePassBtn.setAttribute('aria-label', 'Show password');
@@ -970,6 +1031,11 @@ document.addEventListener('DOMContentLoaded', () => {
     firstNameEl.addEventListener('input', updateNamePreview);
     lastNameEl.addEventListener('input', updateNamePreview);
     passEl.addEventListener('input', () => updatePasswordStrength(passEl.value));
+    uLmcStartDateEl.addEventListener('change', () => {
+        if (uLmcStartDateEl.value) {
+            uLmcEndDateEl.value = addDaysIso(uLmcStartDateEl.value, 90);
+        }
+    });
 
     togglePassBtn.addEventListener('click', () => {
         const show = passEl.type === 'password';
@@ -1038,20 +1104,12 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('countEmployee').textContent = counts.employee ?? 0;
             document.getElementById('countStudent').textContent = counts.student ?? 0;
 
-            const roles = [
-                { v: 'admin', l: 'Administrator' },
-                { v: 'employee', l: 'Employee' },
-                { v: 'student', l: 'Student' },
-            ];
-
             if (!users.length) {
-                document.getElementById('usersBody').innerHTML = '<tr><td colspan="8">No matching users found.</td></tr>';
+                document.getElementById('usersBody').innerHTML = '<tr><td colspan="9">No matching users found.</td></tr>';
                 return;
             }
 
             document.getElementById('usersBody').innerHTML = users.map(u => {
-                const opts = roles
-                    .map(r => `<option value="${r.v}" ${u.role === r.v ? 'selected' : ''}>${r.l}</option>`).join('');
                 const createdBy = u.created_by_name ? AdminEMS.esc(u.created_by_name) : (u.created_by ? `#${u.created_by}` : '—');
                 const updatedBy = u.updated_by_name ? AdminEMS.esc(u.updated_by_name) : (u.updated_by ? `#${u.updated_by}` : '—');
                 const displayName = u.username || u.user_id || `User #${u.id}`;
@@ -1070,14 +1128,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                 </div>
                             </div>
                         </td>
-                        <td>
-                            <div style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;">
-                                ${roleBadge(u.role)}
-                                <select class="form-select" style="min-width:135px;" onchange="updateRole(${u.id}, this.value)" aria-label="Change role for ${AdminEMS.esc(displayName)}">
-                                    ${opts}
-                                </select>
-                            </div>
-                        </td>
+                        <td>${roleBadge(u.role)}</td>
+                        <td>${lmcBadge(u)}</td>
                         <td>${createdBy}</td>
                         <td>${updatedBy}</td>
                         <td>${AdminEMS.esc((u.created_at || '').slice(0, 10))}</td>
@@ -1154,34 +1206,52 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        const photoFile = uPhotoEl.files && uPhotoEl.files[0] ? uPhotoEl.files[0] : null;
+        if (photoFile && photoFile.size > 10 * 1024 * 1024) {
+            showFormError('Photo size must not exceed 10 MB.');
+            uPhotoEl.focus();
+            return;
+        }
+
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin" aria-hidden="true"></i> Creating...';
 
         try {
-            const payload = {
-                action: 'create',
-                first_name: firstName,
-                last_name: lastName,
-                user_id: uCard,
-                email: email,
-                phone: uPhoneEl.value.trim(),
-                password: password,
-                role: role,
-            };
+            const fd = new FormData();
+            fd.append('action', 'create');
+            fd.append('first_name', firstName);
+            fd.append('last_name', lastName);
+            fd.append('user_id', uCard);
+            fd.append('email', email);
+            fd.append('phone', uPhoneEl.value.trim());
+            fd.append('password', password);
+            fd.append('role', role);
+
             if (role === 'student') {
-                payload.joining_date = uJoiningDateEl.value || todayIso();
-                payload.course = uCourseEl.value.trim();
-                payload.batch_timing = uBatchTimingEl.value.trim();
-                payload.father_name = uFatherNameEl.value.trim();
-                payload.gender = uGenderEl.value;
-                payload.date_of_birth = uDobEl.value;
+                const lmcStart = uLmcStartDateEl.value || todayIso();
+                const lmcEnd = uLmcEndDateEl.value || addDaysIso(lmcStart, 90);
+                fd.append('joining_date', uJoiningDateEl.value || todayIso());
+                fd.append('course', uCourseEl.value.trim());
+                fd.append('batch_timing', uBatchTimingEl.value.trim());
+                fd.append('father_name', uFatherNameEl.value.trim());
+                fd.append('gender', uGenderEl.value);
+                fd.append('date_of_birth', uDobEl.value);
+                fd.append('state', uStateEl.value.trim());
+                fd.append('pincode', uPincodeEl.value.trim());
+                fd.append('address', uAddressEl.value.trim());
+                fd.append('lmc_validation', uLmcValidationEl.value || 'Active');
+                fd.append('lmc_start_date', lmcStart);
+                fd.append('lmc_end_date', lmcEnd);
+                if (photoFile) {
+                    fd.append('photo', photoFile);
+                }
             } else if (role === 'employee') {
-                payload.staff_id = uStaffIdEl.value.trim();
+                fd.append('staff_id', uStaffIdEl.value.trim());
             }
 
             const res = await AdminEMS.api(API, {
                 method: 'POST',
-                body: payload
+                body: fd
             });
             const createdUid = res.data?.user_id ? ` (User ID: ${res.data.user_id})` : '';
             AdminEMS.toast(`User created${createdUid}`, 'success');
@@ -1204,7 +1274,7 @@ document.addEventListener('DOMContentLoaded', () => {
             res.data.batches.map(b => `<option value="${b.id}">${AdminEMS.esc(b.batch_code + ' - ' + b.batch_name)}</option>`).join('');
     }
 
-    function renderStudentExtras(batches, docs) {
+    function renderStudentExtras(batches) {
         const bList = document.getElementById('studentBatchesList');
         bList.innerHTML = batches.length ? batches.map(b => `
             <li style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:0.5rem 0.75rem;border:1px solid var(--color-border);border-radius:8px;">
@@ -1212,15 +1282,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 <button type="button" class="btn btn-danger btn-sm" onclick="removeBatch(${b.enrollment_id})">Remove</button>
             </li>
         `).join('') : '<li style="color:var(--color-text-muted);font-size:var(--text-sm);">No batches assigned.</li>';
-
-        const dList = document.getElementById('studentDocsList');
-        dList.innerHTML = docs.length ? docs.map(d => `
-            <li style="display:flex;justify-content:space-between;align-items:center;background:#fff;padding:0.5rem 0.75rem;border:1px solid var(--color-border);border-radius:8px;">
-                <a href="${DOC_API}?download=${d.id}" target="_blank">${AdminEMS.esc(d.doc_title)} (${AdminEMS.esc(d.doc_type)})</a>
-                <button type="button" class="btn btn-danger btn-sm" onclick="deleteDoc(${d.id})">Delete</button>
-            </li>
-        `).join('') : '<li style="color:var(--color-text-muted);font-size:var(--text-sm);">No documents uploaded.</li>';
     }
+
+    function openStudentModal() {
+        studentDrawerEl.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeStudentModal() {
+        studentDrawerEl.classList.remove('is-open');
+        document.body.style.overflow = '';
+    }
+
+    document.getElementById('btnCloseStudentModal').addEventListener('click', closeStudentModal);
+    document.getElementById('btnCancelStudentModal').addEventListener('click', closeStudentModal);
+    studentDrawerEl.addEventListener('click', (e) => {
+        if (e.target === studentDrawerEl) closeStudentModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && studentDrawerEl.classList.contains('is-open')) {
+            closeStudentModal();
+        }
+    });
 
     window.editStudent = async (id) => {
         try {
@@ -1240,7 +1323,11 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('sCourse').value = s.u_course || '';
             document.getElementById('sJoiningDate').value = s.u_aadhar || '';
             document.getElementById('sBatchTiming').value = s.u_mother || '';
-            document.getElementById('sLmcValidation').value = s.lmc_validation || s.u_family || 'Approved';
+            const rawLmc = String(s.lmc_validation || s.u_family || 'Active').trim();
+            const lmcLower = rawLmc.toLowerCase();
+            document.getElementById('sLmcValidation').value =
+                (lmcLower === 'approved' || lmcLower === 'active') ? 'Active' :
+                (lmcLower === 'inactive' || lmcLower === 'rejected') ? 'InActive' : 'Pending';
             document.getElementById('sLmcStartDate').value = s.lmc_start_date || '';
             document.getElementById('sLmcEndDate').value = s.lmc_end_date || '';
             document.getElementById('sState').value = s.u_state || '';
@@ -1248,8 +1335,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             document.getElementById('studentExtra').style.display = 'block';
             await loadBatchOptions();
-            renderStudentExtras(res.data.batches, res.data.documents);
-            AdminEMS.openDrawer('studentDrawer');
+            renderStudentExtras(res.data.batches);
+            openStudentModal();
         } catch (err) {
             AdminEMS.toast(err.message, 'error');
         }
@@ -1258,12 +1345,6 @@ document.addEventListener('DOMContentLoaded', () => {
     window.removeBatch = async (enrollmentId) => {
         await AdminEMS.api(STUDENT_API, { method: 'POST', body: { action: 'remove_batch', enrollment_id: enrollmentId } });
         AdminEMS.toast('Batch removed', 'success');
-        window.editStudent(Number(document.getElementById('sId').value));
-    };
-
-    window.deleteDoc = async (docId) => {
-        await AdminEMS.api(DOC_API, { method: 'POST', body: { action: 'delete', id: docId } });
-        AdminEMS.toast('Document deleted', 'success');
         window.editStudent(Number(document.getElementById('sId').value));
     };
 
@@ -1294,7 +1375,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const res = await AdminEMS.api(STUDENT_API, { method: 'POST', body: payload });
             AdminEMS.toast(res.message, 'success');
-            AdminEMS.closeDrawer('studentDrawer');
+            closeStudentModal();
             loadUsers();
         } catch (err) {
             AdminEMS.toast(err.message, 'error');
@@ -1308,24 +1389,6 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             await AdminEMS.api(STUDENT_API, { method: 'POST', body: { action: 'assign_batch', student_id: studentId, batch_id: batchId } });
             AdminEMS.toast('Batch assigned', 'success');
-            window.editStudent(studentId);
-        } catch (err) {
-            AdminEMS.toast(err.message, 'error');
-        }
-    });
-
-    document.getElementById('docUploadForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const studentId = Number(document.getElementById('sId').value);
-        const fd = new FormData();
-        fd.append('student_id', String(studentId));
-        fd.append('doc_title', document.getElementById('docTitle').value);
-        fd.append('doc_type', document.getElementById('docType').value);
-        fd.append('file', document.getElementById('docFile').files[0]);
-        try {
-            await AdminEMS.api(DOC_API, { method: 'POST', body: fd });
-            AdminEMS.toast('Document uploaded', 'success');
-            document.getElementById('docUploadForm').reset();
             window.editStudent(studentId);
         } catch (err) {
             AdminEMS.toast(err.message, 'error');
