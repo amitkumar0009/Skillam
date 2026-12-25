@@ -45,7 +45,7 @@ if ($method === 'POST') {
     }
 
     $id          = (int) ($input['id'] ?? 0);
-    $pageSlug    = trim((string) ($input['page_slug'] ?? 'home'));
+    $pageSlug    = trim((string) ($input['page_slug'] ?? 'banners'));
     $sectionKey  = trim((string) ($input['section_key'] ?? ''));
     $title       = trim((string) ($input['title'] ?? ''));
     $subtitle    = trim((string) ($input['subtitle'] ?? ''));

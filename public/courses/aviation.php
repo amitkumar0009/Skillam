@@ -7,6 +7,10 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
+if (PHP_SAPI !== 'cli' && realpath((string) ($_SERVER['SCRIPT_FILENAME'] ?? '')) === __FILE__) {
+    Response::redirect(skillam_url('/'), 302);
+}
+
 $pageTitle           = 'Aviation Training | Skillam';
 $pageDescription     = 'Turn your passion for aviation into a career with Skillam: Cabin Crew, Ground Staff, and Hospitality Training in Delhi & Kanpur.';
 $activeNav           = 'aviation';

@@ -3,7 +3,6 @@ DirectoryIndex public/index.php index.php index.html
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteBase /Skillam/
 
     # Root directory -> redesigned public homepage
     RewriteRule ^$ public/index.php [L]

@@ -22,7 +22,6 @@ admin_render_header('CMS Content Management', 'cms');
             <option value="announcements">Announcements</option>
             <option value="success_stories">Success Stories</option>
             <option value="contact">Contact Info</option>
-            <option value="home">Home Page</option>
         </select>
         <button type="button" id="btnLoadCms" class="btn btn-secondary btn-sm">Refresh</button>
     </div>
@@ -66,7 +65,6 @@ admin_render_header('CMS Content Management', 'cms');
                             <option value="announcements">Announcements</option>
                             <option value="success_stories">Success Stories</option>
                             <option value="contact">Contact Info</option>
-                            <option value="home">Home Page</option>
                         </select>
                     </div>
                     <div class="form-group">

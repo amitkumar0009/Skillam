@@ -11,7 +11,7 @@ $branches = skillam_branches();
         <div class="container">
             <div class="pub-footer-grid">
                 <div>
-                    <a class="pub-brand pub-brand--light" href="<?= Response::e(public_url('index.php')) ?>" aria-label="Skillam Home">
+                    <a class="pub-brand pub-brand--light" href="<?= Response::e(skillam_url('/')) ?>" aria-label="Skillam Home">
                         <img class="pub-brand-logo" src="<?= Response::e(skillam_url('images/skillam-logo-wordmark.png')) ?>" alt="Skillam" loading="lazy">
                     </a>
                     <p class="pub-footer-desc">
