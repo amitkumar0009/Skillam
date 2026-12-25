@@ -1,1220 +1,1111 @@
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: "Poppins", sans-serif;
-    -webkit-tap-highlight-color: transparent;
-    outline: none;
+/* ==========================================================================
+   Skillam Aviation — Frankfinn-Inspired Modern Redesign
+   ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --av-red: #e01923;
+  --av-red-dark: #b90f18;
+  --av-red-bright: #f2222d;
+  --av-navy: #0b1f3a;
+  --av-text: #1e293b;
+  --av-muted: #475569;
+  --av-border: #e2e8f0;
+  --av-surface: #f8fafc;
+  --av-radius-xl: 28px;
+  --av-radius-lg: 20px;
+  --av-shadow-hero: 0 24px 60px rgba(15, 23, 42, 0.14);
+  --av-shadow-card: 0 12px 34px rgba(15, 23, 42, 0.08);
 }
 
-body {
-    background: whitesmoke;
-    color: white;
+body.av-page {
+  background: #ffffff;
+  color: var(--av-text);
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  overflow-x: hidden;
 }
 
-html {
-    scroll-behavior: smooth;
+.av-container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
-
-/* Hero Section */
-.heroen {
-    width: 100%;
-    height: 40vh;
-    background: linear-gradient(135deg, #002147, #004a99);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    position: relative;
-    text-align: center;
-    overflow: hidden;
-    padding: 20px;
-    margin-top: 50px;
+/* --------------------------------------------------------------------------
+   1. FULL-SCREEN PROMOTIONAL HERO BANNER
+   -------------------------------------------------------------------------- */
+.av-hero-section {
+  padding: 0;
+  background: #ffffff;
 }
 
-.hero-contenten {
-    max-width: 800px;
-    z-index: 2;
+.av-hero-card {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - 76px);
+  min-height: 600px;
+  max-height: 820px;
+  overflow: hidden;
+  background: #dbeafe;
 }
 
-.heroen h1 {
-    font-size: 2.8rem;
-    font-weight: 700;
-    color: white;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    position: relative;
-    animation: fadeInUp 1.2s ease-in-out;
+/* Full-Bleed Crew Photo Covering Entire Hero */
+.av-hero-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
 }
 
-.heroen h1 span {
-    color: yellow;
+.av-hero-media img.av-crew-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 28% 15%;
+  display: block;
 }
 
-.heroen p {
-    font-size: 1.2rem;
-    font-weight: 200;
-    margin-top: 10px;
-    opacity: 0.9;
-    animation: fadeInUp 1.5s ease-in-out;
+/* Subtle left-side readability / depth gradient */
+.av-hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 55%);
+  pointer-events: none;
 }
 
-.floating-words-container {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    top: 0;
-    left: 0;
-    z-index: 1;
+/* Top-Left White Brand Cutout Tab */
+.av-logo-tab {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  background: #ffffff;
+  padding: 14px 30px 16px 26px;
+  border-bottom-right-radius: 28px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px rgba(11, 31, 58, 0.08);
 }
 
-.floating-word {
-    position: absolute;
-    font-size: 2rem;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.1);
-    animation: floatAnimation linear infinite;
+.av-logo-tab img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
 }
 
-.word1 { top: 10%; left: 5%; animation-duration: 12s; }
-.word2 { top: 30%; left: 80%; animation-duration: 10s; }
-.word3 { top: 60%; left: 50%; animation-duration: 15s; }
-.word4 { top: 20%; left: 30%; animation-duration: 9s; }
-.word5 { top: 75%; left: 10%; animation-duration: 14s; }
-.word6 { top: 50%; left: 90%; animation-duration: 11s; }
-.word7 { top: 40%; left: 20%; animation-duration: 13s; }
-.word8 { top: 85%; left: 70%; animation-duration: 12s; }
-
-@keyframes floatAnimation {
-    0% { transform: translateY(0px) scale(1); opacity: 0.2; }
-    50% { transform: translateY(-30px) scale(1.1); opacity: 0.4; }
-    100% { transform: translateY(0px) scale(1); opacity: 0.2; }
+.av-logo-tab-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
 }
 
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.av-logo-tab-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 1.12rem;
+  color: var(--av-navy);
+  letter-spacing: -0.02em;
 }
 
-@keyframes waveAnimation {
-    from {
-        background-position-x: 0;
-    }
-    to {
-        background-position-x: 100%;
-    }
+.av-logo-tab-sub {
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--av-red);
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-    .heroen h1 {
-        font-size: 2.5rem;
-    }
-
-    .heroen p {
-        font-size: 1rem;
-    }
-
-    .floating-word {
-        font-size: 1.5rem;
-    }
+/* Bottom-Left Compact Promo Pill */
+.av-excellence-badge {
+  position: absolute;
+  bottom: 28px;
+  left: 28px;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
 }
 
-
- /* Section Styling */
- .aviation-booming {
-    width: 100%;
-    padding: 80px 5%;
-    background: #ffffff;
-    text-align: center;
-    position: relative;
+.av-excellence-num {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--av-red);
 }
 
-.aviation-booming h2 {
-    font-size: 2.8rem;
-    font-weight: 700;
-    margin-bottom: 15px;
-    color: #002147; 
-    animation: fadeInUp 1s ease-in-out;
+.av-excellence-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--av-navy);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.aviation-booming h2 span {
-    color: #0096FF;
+/* Right Curved Red Promotional Panel (Compact ~42% width so photo dominates) */
+.av-hero-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 43%;
+  min-width: 390px;
+  z-index: 3;
+  background: linear-gradient(135deg, var(--av-red-bright) 0%, var(--av-red) 55%, var(--av-red-dark) 100%);
+  color: #ffffff;
+  padding: 40px 44px 40px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
 }
 
-.aviation-booming p {
-    font-size: 1.2rem;
-    font-weight: 400;
-    margin-bottom: 50px;
-    /* opacity: 0.9; */
-    animation: fadeInUp 1.2s ease-in-out;
-    color: #555;
+/* Smooth organic curve on left edge of red panel */
+.av-hero-panel::before {
+  content: "";
+  position: absolute;
+  top: -8%;
+  left: -58px;
+  width: 116px;
+  height: 116%;
+  background: linear-gradient(180deg, var(--av-red-bright) 0%, var(--av-red) 55%, var(--av-red-dark) 100%);
+  border-top-left-radius: 100% 55%;
+  border-bottom-left-radius: 100% 55%;
+  z-index: -1;
 }
 
-.growth-container {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
-    max-width: 1100px;
-    margin: auto;
+.av-hero-rank-badge {
+  position: absolute;
+  top: 24px;
+  right: 28px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  color: #ffffff;
 }
 
-.growth-card {
-    background: #f8faff;
-    padding: 40px;
-    border-radius: 15px;
-    text-align: center;
-    transition: 0.3s ease-in-out;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.05);
+.av-hero-rank-big {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
 }
 
-.growth-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0px 15px 40px rgba(0, 0, 0, 0.1);
-    background: linear-gradient(135deg, #e0f2ff, #ffffff);
+.av-hero-rank-big small {
+  display: block;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  opacity: 0.92;
 }
 
-.growth-card i {
-    font-size: 45px;
-    color: #0096FF; 
-    margin-bottom: 15px;
-    display: inline-block;
+.av-hero-rank-text {
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.95;
 }
 
-.growth-card h3 {
-    font-size: 1.4rem;
-    font-weight: 600;
-    margin-bottom: 10px;
-    color: #002147; 
+.av-hero-script {
+  font-family: 'Kaushan Script', cursive;
+  font-size: clamp(3.2rem, 5vw, 4.9rem);
+  font-weight: 400;
+  line-height: 1.05;
+  margin: 16px 0 10px;
+  color: #ffffff;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
 }
 
-.growth-card p {
-    font-size: 1rem;
-    opacity: 0.8;
-    color: #555;
-    line-height: 1.6;
+.av-hero-sub {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0 0 24px;
+  color: rgba(255, 255, 255, 0.95);
+  letter-spacing: 0.02em;
 }
 
-.growth-container::before {
-    content: "";
-    position: absolute;
-    width: 80%;
-    height: 2px;
-    background: rgba(0, 0, 0, 0.1);
-    top: 50%;
-    left: 10%;
-    z-index: -1;
+.av-hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 295px;
 }
 
-.floating-plane {
-    position: absolute;
-    width: 150px;
-    top: 10%;
-    left: -5%;
-    animation: airplaneFly 10s infinite linear;
+.av-btn-pill-white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--av-red);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 2px solid #ffffff;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+  cursor: pointer;
 }
 
-@keyframes airplaneFly {
-    0% { left: -5%; top: 10%; transform: rotate(10deg); }
-    100% { left: 105%; top: 0%; transform: rotate(5deg); }
+.av-btn-pill-white:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
+  color: var(--av-red-dark);
 }
 
-/* Responsive */
+.av-btn-pill-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: transparent;
+  color: #ffffff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.82);
+  transition: background 0.22s ease, transform 0.22s ease;
+  cursor: pointer;
+}
+
+.av-btn-pill-outline:hover {
+  background: rgba(255, 255, 255, 0.14);
+  transform: translateY(-2px);
+}
+
+/* --------------------------------------------------------------------------
+   2. SPLIT SECTION: EDITORIAL HEADLINE + TICKET ENROLLMENT FORM
+   -------------------------------------------------------------------------- */
+.av-split-section {
+  padding: 36px 0 64px;
+}
+
+.av-split-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.av-editorial-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(2.1rem, 3.6vw, 3.15rem);
+  font-weight: 800;
+  line-height: 1.18;
+  color: #4b5563;
+  letter-spacing: -0.025em;
+  margin: 8px 0 20px;
+}
+
+.av-editorial-title span.av-highlight {
+  color: var(--av-red);
+}
+
+.av-inline-pill-img {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 86px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--av-red);
+  overflow: hidden;
+  vertical-align: middle;
+  margin: 0 6px;
+  box-shadow: 0 6px 16px rgba(224, 25, 35, 0.24);
+}
+
+.av-inline-pill-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.av-editorial-desc {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--av-muted);
+  margin: 0 0 26px;
+  max-width: 560px;
+}
+
+.av-trust-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.av-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--av-surface);
+  border: 1px solid var(--av-border);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--av-navy);
+}
+
+.av-trust-pill i {
+  color: var(--av-red);
+}
+
+.av-partners-box {
+  padding-top: 22px;
+  border-top: 1px solid var(--av-border);
+}
+
+.av-partners-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--av-muted);
+  margin-bottom: 14px;
+}
+
+.av-partners-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.av-partners-logos img {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+  filter: grayscale(15%);
+  opacity: 0.9;
+  transition: transform 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+}
+
+.av-partners-logos img:hover {
+  transform: scale(1.06);
+  filter: grayscale(0%);
+  opacity: 1;
+}
+
+/* Ticket-Style Enrollment Form Card */
+.av-ticket-card {
+  position: relative;
+  background: linear-gradient(180deg, #df1b24 0%, #c9121b 100%);
+  border-radius: 22px;
+  padding: 26px 28px 24px;
+  color: #ffffff;
+  box-shadow: 0 20px 50px rgba(201, 18, 27, 0.26);
+}
+
+.av-ticket-header {
+  text-align: center;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.38rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin: 0 0 18px;
+  color: #ffffff;
+}
+
+/* Perforated Ticket Divider with Side Notches */
+.av-ticket-divider {
+  position: relative;
+  height: 1px;
+  border-top: 2px dashed rgba(255, 255, 255, 0.42);
+  margin: 0 -28px 22px;
+}
+
+.av-ticket-divider::before,
+.av-ticket-divider::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.av-ticket-divider::before {
+  left: -10px;
+}
+
+.av-ticket-divider::after {
+  right: -10px;
+}
+
+.av-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.av-field-full {
+  grid-column: 1 / -1;
+}
+
+.av-pill-input,
+.av-pill-select {
+  width: 100%;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background: #ffffff;
+  color: #1e293b;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  appearance: auto;
+}
+
+.av-pill-input::placeholder {
+  color: #475569;
+  font-weight: 500;
+}
+
+.av-pill-input:focus,
+.av-pill-select:focus {
+  outline: none;
+  border-color: #fde047;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+.av-consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 16px 0 18px;
+  font-size: 0.74rem;
+  line-height: 1.42;
+  color: rgba(255, 255, 255, 0.95);
+  cursor: pointer;
+}
+
+.av-consent-row input[type="checkbox"] {
+  margin-top: 2px;
+  width: 16px;
+  height: 16px;
+  accent-color: #ffffff;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.av-submit-pill {
+  position: relative;
+  width: 100%;
+  height: 58px;
+  border-radius: 999px;
+  border: none;
+  background: #ffffff;
+  color: var(--av-red);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.av-submit-pill:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.22);
+}
+
+.av-submit-pill:disabled {
+  opacity: 0.75;
+  cursor: not-allowed;
+}
+
+.av-submit-arrow {
+  position: absolute;
+  right: 8px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--av-red);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.av-ticket-note {
+  margin: 14px 0 0;
+  font-size: 0.7rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.av-ticket-card .sk-form-status {
+  margin-top: 12px;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.av-ticket-card .sk-form-status.success {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.av-ticket-card .sk-form-status.error {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.av-ticket-card .sk-form-status.loading {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+   3. CENTRES & CAMPUS PREVIEW SECTION
+   -------------------------------------------------------------------------- */
+.av-section {
+  padding: 68px 0;
+}
+
+.av-section--alt {
+  background: var(--av-surface);
+}
+
+.av-section-head {
+  margin-bottom: 36px;
+}
+
+.av-section-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+  font-weight: 800;
+  color: var(--av-navy);
+  margin: 0 0 10px;
+}
+
+.av-section-title span {
+  color: var(--av-red);
+}
+
+.av-section-sub {
+  font-size: 1rem;
+  color: var(--av-muted);
+  margin: 0;
+  max-width: 660px;
+}
+
+.av-centres-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.av-centre-card {
+  background: #ffffff;
+  border: 1px solid var(--av-border);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--av-shadow-card);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.av-centre-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.11);
+}
+
+.av-centre-img {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  display: block;
+}
+
+.av-centre-body {
+  padding: 20px 22px;
+}
+
+.av-centre-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(224, 25, 35, 0.1);
+  color: var(--av-red);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.av-centre-body h3 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--av-navy);
+  margin: 0 0 6px;
+}
+
+.av-centre-body p {
+  font-size: 0.88rem;
+  color: var(--av-muted);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
+   4. PROGRAMS & CURRICULUM TABS
+   -------------------------------------------------------------------------- */
+.av-programs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 44px;
+}
+
+.av-program-card {
+  background: #ffffff;
+  border: 1px solid var(--av-border);
+  border-radius: 20px;
+  padding: 28px 24px;
+  box-shadow: var(--av-shadow-card);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.av-program-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(224, 25, 35, 0.35);
+}
+
+.av-program-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(224, 25, 35, 0.1);
+  color: var(--av-red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  margin-bottom: 18px;
+}
+
+.av-program-card h3 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.22rem;
+  font-weight: 800;
+  color: var(--av-navy);
+  margin: 0 0 10px;
+}
+
+.av-program-card p {
+  font-size: 0.92rem;
+  color: var(--av-muted);
+  line-height: 1.6;
+  margin: 0 0 18px;
+  flex-grow: 1;
+}
+
+.av-program-meta {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--av-navy);
+  background: var(--av-surface);
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+
+.av-program-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: var(--av-red);
+  text-decoration: none;
+}
+
+.av-program-link:hover {
+  text-decoration: underline;
+}
+
+/* Curriculum Tabs */
+.av-syllabus-box {
+  background: #ffffff;
+  border: 1px solid var(--av-border);
+  border-radius: 22px;
+  padding: 32px;
+  box-shadow: var(--av-shadow-card);
+}
+
+.av-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 26px;
+  border-bottom: 1px solid var(--av-border);
+  padding-bottom: 18px;
+}
+
+.av-tab-btn {
+  padding: 11px 22px;
+  border-radius: 999px;
+  border: 1px solid var(--av-border);
+  background: var(--av-surface);
+  color: var(--av-navy);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.av-tab-btn.active {
+  background: var(--av-red);
+  border-color: var(--av-red);
+  color: #ffffff;
+}
+
+.av-tab-pane {
+  display: none;
+}
+
+.av-tab-pane.active {
+  display: block;
+}
+
+.av-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.av-highlight-item {
+  background: var(--av-surface);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.av-highlight-item h4 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--av-navy);
+  margin: 0 0 6px;
+}
+
+.av-highlight-item p {
+  font-size: 0.86rem;
+  color: var(--av-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.av-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 22px;
+}
+
+.av-course-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.av-course-table th {
+  background: var(--av-navy);
+  color: #ffffff;
+  text-align: left;
+  padding: 13px 16px;
+  font-weight: 700;
+}
+
+.av-course-table td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--av-border);
+  color: var(--av-text);
+}
+
+.av-career-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.av-career-chip {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(11, 31, 58, 0.06);
+  color: var(--av-navy);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   5. WHY AVIATION GROWTH CARDS
+   -------------------------------------------------------------------------- */
+.av-growth-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.av-growth-card {
+  background: #ffffff;
+  border: 1px solid var(--av-border);
+  border-radius: 18px;
+  padding: 24px 20px;
+  box-shadow: var(--av-shadow-card);
+}
+
+.av-growth-icon {
+  font-size: 1.65rem;
+  margin-bottom: 12px;
+  display: inline-block;
+}
+
+.av-growth-card h3 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--av-navy);
+  margin: 0 0 8px;
+}
+
+.av-growth-card p {
+  font-size: 0.88rem;
+  color: var(--av-muted);
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* --------------------------------------------------------------------------
+   6. FAQ ACCORDION
+   -------------------------------------------------------------------------- */
+.av-faq-list {
+  display: grid;
+  gap: 12px;
+  max-width: 880px;
+}
+
+.av-faq-item {
+  background: #ffffff;
+  border: 1px solid var(--av-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.av-faq-btn {
+  width: 100%;
+  padding: 18px 22px;
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  text-align: left;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--av-navy);
+  cursor: pointer;
+}
+
+.av-faq-btn i {
+  color: var(--av-red);
+  transition: transform 0.25s ease;
+}
+
+.av-faq-item.open .av-faq-btn i {
+  transform: rotate(180deg);
+}
+
+.av-faq-panel {
+  display: none;
+  padding: 0 22px 18px;
+  font-size: 0.92rem;
+  color: var(--av-muted);
+  line-height: 1.6;
+}
+
+.av-faq-item.open .av-faq-panel {
+  display: block;
+}
+
+/* --------------------------------------------------------------------------
+   7. BOTTOM CTA BANNER
+   -------------------------------------------------------------------------- */
+.av-bottom-cta {
+  background: linear-gradient(135deg, var(--av-navy) 0%, #163761 100%);
+  color: #ffffff;
+  padding: 64px 0;
+  text-align: center;
+}
+
+.av-bottom-cta h2 {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 12px;
+}
+
+.av-bottom-cta p {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 640px;
+  margin: 0 auto 26px;
+}
+
+.av-bottom-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 30px;
+  border-radius: 999px;
+  background: var(--av-red);
+  color: #ffffff;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 800;
+  font-size: 0.92rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  box-shadow: 0 12px 28px rgba(224, 25, 35, 0.35);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.av-bottom-cta-btn:hover {
+  transform: translateY(-2px);
+  background: var(--av-red-bright);
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
-    .growth-container {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
+  .av-hero-card {
+    min-height: auto;
+    max-height: none;
+  }
 
-@media (max-width: 768px) {
-    .aviation-booming h2 {
-        font-size: 2.2rem;
-    }
+  .av-hero-media {
+    position: relative;
+    height: 420px;
+  }
 
-    .aviation-booming p {
-        font-size: 1rem;
-    }
+  .av-hero-media img.av-crew-photo {
+    object-position: center 12%;
+  }
 
-    .growth-container {
-        grid-template-columns: repeat(1, 1fr);
-    }
-
-    .growth-container::before {
-        display: none; 
-    }
-}
-
-
-/* Section Styling */
-.aviation-overview {
+  .av-hero-panel {
+    position: relative;
     width: 100%;
-    padding: 80px 5%;
-    background: #f8faff;
-    text-align: center;
-    position: relative;
-}
+    min-width: 0;
+    padding: 40px 28px 36px;
+  }
 
-.aviation-overview h2 {
-    font-size: 2.8rem;
-    font-weight: 700;
-    margin-bottom: 15px;
-    color: #002147;
-    animation: fadeInUp 1s ease-in-out;
-}
+  .av-hero-panel::before {
+    display: none;
+  }
 
-.aviation-overview h2 span {
-    color: #0096FF;
-}
-
-.aviation-overview p {
-    font-size: 1.2rem;
-    font-weight: 400;
-    margin-bottom: 10px;
-    opacity: 0.9;
-    animation: fadeInUp 1.2s ease-in-out;
-    color: #555;
-}
-
-.course-container {
-    display: flex;
-    flex-direction: column;
-    gap: 30px;
-    max-width: 1100px;
-    margin: auto;
-}
-
-.course-box {
-    background: white;
-    padding: 30px;
-    border-radius: 15px;
-    text-align: left;
-    transition: 0.3s ease-in-out;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.05);
-    display: flex;
-    align-items: center;
-    gap: 20px;
-}
-
-.course-box:hover {
-    transform: translateY(-5px);
-    box-shadow: 0px 15px 40px rgba(0, 0, 0, 0.1);
-    background: linear-gradient(135deg, #e0f2ff, #ffffff);
-}
-
-.course-icon {
-    font-size: 50px;
-    color: #0096FF;
-    width: 80px;
-    height: 80px;
-    display: flex;
-    align-items: center;
+  .av-hero-rank-badge {
+    position: static;
     justify-content: center;
-    border-radius: 50%;
-    background: rgba(0, 150, 255, 0.1);
-}
-
-.course-content h3 {
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: #002147;
-    margin-bottom: 25px;
-}
-
-.course-content p {
-    font-size: 1rem;
-    opacity: 0.8;
-    color: #555;
-}
-
-.learn-more {
-    display: inline-block;
-    margin-top: 15px;
-    padding: 10px 20px;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #ffffff;
-    background: #0096FF;
-    border-radius: 8px;
-    text-decoration: none;
-    transition: 0.3s ease-in-out;
-    position: relative;
-    overflow: hidden;
-    box-shadow: 0px 4px 10px rgba(0, 150, 255, 0.3);
-}
-
-.learn-more:hover {
-    background: #007ACC;
-    box-shadow: 0px 6px 15px rgba(0, 150, 255, 0.5);
-}
-
-.learn-more::before {
-    content: "✈";
-    position: absolute;
-    left: -30px;
-    top: 50%;
-    transform: translateY(-50%);
-    opacity: 0;
-    font-size: 1.2rem;
-    transition: 0.3s ease-in-out;
-}
-
-.learn-more:hover::before {
-    left: 10px;
-    opacity: 1;
-}
-
-.career-section {
-    margin-top: 60px;
-    padding: 40px;
-    background: #002147;
-    color: white;
-    border-radius: 15px;
-    max-width: 1100px;
-    margin: auto;
-    text-align: center;
-    margin-top: 25px;
-}
-
-.career-section h3 {
-    font-size: 2rem;
-    margin-bottom: 20px;
-}
-
-.career-list {
-    display: flex;
-    justify-content: space-around;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.career-list div {
-    background: rgba(255, 255, 255, 0.1);
-    padding: 15px 20px;
-    border-radius: 10px;
-    font-size: 1.2rem;
-}
-
-/* Responsive */
-@media (max-width: 1024px) {
-    .course-box {
-        flex-direction: column;
-        text-align: center;
-    }
-}
-
-@media (max-width: 768px) {
-    .aviation-overview h2 {
-        font-size: 2.2rem;
-    }
-
-    .aviation-overview p {
-        font-size: 1rem;
-    }
-
-    .career-list {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .career-list div {
-        width: 80%;
-    }
-}
-
-
-/* Section Styling */
-.cabin-crew-section {
-    width: 100%;
-    padding: 80px 5%;
-    background: #f8faff;
-    text-align: center;
-    position: relative;
-}
-
-.cabin-crew-section h2 {
-    font-size: 2.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 15px;
-    color: #002147;
-}
-
-.cabin-crew-section h2 span {
-    color: #0096FF;
-}
-
-.cabin-crew-section p {
-    font-size: 1.2rem;
-    font-weight: 400;
-    margin-bottom: 50px;
-    opacity: 0.9;
-    color: #555;
-}
-
-.highlights {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-    max-width: 1100px;
-    margin: auto;
-    text-align: left;
-}
-
-.highlight-box {
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
-    transition: 0.3s ease-in-out;
-}
-
-.highlight-box:hover {
-    transform: translateY(-5px);
-    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.2);
-}
-
-.highlight-box h3 {
-    font-size: 1.4rem;
-    color: #002147;
-    margin-bottom: 10px;
-}
-
-.highlight-box p {
-    font-size: 1rem;
-    color: #555;
-}
-
-.course-table {
-    max-width: 900px;
-    margin: 50px auto;
-    border-collapse: collapse;
-    width: 100%;
-    background: white;
-    box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.course-table th, .course-table td {
-    padding: 15px;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
-    color: #555;
-}
-
-.course-table th {
-    background: #0096FF;
-    color: white;
-    font-weight: bold;
-}
-
-.course-table tr:hover {
-    background: rgba(0, 150, 255, 0.1);
-}
-
-.fee-section {
-    margin-top: 50px;
-    text-align: center;
-}
-
-.fee-section h3 {
-    font-size: 2rem;
-    color: #002147;
-    margin-bottom: 15px;
-}
-
-.fee-box {
-    display: inline-block;
-    background: #0096FF;
-    color: white;
-    padding: 15px 25px;
-    border-radius: 10px;
-    font-size: 1.5rem;
-    font-weight: bold;
-    box-shadow: 0px 5px 15px rgba(0, 150, 255, 0.3);
-}
-
-.career-section {
-    margin-top: 60px;
-    padding: 40px;
-    background: #002147;
-    color: white;
-    border-radius: 15px;
-    max-width: 1100px;
-    margin: auto;
-    text-align: center;
-    margin-top: 30px;
-}
-
-.career-section h3 {
-    font-size: 2rem;
-    margin-bottom: 20px;
-}
-
-.career-list {
-    display: flex;
-    justify-content: space-around;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.career-list div {
-    background: rgba(255, 255, 255, 0.1);
-    padding: 15px 20px;
-    border-radius: 10px;
-    font-size: 1.2rem;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .cabin-crew-section h2 {
-        font-size: 2.2rem;
-    }
-
-    .cabin-crew-section p {
-        font-size: 1rem;
-    }
-
-    .career-list {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .career-list div {
-        width: 80%;
-    }
-}
-
-
-/* Section Styling */
-.ground-staff-section {
-    width: 100%;
-    padding: 80px 5%;
-    background: #f8faff;
-    text-align: center;
-    position: relative;
-}
-
-.ground-staff-section h2 {
-    font-size: 2.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 15px;
-    color: #002147;
-}
-
-.ground-staff-section h2 span {
-    color: #0096FF;
-}
-
-.ground-staff-section p {
-    font-size: 1.2rem;
-    font-weight: 400;
-    margin-bottom: 50px;
-    opacity: 0.9;
-    color: #555;
-}
-
-.highlights {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-    max-width: 1100px;
-    margin: auto;
-    text-align: left;
-}
-
-.highlight-box {
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
-    transition: 0.3s ease-in-out;
-}
-
-.highlight-box:hover {
-    transform: translateY(-5px);
-    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.2);
-}
-
-.highlight-box h3 {
-    font-size: 1.4rem;
-    color: #002147;
-    margin-bottom: 10px;
-}
-
-.highlight-box p {
-    font-size: 1rem;
-    color: #555;
-}
-
-.course-table {
-    max-width: 900px;
-    margin: 50px auto;
-    border-collapse: collapse;
-    width: 100%;
-    background: white;
-    box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.course-table th, .course-table td {
-    padding: 15px;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
-}
-
-.course-table th {
-    background: #0096FF;
-    color: white;
-    font-weight: bold;
-}
-
-.course-table tr:hover {
-    background: rgba(0, 150, 255, 0.1);
-}
-
-.fee-section {
-    margin-top: 50px;
-    text-align: center;
-}
-
-.fee-section h3 {
-    font-size: 2rem;
-    color: #002147;
-    margin-bottom: 15px;
-}
-
-.fee-box {
-    display: inline-block;
-    background: #0096FF;
-    color: white;
-    padding: 15px 25px;
-    border-radius: 10px;
-    font-size: 1.5rem;
-    font-weight: bold;
-    box-shadow: 0px 5px 15px rgba(0, 150, 255, 0.3);
-}
-
-.career-section {
-    margin-top: 60px;
-    padding: 40px;
-    background: #002147;
-    color: white;
-    border-radius: 15px;
-    max-width: 1100px;
-    margin: auto;
-    text-align: center;
-    margin-top: 30px;
-}
-
-.career-section h3 {
-    font-size: 2rem;
-    margin-bottom: 20px;
-}
-
-.career-list {
-    display: flex;
-    justify-content: space-around;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.career-list div {
-    background: rgba(255, 255, 255, 0.1);
-    padding: 15px 20px;
-    border-radius: 10px;
-    font-size: 1.2rem;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .ground-staff-section h2 {
-        font-size: 2.2rem;
-    }
-
-    .ground-staff-section p {
-        font-size: 1rem;
-    }
-
-    .career-list {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .career-list div {
-        width: 80%;
-    }
-}
-
-
-
-/* Section Styling */
-.aocs-section {
-    width: 100%;
-    padding: 80px 5%;
-    background: #f8faff;
-    text-align: center;
-    position: relative;
-}
-
-.aocs-section h2 {
-    font-size: 2.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 15px;
-    color: #002147;
-}
-
-.aocs-section h2 span {
-    color: #0096FF;
-}
-
-.aocs-section p {
-    font-size: 1.2rem;
-    font-weight: 400;
-    margin-bottom: 50px;
-    opacity: 0.9;
-    color: #555;
-}
-
-.highlights {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
-    max-width: 1100px;
-    margin: auto;
-    text-align: left;
-}
-
-.highlight-box {
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
-    transition: 0.3s ease-in-out;
-}
-
-.highlight-box:hover {
-    transform: translateY(-5px);
-    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.2);
-}
-
-.highlight-box h3 {
-    font-size: 1.4rem;
-    color: #002147;
-    margin-bottom: 10px;
-}
-
-.highlight-box p {
-    font-size: 1rem;
-    color: #555;
-}
-
-.course-table {
-    max-width: 900px;
-    margin: 50px auto;
-    border-collapse: collapse;
-    width: 100%;
-    background: white;
-    box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
-    border-radius: 10px;
-    overflow: hidden;
-}
-
-.course-table th, .course-table td {
-    padding: 15px;
-    text-align: left;
-    border-bottom: 1px solid #ddd;
-}
-
-.course-table th {
-    background: #0096FF;
-    color: white;
-    font-weight: bold;
-}
-
-.course-table tr:hover {
-    background: rgba(0, 150, 255, 0.1);
-}
-
-.fee-section {
-    margin-top: 50px;
-    text-align: center;
-}
-
-.fee-section h3 {
-    font-size: 2rem;
-    color: #002147;
-    margin-bottom: 15px;
-}
-
-.fee-box {
-    display: inline-block;
-    background: #0096FF;
-    color: white;
-    padding: 15px 25px;
-    border-radius: 10px;
-    font-size: 1.5rem;
-    font-weight: bold;
-    box-shadow: 0px 5px 15px rgba(0, 150, 255, 0.3);
-}
-
-.career-section {
-    margin-top: 60px;
-    padding: 40px;
-    background: #002147;
-    color: white;
-    border-radius: 15px;
-    max-width: 1100px;
-    margin: auto;
-    text-align: center;
-    margin-top: 30px;
-}
-
-.career-section h3 {
-    font-size: 2rem;
-    margin-bottom: 20px;
-}
-
-.career-list {
-    display: flex;
-    justify-content: space-around;
-    flex-wrap: wrap;
-    gap: 20px;
-}
-
-.career-list div {
-    background: rgba(255, 255, 255, 0.1);
-    padding: 15px 20px;
-    border-radius: 10px;
-    font-size: 1.2rem;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .aocs-section h2 {
-        font-size: 2.2rem;
-    }
-
-    .aocs-section p {
-        font-size: 1rem;
-    }
-
-    .career-list {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .career-list div {
-        width: 80%;
-    }
-}
-
-
-/* Section Styling */
-.placements-section {
-    width: 100%;
-    padding: 80px 5%;
-    background: #f8faff;
-    text-align: center;
-    position: relative;
-}
-
-.placements-section h2 {
-    font-size: 2.8rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    margin-bottom: 15px;
-    color: #002147;
-}
-
-.placements-section h2 span {
-    color: #0096FF;
-}
-
-.placements-section p {
-    font-size: 1.2rem;
-    font-weight: 400;
-    margin-bottom: 50px;
-    opacity: 0.9;
-    color: #555;
-}
-
-.stats-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 20px;
-    max-width: 1000px;
-    margin: auto;
-    text-align: center;
-}
-
-.stats-box {
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
-    transition: 0.3s ease-in-out;
-}
-
-.stats-box:hover {
-    transform: translateY(-5px);
-    box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.2);
-}
-
-.stats-box h3 {
-    font-size: 2rem;
-    color: #002147;
-    margin-bottom: 10px;
-}
-
-.stats-box p {
-    font-size: 1rem;
-    color: #555;
-}
-
-.recruiter-logos {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-    max-width: 1000px;
-    margin: 50px auto;
-}
-
-.recruiter-logos img {
-    width: 120px;
-    transition: 0.3s ease-in-out;
-    /* filter: grayscale(100%); */
-}
-
-.recruiter-logos img:hover {
-    filter: grayscale(0%);
-    transform: scale(1.1);
-}
-
-.process-container {
-    max-width: 900px;
-    margin: 60px auto;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 20px;
-}
-
-.process-step {
-    flex: 1;
-    background: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0px 5px 15px rgba(0, 0, 0, 0.1);
-    text-align: center;
-}
-
-.process-step h3 {
-    font-size: 1.3rem;
-    color: #002147;
-    margin-bottom: 10px;
-}
-
-.process-step p {
-    font-size: 1rem;
-    color: #555;
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .placements-section h2 {
-        font-size: 2.2rem;
-    }
-
-    .placements-section p {
-        font-size: 1rem;
-    }
-
-    .testimonial-slider {
-        /* flex-direction: column; */
-        align-items: center;
-    }
-
-    .process-container {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .process-step {
-        width: 100%;
-    }
-}
-
-
-/* testimonials Section */
-.testimonialsen {
-    background: white; 
-    color: white;
-    text-align: center;
-    padding: 60px 0;
-    position: relative;
-}
-
-.section-title2en {
-    font-size: 2.5rem;
-    color: #002147;
-    margin-bottom: 10px;
-}
-
-.section-title2en span {
-    color: #1e90ff; 
-}
-
-.section-subtitle3en {
-    font-size: 1.2rem;
-    color: #444;
-    margin-bottom: 40px;
-}
-
-.testimonial-contenten {
-    background: #002147;
-    color: white;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
-    max-width: 800px;
-    margin: auto;
-    text-align: center;
-}
-
-.courseen {
-    font-weight: bold;
-    color: #ffcc00;
-    margin-top: 5px;
-}
-
-/* CTA Section */
-.cta-section {
-    width: 98%;
-    padding: 40px 5%;
-    background: linear-gradient(90deg, #002147, #003366); 
-    text-align: center;
-    color: white;
-    position: relative;
-    border-radius: 10px;
-    margin: 50px auto;
-}
-
-.cta-section h2 {
-    font-size: 2rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 10px;
-    animation: fadeInUp 1s ease-in-out;
-}
-
-.cta-section h2 span {
-    color: yellow;
-}
-
-.cta-section p {
-    font-size: 1rem;
-    font-weight: 400;
-    margin-bottom: 20px;
-    opacity: 0.9;
-    animation: fadeInUp 1.2s ease-in-out;
-    color: #f1f1f1;
-}
-
-.cta-buttons {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin-top: 15px;
-}
-
-.cta-btn {
-    padding: 12px 25px;
-    font-size: 1rem;
-    font-weight: 600;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: 0.3s ease-in-out;
-    text-transform: uppercase;
-    box-shadow: 0px 5px 15px rgba(255, 255, 255, 0.1);
-}
-
-.cta-btn.primary {
-    background: yellow;
-    color: #002147;
-}
-
-.cta-btn.secondary {
-    background: white;
-    color: #002147;
-}
-
-.cta-btn:hover {
-    transform: scale(1.05);
-    box-shadow: 0px 8px 20px rgba(255, 255, 255, 0.2);
-}
-
-.cta-section::after {
-    content: "";
-    position: absolute;
-    width: 120px;
-    height: 120px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 50%;
-    top: 20px;
-    right: 20px;
-    filter: blur(30px);
-    animation: glowEffect 5s infinite alternate ease-in-out;
-}
-
-@keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes glowEffect {
-    0% { transform: scale(1); opacity: 0.3; }
-    100% { transform: scale(1.3); opacity: 0.6; }
-}
-
-/* Responsive */
-@media (max-width: 768px) {
-    .cta-section {
-        padding: 30px 5%;
-    }
-
-    .cta-section h2 {
-        font-size: 1.8rem;
-    }
-
-    .cta-section p {
-        font-size: 0.9rem;
-    }
-
-    .cta-buttons {
-        flex-direction: column;
-    }
-
-    .cta-btn {
-        width: 100%;
-        text-align: center;
-    }
+    margin-bottom: 8px;
+  }
+
+  .av-hero-script {
+    margin-top: 8px;
+  }
+
+  .av-split-grid,
+  .av-centres-grid,
+  .av-programs-grid,
+  .av-highlights-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .av-container {
+    padding: 0 16px;
+  }
+
+  .av-hero-media {
+    height: 340px;
+  }
+
+  .av-logo-tab {
+    padding: 10px 18px 12px 14px;
+    border-bottom-right-radius: 20px;
+  }
+
+  .av-excellence-badge {
+    bottom: 14px;
+    left: 14px;
+    padding: 8px 12px;
+  }
+
+  .av-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .av-ticket-card {
+    padding: 22px 18px;
+  }
+
+  .av-ticket-divider {
+    margin: 0 -18px 20px;
+  }
+
+  .av-syllabus-box {
+    padding: 20px 16px;
+  }
 }

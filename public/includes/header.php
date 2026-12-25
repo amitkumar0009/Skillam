@@ -34,9 +34,8 @@ $activeNav       = $activeNav ?? 'home';
     <!-- Sticky Main Header -->
     <header class="pub-header" id="pubHeader">
         <div class="container pub-nav-inner">
-            <a class="pub-brand" href="<?= Response::e(public_url('index.php')) ?>">
-                <img src="<?= Response::e(skillam_url('images/skillam-logo.png')) ?>" alt="Skillam Logo" width="40" height="40">
-                <span class="pub-brand-text">Skillam</span>
+            <a class="pub-brand" href="<?= Response::e(public_url('index.php')) ?>" aria-label="Skillam Home">
+                <img class="pub-brand-logo" src="<?= Response::e(skillam_url('images/skillam-logo-wordmark.png')) ?>" alt="Skillam">
             </a>
 
             <nav class="pub-nav" aria-label="Primary Navigation">
@@ -54,10 +53,10 @@ $activeNav       = $activeNav ?? 'home';
                 <a href="tel:+918130846706" class="pub-phone-link">
                     <i class="fas fa-phone-alt"></i> +91 81308 46706
                 </a>
-                <a href="<?= Response::e(skillam_url('portal/auth/login.php')) ?>" class="btn btn-outline btn-sm">
+                <a href="<?= Response::e(skillam_url('portal/auth/login.php')) ?>" class="btn btn-sm pub-btn-portal">
                     <i class="fas fa-right-to-bracket"></i> Portal Login
                 </a>
-                <a href="<?= Response::e(public_url('contact.php')) ?>" class="btn btn-primary btn-sm">Enquire Now</a>
+                <a href="<?= Response::e(public_url('contact.php')) ?>" class="btn btn-sm pub-btn-cta">Enquire Now</a>
                 <button type="button" class="pub-hamburger" data-drawer-open="#mobileNavDrawer" aria-label="Open menu">
                     <i class="fas fa-bars"></i>
                 </button>
@@ -69,11 +68,10 @@ $activeNav       = $activeNav ?? 'home';
     <div class="drawer-backdrop"></div>
     <aside class="drawer" id="mobileNavDrawer" aria-hidden="true" aria-label="Mobile Navigation">
         <div class="pub-drawer-head">
-            <a class="pub-brand" href="<?= Response::e(public_url('index.php')) ?>">
-                <img src="<?= Response::e(skillam_url('images/skillam-logo.png')) ?>" alt="Skillam Logo" width="34" height="34">
-                <span class="pub-brand-text">Skillam</span>
+            <a class="pub-brand" href="<?= Response::e(public_url('index.php')) ?>" aria-label="Skillam Home">
+                <img class="pub-brand-logo pub-brand-logo--sm" src="<?= Response::e(skillam_url('images/skillam-logo-wordmark.png')) ?>" alt="Skillam">
             </a>
-            <button type="button" class="btn btn-secondary btn-sm" data-drawer-close aria-label="Close menu">&times;</button>
+            <button type="button" class="pub-drawer-close" data-drawer-close aria-label="Close menu">&times;</button>
         </div>
         <div class="pub-drawer-body">
             <a class="pub-drawer-link <?= $activeNav === 'home' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('index.php')) ?>">Home</a>

@@ -4,12 +4,14 @@
    ========================================================================== */
 
 :root {
-  /* Brand Palette: Wine */
+  /* Brand Palette: Wine & Logo Burgundy/Orange */
   --color-wine: #722F45;
-  --color-deep-wine: #512333;
+  --color-deep-wine: #3F0F1E;
   --color-light-wine: #A65D73;
   --color-wine-tint: rgba(114, 47, 69, 0.08);
   --color-wine-ring: rgba(114, 47, 69, 0.25);
+  --color-brand-orange: #E15600;
+  --color-brand-orange-hover: #C84B00;
 
   /* Neutral Palette: Beige & Cream */
   --color-beige: #E8DCC8;

@@ -11,9 +11,8 @@ $branches = skillam_branches();
         <div class="container">
             <div class="pub-footer-grid">
                 <div>
-                    <a class="pub-brand pub-brand--light" href="<?= Response::e(public_url('index.php')) ?>">
-                        <img src="<?= Response::e(skillam_url('images/skillam-logo.png')) ?>" alt="Skillam Logo" width="40" height="40" loading="lazy">
-                        <span class="pub-brand-text">Skillam</span>
+                    <a class="pub-brand pub-brand--light" href="<?= Response::e(public_url('index.php')) ?>" aria-label="Skillam Home">
+                        <img class="pub-brand-logo" src="<?= Response::e(skillam_url('images/skillam-logo-wordmark.png')) ?>" alt="Skillam" loading="lazy">
                     </a>
                     <p class="pub-footer-desc">
                         Career-focused training in Aviation, Cabin Crew, Ground Staff, Spoken English, Personality Development, and Computer Skills across Delhi &amp; Kanpur.

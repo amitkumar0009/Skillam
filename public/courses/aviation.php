@@ -65,7 +65,7 @@ require dirname(__DIR__) . '/includes/header.php';
                     </div>
                 </div>
                 <div class="cat-hero-media">
-                    <img src="<?= Response::e(skillam_url('images/aviation.webp')) ?>" alt="Skillam Aviation Training Academy" loading="eager" decoding="async">
+                    <img src="<?= Response::e(skillam_url('images/Smiling Airline Crew at the Airport.png')) ?>" alt="Skillam Aviation Training Academy" loading="eager" decoding="async">
                     <div class="cat-hero-caption">
                         <div>
                             <strong>Cabin Crew &bull; Ground Staff &bull; AO/CS</strong>

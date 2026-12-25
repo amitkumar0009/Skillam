@@ -7,14 +7,19 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
-$pageTitle           = 'Computer & IT Courses | Skillam';
-$pageDescription     = 'Build practical computer skills at Skillam: Basic Computer, MS Office, Advanced Excel, Programming, and hands-on lab training.';
+$pageTitle           = 'Computer & IT Academy | Skillam';
+$pageDescription     = 'Build practical computer and IT skills through hands-on training, expert guidance, and career-focused programs at Skillam in Delhi & Kanpur.';
 $activeNav           = 'computer';
 $computerCourses     = skillam_courses_by_category('computer');
 $firstCourseTitle    = !empty($computerCourses) ? (string) reset($computerCourses)['title'] : 'Basic Computer';
 $preselectedCategory = 'computer';
 $preselectedCourse   = $firstCourseTitle;
 $enquirySource       = 'computer_landing';
+
+$courseCardImages = [
+    'basic-computer'    => 'images/course-basic-it.jpg',
+    'advanced-computer' => 'images/course-advanced-it.jpg',
+];
 
 $highlights = [
     ['icon' => 'fa-laptop-code',  'title' => '100% Practical Lab',      'desc' => 'Dedicated computer systems for daily hands-on practice.'],
@@ -35,10 +40,10 @@ $careers = [
 ];
 
 $photos = [
-    ['src' => 'images/computer.webp',  'label' => 'Dedicated Computer Lab'],
-    ['src' => 'images/picture3.webp',  'label' => 'Hands-On Practical Sessions'],
-    ['src' => 'images/picture6.webp',  'label' => 'Advanced IT Training'],
-    ['src' => 'images/picture22.webp', 'label' => 'Guided Lab Assignments'],
+    ['src' => 'images/computer-hero.jpg',     'label' => 'Guided Workstation Lab'],
+    ['src' => 'images/course-basic-it.jpg',   'label' => 'MS Office & Practical Sessions'],
+    ['src' => 'images/course-advanced-it.jpg','label' => 'Advanced IT & Analytics Lab'],
+    ['src' => 'images/picture22.webp',        'label' => 'Interactive Classroom Training'],
 ];
 
 $whySkillam = [
@@ -50,47 +55,69 @@ $whySkillam = [
 require dirname(__DIR__) . '/includes/header.php';
 ?>
     <main>
-        <!-- Promotional Hero -->
-        <section class="cat-hero">
-            <div class="container cat-hero-grid">
-                <div>
-                    <span class="cat-hero-eyebrow"><i class="fas fa-laptop-code"></i> Computer &amp; IT Academy</span>
-                    <h1 class="cat-hero-title">Build Skills. <span>Build Your Future.</span></h1>
-                    <p class="cat-hero-sub">Practical, lab-driven computer training designed for students, job seekers, and working professionals.</p>
-                    <div class="cat-hero-actions">
+        <!-- Redesigned Hero Section (Burgundy / Wine + Large Visual Showcase) -->
+        <section class="comp-hero" aria-label="Computer & IT Academy Hero">
+            <div class="container comp-hero-grid">
+                <div class="comp-anim">
+                    <span class="comp-hero-eyebrow"><i class="fas fa-laptop-code"></i> Computer &amp; IT Academy</span>
+                    <h1 class="comp-hero-title">Learn Today. <span>Lead Tomorrow.</span></h1>
+                    <p class="comp-hero-sub">Build practical computer and IT skills through hands-on training, expert guidance, and career-focused programs.</p>
+                    <div class="comp-hero-actions">
                         <a href="#courses" class="btn btn-gold"><i class="fas fa-th-large"></i> Explore Courses</a>
                         <a href="#contact" class="btn btn-outline-light js-enquire-course" data-category="computer" data-course="<?= Response::e($firstCourseTitle) ?>">Enquire Now</a>
                         <a href="https://wa.me/918130846706?text=Hello%20Skillam%2C%20I%20would%20like%20to%20enquire%20about%20Computer%20Courses." target="_blank" rel="noopener" class="btn btn-outline-light"><i class="fab fa-whatsapp"></i> WhatsApp</a>
                     </div>
                 </div>
-                <div class="cat-hero-media">
-                    <img src="<?= Response::e(skillam_url('images/computer.webp')) ?>" alt="Students learning in Skillam Computer Lab" loading="eager" decoding="async">
-                    <div class="cat-hero-caption">
-                        <div>
-                            <strong>100% Practical Computer Lab</strong>
-                            <span>Beginner to Advanced Career IT</span>
+
+                <div class="comp-hero-media comp-anim comp-anim--delay">
+                    <div class="comp-hero-frame">
+                        <img src="<?= Response::e(skillam_url('images/computer-hero.jpg')) ?>" alt="Students practicing computer and IT skills with an instructor at Skillam lab" loading="eager" decoding="async">
+                        <div class="comp-hero-float">
+                            <div class="comp-hero-float-icon" aria-hidden="true">
+                                <i class="fas fa-desktop"></i>
+                            </div>
+                            <div>
+                                <strong>100% Practical Computer Lab</strong>
+                                <span>Hands-on training &amp; guided workstation sessions</span>
+                            </div>
                         </div>
-                        <span class="badge badge-gold">Delhi &amp; Kanpur</span>
+                    </div>
+
+                    <div class="comp-info-strip" aria-label="Program highlights">
+                        <div class="comp-info-item">
+                            <i class="fas fa-laptop-code" aria-hidden="true"></i>
+                            <span>Practical Lab Training</span>
+                        </div>
+                        <div class="comp-info-item">
+                            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
+                            <span>Delhi &amp; Kanpur Centres</span>
+                        </div>
+                        <div class="comp-info-item">
+                            <i class="fas fa-clock" aria-hidden="true"></i>
+                            <span>Weekday &amp; Weekend Batches</span>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- All Computer & IT Subcourses -->
-        <section id="courses" class="pub-section">
+        <!-- Courses Section (Immediate Transition on Warm Beige) -->
+        <section id="courses" class="pub-section pub-section--beige">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-desktop"></i> Available Programs</span>
-                    <h2 class="pub-title">Computer &amp; IT <span>Courses</span></h2>
-                    <p class="pub-subtitle">Choose a program to view its full syllabus or enquire directly.</p>
+                    <h2 class="pub-title">Explore Our <span>Computer &amp; IT Courses</span></h2>
+                    <p class="pub-subtitle">Choose a program to view its full curriculum, duration, and career outcomes.</p>
                 </div>
 
-                <div class="cat-swipe-hint"><i class="fas fa-arrows-left-right"></i> Swipe to browse courses</div>
-                <div class="cat-courses-rail">
-                    <?php foreach ($computerCourses as $course): ?>
-                        <article class="cat-course-card cat-reveal">
+                <div class="comp-courses-grid">
+                    <?php foreach ($computerCourses as $course):
+                        $slug = (string) ($course['slug'] ?? '');
+                        $cardImg = $courseCardImages[$slug] ?? (string) $course['image'];
+                    ?>
+                        <article class="comp-course-card cat-reveal">
                             <div class="pub-course-media">
-                                <img src="<?= Response::e(skillam_url($course['image'])) ?>" alt="<?= Response::e($course['title']) ?>" loading="lazy" decoding="async">
+                                <img src="<?= Response::e(skillam_url($cardImg)) ?>" alt="<?= Response::e($course['title']) ?>" loading="lazy" decoding="async">
                                 <span class="pub-course-tag"><?= Response::e($course['tag']) ?></span>
                             </div>
                             <div class="pub-course-body">
@@ -101,7 +128,7 @@ require dirname(__DIR__) . '/includes/header.php';
                                 </div>
                                 <p class="cat-course-desc"><?= Response::e($course['short_desc']) ?></p>
                                 <div class="pub-course-actions">
-                                    <a href="<?= Response::e(public_url('courses/detail.php?course=' . urlencode($course['slug']))) ?>" class="btn btn-outline btn-sm" style="flex: 1;">View Course</a>
+                                    <a href="<?= Response::e(public_url('courses/detail.php?course=' . urlencode($slug))) ?>" class="btn btn-outline btn-sm" style="flex: 1;">View Details</a>
                                     <button type="button" class="btn btn-primary btn-sm js-enquire-course" data-category="computer" data-course="<?= Response::e($course['title']) ?>" style="flex: 1;">Enquire Now</button>
                                 </div>
                             </div>
@@ -112,7 +139,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <!-- Practical Training Highlights -->
-        <section class="pub-section pub-section--beige">
+        <section class="pub-section">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-bolt"></i> Practical Focus</span>
@@ -131,7 +158,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <!-- Classroom & Lab Photographs -->
-        <section class="pub-section">
+        <section class="pub-section pub-section--beige">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-images"></i> Inside Our Labs</span>
@@ -149,7 +176,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <!-- Career Opportunities -->
-        <section class="pub-section pub-section--beige">
+        <section class="pub-section">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-briefcase"></i> Career Paths</span>
@@ -167,7 +194,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <!-- Why Learn With Skillam -->
-        <section class="pub-section">
+        <section class="pub-section pub-section--beige">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-award"></i> The Skillam Advantage</span>
@@ -186,7 +213,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <!-- Instant Course Enquiry -->
-        <section id="contact" class="pub-section pub-section--beige">
+        <section id="contact" class="pub-section">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-paper-plane"></i> Quick Admission</span>

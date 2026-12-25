@@ -337,31 +337,92 @@
     });
   }
 
+  function syncCategoryPills(categoryValue) {
+    const catPills = document.querySelectorAll('.js-enq-cat-pill');
+    const categorySelect = document.getElementById('enquiryCategory');
+    const courseSelect = document.getElementById('enquiryCourse');
+
+    catPills.forEach(function (pill) {
+      const isMatch = (pill.getAttribute('data-category') || '') === (categoryValue || '');
+      pill.classList.toggle('is-active', isMatch);
+      pill.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
+    });
+
+    if (categorySelect && categorySelect.value !== (categoryValue || '')) {
+      categorySelect.value = categoryValue || '';
+    }
+
+    if (courseSelect) {
+      const chosenCat = categoryValue || '';
+      Array.from(courseSelect.options).forEach(function (opt) {
+        if (!opt.value) return;
+        const optCat = opt.getAttribute('data-category') || '';
+        opt.hidden = Boolean(chosenCat && optCat !== chosenCat);
+      });
+      if (courseSelect.selectedOptions[0] && courseSelect.selectedOptions[0].hidden) {
+        courseSelect.value = '';
+        courseSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }
+  }
+
+  function updateCoursePreview(courseSelect) {
+    const preview = document.querySelector('.js-enq-course-preview');
+    if (!preview || !courseSelect) return;
+
+    const opt = courseSelect.selectedOptions[0];
+    if (!opt || !opt.value) {
+      preview.hidden = true;
+      return;
+    }
+
+    const titleEl = preview.querySelector('.js-preview-title');
+    const tagEl = preview.querySelector('.js-preview-tag');
+    const descEl = preview.querySelector('.js-preview-desc');
+    const durEl = preview.querySelector('.js-preview-duration');
+    const modeEl = preview.querySelector('.js-preview-mode');
+    const eligEl = preview.querySelector('.js-preview-eligibility');
+
+    if (titleEl) titleEl.textContent = opt.value;
+    if (tagEl) {
+      const tag = opt.getAttribute('data-tag') || '';
+      tagEl.textContent = tag;
+      tagEl.hidden = !tag;
+    }
+    if (descEl) descEl.textContent = opt.getAttribute('data-desc') || '';
+    if (durEl) durEl.textContent = opt.getAttribute('data-duration') || 'Flexible';
+    if (modeEl) modeEl.textContent = opt.getAttribute('data-mode') || 'Offline';
+    if (eligEl) eligEl.textContent = opt.getAttribute('data-eligibility') || 'Open to all';
+
+    preview.hidden = false;
+  }
+
   function initEnquireButtons() {
     const categorySelect = document.getElementById('enquiryCategory');
     const courseSelect = document.getElementById('enquiryCourse');
 
+    document.querySelectorAll('.js-enq-cat-pill').forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        syncCategoryPills(pill.getAttribute('data-category') || '');
+      });
+    });
+
     if (categorySelect && courseSelect) {
       categorySelect.addEventListener('change', function () {
-        const chosenCat = categorySelect.value;
-        const options = Array.from(courseSelect.options);
-        options.forEach(function (opt) {
-          if (!opt.value) return;
-          const optCat = opt.getAttribute('data-category') || '';
-          opt.hidden = Boolean(chosenCat && optCat !== chosenCat);
-        });
-        if (courseSelect.selectedOptions[0] && courseSelect.selectedOptions[0].hidden) {
-          courseSelect.value = '';
-        }
+        syncCategoryPills(categorySelect.value);
       });
 
       courseSelect.addEventListener('change', function () {
         const selectedOpt = courseSelect.selectedOptions[0];
         const optCat = selectedOpt ? selectedOpt.getAttribute('data-category') : '';
         if (optCat && categorySelect.value !== optCat) {
-          categorySelect.value = optCat;
+          syncCategoryPills(optCat);
         }
+        updateCoursePreview(courseSelect);
       });
+
+      // Initialize preview if preselected
+      updateCoursePreview(courseSelect);
     }
 
     document.addEventListener('click', function (e) {
@@ -370,18 +431,14 @@
       const courseName = btn.getAttribute('data-course');
       const categoryName = btn.getAttribute('data-category');
       const select = document.getElementById('enquiryCourse');
-      const catSelect = document.getElementById('enquiryCategory');
 
-      if (catSelect && categoryName) {
-        catSelect.value = categoryName;
-        Array.from(select ? select.options : []).forEach(function (opt) {
-          if (!opt.value) return;
-          opt.hidden = (opt.getAttribute('data-category') || '') !== categoryName;
-        });
+      if (categoryName) {
+        syncCategoryPills(categoryName);
       }
 
       if (select && courseName) {
         select.value = courseName;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
         select.classList.add('is-preselected-pulse');
         setTimeout(function () { select.classList.remove('is-preselected-pulse'); }, 1800);
       }
@@ -422,32 +479,293 @@
   function initEnquiryForms() {
     const forms = document.querySelectorAll('.js-enquiry-form');
     forms.forEach(function (form) {
+      const card = form.closest('.enq-card') || form.parentElement;
+      const statusBox = form.querySelector('.js-form-status');
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const submitText = form.querySelector('.js-submit-text');
+      const successPanel = card ? card.querySelector('.js-enq-success') : null;
+      const resetBtn = card ? card.querySelector('.js-enq-reset') : null;
+      const progressWrap = card ? card.querySelector('.enq-progress-wrap') : null;
+      const progressFill = card ? card.querySelector('.js-enq-progress-fill') : null;
+      const progressPct = card ? card.querySelector('.js-enq-progress-pct') : null;
+      const progressLabel = card ? card.querySelector('.js-enq-progress-label') : null;
+      const progressTrack = card ? card.querySelector('.enq-progress-track') : null;
+
+      const nameInput = form.querySelector('[name="name"]');
+      const phoneInput = form.querySelector('[name="phone"]');
+      const emailInput = form.querySelector('[name="email"]');
+      const courseSelect = form.querySelector('[name="course"]');
+      const branchInput = form.querySelector('[name="branch"]');
+      const msgInput = form.querySelector('[name="message"]');
+      const charCount = form.querySelector('.js-enq-char-count');
+
+      function setFieldState(fieldName, valid, errorMsg, badgeText) {
+        const wrap = form.querySelector('.enq-field[data-field="' + fieldName + '"]');
+        if (!wrap) return;
+        const errEl = wrap.querySelector('.js-field-error');
+        const badgeEl = wrap.querySelector('.js-field-badge');
+        wrap.classList.remove('is-valid', 'is-invalid');
+        if (valid === true) {
+          wrap.classList.add('is-valid');
+        } else if (valid === false) {
+          wrap.classList.add('is-invalid');
+        }
+        if (errEl) errEl.textContent = errorMsg || '';
+        if (badgeEl) badgeEl.textContent = badgeText || '';
+      }
+
+      function validateName(showError) {
+        const val = (nameInput ? nameInput.value : '').trim();
+        if (val.length >= 2) {
+          setFieldState('name', true, '', '✓ Valid');
+          return true;
+        }
+        if (showError || val.length > 0) {
+          setFieldState('name', false, 'Please enter at least 2 characters.', '');
+        } else {
+          setFieldState('name', null, '', '');
+        }
+        return false;
+      }
+
+      function validatePhone(showError) {
+        const raw = phoneInput ? phoneInput.value : '';
+        const digits = raw.replace(/\D/g, '');
+        if (digits.length >= 10) {
+          setFieldState('phone', true, '', '✓ ' + digits.length + ' digits');
+          return true;
+        }
+        if (showError) {
+          setFieldState('phone', false, 'Please enter a valid 10-digit mobile number.', digits.length + '/10 digits');
+        } else if (digits.length > 0) {
+          setFieldState('phone', null, '', digits.length + '/10 digits');
+        } else {
+          setFieldState('phone', null, '', '');
+        }
+        return false;
+      }
+
+      function validateEmail(showError) {
+        const val = (emailInput ? emailInput.value : '').trim();
+        if (val === '') {
+          setFieldState('email', null, '', '');
+          return true;
+        }
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+          setFieldState('email', true, '', '✓ Valid');
+          return true;
+        }
+        if (showError) {
+          setFieldState('email', false, 'Please enter a valid email address.', '');
+        } else {
+          setFieldState('email', null, '', '');
+        }
+        return false;
+      }
+
+      function validateCourse(showError) {
+        const val = courseSelect ? courseSelect.value : '';
+        if (val) {
+          setFieldState('course', true, '', '✓ Selected');
+          return true;
+        }
+        if (showError) {
+          setFieldState('course', false, 'Please select a course.', '');
+        } else {
+          setFieldState('course', null, '', '');
+        }
+        return false;
+      }
+
+      function updateProgress() {
+        const reqDone = [
+          (nameInput && nameInput.value.trim().length >= 2),
+          (phoneInput && phoneInput.value.replace(/\D/g, '').length >= 10),
+          (courseSelect && Boolean(courseSelect.value))
+        ].filter(Boolean).length;
+
+        const pct = Math.round((reqDone / 3) * 100);
+        if (progressFill) progressFill.style.width = pct + '%';
+        if (progressPct) progressPct.textContent = pct + '%';
+        if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(pct));
+        if (progressLabel) {
+          const remaining = 3 - reqDone;
+          progressLabel.textContent = remaining === 0
+            ? 'Ready to submit your enquiry!'
+            : 'Complete ' + remaining + ' required field' + (remaining > 1 ? 's' : '') + ' to submit';
+        }
+      }
+
+      if (nameInput) {
+        nameInput.addEventListener('input', function () { validateName(false); updateProgress(); });
+        nameInput.addEventListener('blur', function () { if (nameInput.value.trim() !== '') validateName(true); });
+      }
+      if (phoneInput) {
+        phoneInput.addEventListener('input', function () {
+          phoneInput.value = phoneInput.value.replace(/[^\d+\s-]/g, '');
+          validatePhone(false);
+          updateProgress();
+        });
+        phoneInput.addEventListener('blur', function () { if (phoneInput.value.trim() !== '') validatePhone(true); });
+      }
+      if (emailInput) {
+        emailInput.addEventListener('input', function () { validateEmail(false); });
+        emailInput.addEventListener('blur', function () { validateEmail(true); });
+      }
+      if (courseSelect) {
+        courseSelect.addEventListener('change', function () {
+          validateCourse(false);
+          updateProgress();
+          updateCoursePreview(courseSelect);
+        });
+      }
+
+      // Interactive Branch Pills & Compact Tabbed Branch Card
+      function switchBranchTab(branchVal) {
+        if (!branchVal) return;
+        document.querySelectorAll('.js-branch-tab').forEach(function (tab) {
+          const isMatch = (tab.getAttribute('data-branch') || '') === branchVal;
+          tab.classList.toggle('is-active', isMatch);
+          tab.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        });
+        document.querySelectorAll('.js-branch-panel').forEach(function (panel) {
+          panel.hidden = (panel.getAttribute('data-branch') || '') !== branchVal;
+        });
+      }
+
+      function selectBranch(branchVal) {
+        if (branchInput) branchInput.value = branchVal;
+        form.querySelectorAll('.js-enq-branch-pill').forEach(function (pill) {
+          const active = (pill.getAttribute('data-branch') || '') === branchVal;
+          pill.classList.toggle('is-active', active);
+          pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        if (branchVal !== '') {
+          switchBranchTab(branchVal);
+        }
+
+        const branchesCard = document.querySelector('.js-branches-card');
+        if (branchesCard) {
+          branchesCard.classList.toggle('is-selected', branchVal !== '');
+        }
+
+        document.querySelectorAll('.js-select-branch-card').forEach(function (btn) {
+          const match = branchVal !== '' && (btn.getAttribute('data-branch') || '') === branchVal;
+          btn.classList.toggle('is-selected', match);
+          btn.textContent = match ? '✓ Selected for Enquiry' : 'Select for Enquiry';
+        });
+      }
+
+      document.querySelectorAll('.js-branch-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const val = tab.getAttribute('data-branch') || '';
+          switchBranchTab(val);
+        });
+      });
+
+      form.querySelectorAll('.js-enq-branch-pill').forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          selectBranch(pill.getAttribute('data-branch') || '');
+        });
+      });
+
+      document.querySelectorAll('.js-select-branch-card').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const val = btn.getAttribute('data-branch') || '';
+          selectBranch(val);
+          form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      });
+
+      // Quick Topic Chips & Char Counter
+      function updateCharCount() {
+        if (charCount && msgInput) {
+          charCount.textContent = msgInput.value.length + ' / 400';
+        }
+      }
+
+      if (msgInput) {
+        msgInput.addEventListener('input', updateCharCount);
+        updateCharCount();
+      }
+
+      form.querySelectorAll('.js-enq-topic').forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          if (!msgInput) return;
+          const topic = chip.getAttribute('data-topic') || '';
+          const isActive = chip.classList.toggle('is-active');
+          chip.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+
+          let parts = msgInput.value
+            .split(',')
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+
+          if (isActive) {
+            if (!parts.includes(topic)) parts.push(topic);
+          } else {
+            parts = parts.filter(function (p) { return p !== topic; });
+          }
+
+          msgInput.value = parts.join(', ').slice(0, 400);
+          updateCharCount();
+        });
+      });
+
+      // Reset / Submit Another Enquiry
+      if (resetBtn && successPanel) {
+        resetBtn.addEventListener('click', function () {
+          form.reset();
+          syncCategoryPills('');
+          selectBranch('');
+          updateCoursePreview(courseSelect);
+          form.querySelectorAll('.js-enq-topic').forEach(function (chip) {
+            chip.classList.remove('is-active');
+            chip.setAttribute('aria-pressed', 'false');
+          });
+          ['name', 'phone', 'email', 'course'].forEach(function (f) {
+            setFieldState(f, null, '', '');
+          });
+          updateCharCount();
+          updateProgress();
+          showStatus(statusBox, '', '');
+          successPanel.hidden = true;
+          form.hidden = false;
+          if (progressWrap) progressWrap.hidden = false;
+          if (nameInput) nameInput.focus();
+        });
+      }
+
+      // Initialize progress on load (handles preselected courses)
+      if (courseSelect && courseSelect.value) {
+        validateCourse(false);
+      }
+      updateProgress();
+
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
-        const statusBox = form.querySelector('.js-form-status');
-        const submitBtn = form.querySelector('button[type="submit"]');
 
-        const name = (form.querySelector('[name="name"]') || {}).value || '';
-        const email = (form.querySelector('[name="email"]') || {}).value || '';
-        const phone = (form.querySelector('[name="phone"]') || {}).value || '';
-        const course = (form.querySelector('[name="course"]') || {}).value || '';
+        const okName = validateName(true);
+        const okPhone = validatePhone(true);
+        const okEmail = validateEmail(true);
+        const okCourse = validateCourse(true);
 
-        if (name.trim().length < 2) {
-          showStatus(statusBox, 'Please enter your full name.', 'error');
+        if (!okName || !okPhone || !okEmail || !okCourse) {
+          showStatus(statusBox, 'Please complete the highlighted required fields.', 'error');
+          const firstInvalid = form.querySelector('.enq-field.is-invalid .form-control, .enq-field.is-invalid .form-select');
+          if (firstInvalid) {
+            firstInvalid.focus();
+            firstInvalid.classList.add('enq-shake');
+            setTimeout(function () { firstInvalid.classList.remove('enq-shake'); }, 350);
+          }
           return;
         }
-        if (email.trim() !== '' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-          showStatus(statusBox, 'Please enter a valid email address.', 'error');
-          return;
-        }
-        if (phone.replace(/\D/g, '').length < 10) {
-          showStatus(statusBox, 'Please enter a valid 10-digit mobile number.', 'error');
-          return;
-        }
-        if (!course) {
-          showStatus(statusBox, 'Please select a course.', 'error');
-          return;
-        }
+
+        const name = (nameInput ? nameInput.value : '').trim();
+        const phone = (phoneInput ? phoneInput.value : '').trim();
+        const course = courseSelect ? courseSelect.value : '';
+        const branch = (branchInput ? branchInput.value : '') || 'Any / Online Counselling';
 
         const cfg = window.SKILLAM_CONFIG || {};
         const formData = new FormData(form);
@@ -455,10 +773,8 @@
           formData.append('csrf_token', cfg.csrfToken);
         }
 
-        if (submitBtn) {
-          submitBtn.disabled = true;
-          submitBtn.textContent = 'Submitting Enquiry...';
-        }
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitText) submitText.textContent = 'Submitting Enquiry...';
         showStatus(statusBox, 'Sending your admission enquiry...', 'loading');
 
         try {
@@ -481,18 +797,44 @@
             }).catch(function () {});
           }
 
-          showStatus(statusBox, data.message || 'Thank you! Your admission enquiry has been received.', 'success');
           if (window.SkillamUI && window.SkillamUI.toast) {
             window.SkillamUI.toast('Admission enquiry submitted successfully!', 'success');
           }
-          form.reset();
+
+          if (successPanel) {
+            const msgEl = successPanel.querySelector('.js-enq-success-msg');
+            const summaryEl = successPanel.querySelector('.js-enq-success-summary');
+            if (msgEl) {
+              msgEl.textContent = data.message || ('Thank you, ' + name + '! Our academic counsellor will contact you shortly.');
+            }
+            if (summaryEl) {
+              summaryEl.replaceChildren();
+              [
+                ['Applicant', name],
+                ['Course', course],
+                ['Phone', phone],
+                ['Branch', branch]
+              ].forEach(function (pair) {
+                const row = document.createElement('div');
+                const strong = document.createElement('strong');
+                strong.textContent = pair[0] + ': ';
+                row.appendChild(strong);
+                row.appendChild(document.createTextNode(pair[1]));
+                summaryEl.appendChild(row);
+              });
+            }
+            form.hidden = true;
+            if (progressWrap) progressWrap.hidden = true;
+            successPanel.hidden = false;
+          } else {
+            showStatus(statusBox, data.message || 'Thank you! Your admission enquiry has been received.', 'success');
+            form.reset();
+          }
         } catch (err) {
           showStatus(statusBox, err.message || 'Unable to submit right now. Please call +91 81308 46706.', 'error');
         } finally {
-          if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Submit Admission Enquiry';
-          }
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitText) submitText.textContent = 'Submit Admission Enquiry';
         }
       });
     });
