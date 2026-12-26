@@ -139,22 +139,6 @@ foreach ($coursesList as $c) {
 
                 <div class="js-form-status form-hint" role="status" aria-live="polite"></div>
             </form>
-
-            <!-- Success State -->
-            <div class="enq-success-panel js-enq-success" hidden aria-live="polite">
-                <div class="enq-success-icon" aria-hidden="true">
-                    <i class="fas fa-check"></i>
-                </div>
-                <h4>Enquiry Submitted!</h4>
-                <p class="js-enq-success-msg">Thank you! Our academic counsellor will contact you shortly.</p>
-                <div class="enq-success-summary js-enq-success-summary"></div>
-                <div class="enq-success-actions">
-                    <button type="button" class="btn btn-outline js-enq-reset">Submit Another</button>
-                    <a href="tel:01145066413" class="btn btn-primary">
-                        <i class="fas fa-phone-alt" aria-hidden="true"></i> Call Counsellor
-                    </a>
-                </div>
-            </div>
         </div>
     </div>
 </div>

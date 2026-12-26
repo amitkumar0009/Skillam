@@ -71,8 +71,31 @@ $branches = skillam_branches();
         <a href="<?= Response::e(public_url('contact.php')) ?>" class="pub-mb-apply"><i class="fas fa-graduation-cap"></i> Enquire</a>
     </div>
 
+    <!-- Simple Enquiry Confirmation Popup Modal -->
+    <div class="modal-backdrop enq-modal-backdrop" id="enqSuccessModal" role="dialog" aria-modal="true" aria-labelledby="enqModalTitle" aria-hidden="true">
+        <div class="modal enq-modal">
+            <button type="button" class="enq-modal-close" data-modal-close aria-label="Close popup">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+            <div class="enq-modal-content">
+                <div class="enq-modal-check" aria-hidden="true">
+                    <i class="fas fa-check"></i>
+                </div>
+                <h3 id="enqModalTitle">Enquiry Submitted Successfully!</h3>
+                <p class="enq-modal-desc">Our team from Skillam will contact you soon. Thank you!</p>
+                <p class="enq-modal-redirect">
+                    Redirecting to home in <strong class="js-enq-redirect-sec">10</strong>s...
+                </p>
+                <a href="<?= Response::e(skillam_url('/')) ?>" class="btn btn-primary enq-modal-home-btn js-enq-home-btn">
+                    Go to Home
+                </a>
+            </div>
+        </div>
+    </div>
+
     <script>
         window.SKILLAM_CONFIG = {
+            homeUrl: <?= json_encode(skillam_url('/')) ?>,
             enquiryApiUrl: <?= json_encode(skillam_url('api/enquiries.php')) ?>,
             googleScriptUrl: "https://script.google.com/macros/s/AKfycbze23gRD-LPNKW2w-7TGhUGb8dpWpuBdhITpDGlaRokgJAqBNFW3Rr9B7Ni9aFT7qAD8Q/exec",
             csrfToken: <?= json_encode(Csrf::token()) ?>

@@ -848,22 +848,26 @@
         });
       });
 
-      // Reset / Submit Another Enquiry
+      // Reset helper
+      function resetFormState() {
+        form.reset();
+        syncCategoryPills('');
+        updateCoursePreview(courseSelect);
+        form.querySelectorAll('.js-enq-topic').forEach(function (chip) {
+          chip.classList.remove('is-active');
+          chip.setAttribute('aria-pressed', 'false');
+        });
+        ['name', 'phone', 'email', 'course'].forEach(function (f) {
+          setFieldState(f, null, '', '');
+        });
+        updateCharCount();
+        updateProgress();
+        showStatus(statusBox, '', '');
+      }
+
       if (resetBtn && successPanel) {
         resetBtn.addEventListener('click', function () {
-          form.reset();
-          syncCategoryPills('');
-          updateCoursePreview(courseSelect);
-          form.querySelectorAll('.js-enq-topic').forEach(function (chip) {
-            chip.classList.remove('is-active');
-            chip.setAttribute('aria-pressed', 'false');
-          });
-          ['name', 'phone', 'email', 'course'].forEach(function (f) {
-            setFieldState(f, null, '', '');
-          });
-          updateCharCount();
-          updateProgress();
-          showStatus(statusBox, '', '');
+          resetFormState();
           successPanel.hidden = true;
           form.hidden = false;
           if (progressWrap) progressWrap.hidden = false;
@@ -876,6 +880,8 @@
         validateCourse(false);
       }
       updateProgress();
+
+      const defaultSubmitLabel = submitText ? submitText.textContent.trim() : 'Submit Enquiry';
 
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -931,47 +937,84 @@
             }).catch(function () {});
           }
 
-          if (window.SkillamUI && window.SkillamUI.toast) {
-            window.SkillamUI.toast('Admission enquiry submitted successfully!', 'success');
-          }
+          resetFormState();
 
-          if (successPanel) {
-            const msgEl = successPanel.querySelector('.js-enq-success-msg');
-            const summaryEl = successPanel.querySelector('.js-enq-success-summary');
-            if (msgEl) {
-              msgEl.textContent = data.message || ('Thank you, ' + name + '! Our academic counsellor will contact you shortly.');
-            }
-            if (summaryEl) {
-              summaryEl.replaceChildren();
-              [
-                ['Applicant', name],
-                ['Course', course],
-                ['Phone', phone],
-                ['Branch', branch]
-              ].forEach(function (pair) {
-                const row = document.createElement('div');
-                const strong = document.createElement('strong');
-                strong.textContent = pair[0] + ': ';
-                row.appendChild(strong);
-                row.appendChild(document.createTextNode(pair[1]));
-                summaryEl.appendChild(row);
-              });
-            }
-            form.hidden = true;
-            if (progressWrap) progressWrap.hidden = true;
-            successPanel.hidden = false;
-          } else {
-            showStatus(statusBox, data.message || 'Thank you! Your admission enquiry has been received.', 'success');
-            form.reset();
+          const opened = openEnquirySuccessModal();
+
+          if (!opened) {
+            showStatus(statusBox, 'Enquiry submitted successfully! Redirecting to home...', 'success');
+            setTimeout(function () {
+              window.location.href = cfg.homeUrl || '/Skillam/';
+            }, 2000);
           }
         } catch (err) {
           showStatus(statusBox, err.message || 'Unable to submit right now. Please call +91 81308 46706.', 'error');
         } finally {
           if (submitBtn) submitBtn.disabled = false;
-          if (submitText) submitText.textContent = 'Submit Admission Enquiry';
+          if (submitText) submitText.textContent = defaultSubmitLabel;
         }
       });
     });
+  }
+
+  let enqRedirectTimer = null;
+  let enqModalEventsBound = false;
+
+  function clearEnquiryRedirectTimer() {
+    if (enqRedirectTimer) {
+      clearInterval(enqRedirectTimer);
+      enqRedirectTimer = null;
+    }
+  }
+
+  function openEnquirySuccessModal() {
+    const modalEl = document.getElementById('enqSuccessModal');
+    if (!modalEl) return false;
+
+    const cfg = window.SKILLAM_CONFIG || {};
+    const homeUrl = cfg.homeUrl || '/Skillam/';
+    const homeBtn = modalEl.querySelector('.js-enq-home-btn');
+    const secEl = modalEl.querySelector('.js-enq-redirect-sec');
+
+    if (homeBtn) homeBtn.href = homeUrl;
+
+    if (!enqModalEventsBound) {
+      enqModalEventsBound = true;
+      modalEl.addEventListener('click', function (e) {
+        if (e.target.closest('[data-modal-close]') || e.target === modalEl) {
+          clearEnquiryRedirectTimer();
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          clearEnquiryRedirectTimer();
+        }
+      });
+    }
+
+    if (window.SkillamUI && window.SkillamUI.modal) {
+      window.SkillamUI.modal.open(modalEl);
+    } else {
+      modalEl.classList.add('is-open');
+      modalEl.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    clearEnquiryRedirectTimer();
+    let remaining = 10;
+    if (secEl) secEl.textContent = String(remaining);
+
+    enqRedirectTimer = setInterval(function () {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearEnquiryRedirectTimer();
+        window.location.href = homeUrl;
+        return;
+      }
+      if (secEl) secEl.textContent = String(remaining);
+    }, 1000);
+
+    return true;
   }
 
   function showStatus(box, msg, state) {

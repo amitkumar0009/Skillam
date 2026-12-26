@@ -89,8 +89,7 @@ $activeNav       = $activeNav ?? 'aviation';
             </div>
 
             <div style="margin-top: var(--space-5); display: grid; gap: var(--space-2);">
-                <a href="<?= Response::e(public_url('apply.php')) ?>" class="btn btn-primary btn-block">Apply for Admission</a>
-                <a href="<?= Response::e(public_url('track-application.php')) ?>" class="btn btn-secondary btn-block">Track Application</a>
+                <a href="<?= Response::e(public_url('contact.php')) ?>" class="btn btn-primary btn-block">Enquire Now</a>
                 <a href="tel:01145066413" class="btn btn-outline btn-block"><i class="fas fa-phone" aria-hidden="true"></i> 011-45066413</a>
                 <a href="tel:+918130846706" class="btn btn-outline btn-block"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i> 8130846706</a>
             </div>
