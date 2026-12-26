@@ -11,7 +11,8 @@ $pageTitle       = 'Gallery | Skillam';
 $pageDescription = 'Discover the Skillam experience — aviation training, classrooms, computer labs, student events, and achievements.';
 $activeNav       = 'gallery';
 
-$items = skillam_gallery_items();
+$sections = skillam_gallery_sections('main_gallery');
+$items    = skillam_gallery_items();
 
 require __DIR__ . '/includes/header.php';
 ?>
@@ -28,21 +29,26 @@ require __DIR__ . '/includes/header.php';
             <div class="container">
                 <div class="pub-tabs" role="group" aria-label="Gallery Categories">
                     <button type="button" class="pub-tab-btn is-active" data-gallery-filter="all">All</button>
-                    <button type="button" class="pub-tab-btn" data-gallery-filter="aviation">Aviation Training</button>
-                    <button type="button" class="pub-tab-btn" data-gallery-filter="classroom">Classroom Activities</button>
-                    <button type="button" class="pub-tab-btn" data-gallery-filter="practical">Practical &amp; Computer Lab</button>
-                    <button type="button" class="pub-tab-btn" data-gallery-filter="events">Student Events</button>
-                    <button type="button" class="pub-tab-btn" data-gallery-filter="achievements">Achievements</button>
-                </div>
-
-                <div class="pub-gallery-grid">
-                    <?php foreach ($items as $item): ?>
-                        <div class="pub-gallery-item" data-category="<?= Response::e($item['category']) ?>">
-                            <img src="<?= Response::e(skillam_url($item['src'])) ?>" alt="<?= Response::e($item['alt']) ?>" loading="lazy">
-                            <div class="pub-gallery-overlay"><?= Response::e($item['label']) ?></div>
-                        </div>
+                    <?php foreach ($sections as $sec): ?>
+                        <button type="button" class="pub-tab-btn" data-gallery-filter="<?= Response::e($sec['key']) ?>"><?= Response::e($sec['title']) ?></button>
                     <?php endforeach; ?>
                 </div>
+
+                <?php if (empty($items)): ?>
+                    <div style="text-align: center; padding: 3rem 1rem; color: var(--color-warm-gray, #6b5e57);">
+                        <i class="fas fa-images" style="font-size: 2rem; opacity: 0.45; margin-bottom: 0.75rem; display: block;"></i>
+                        <p style="margin: 0; font-size: 1.05rem;">Gallery is empty.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="pub-gallery-grid">
+                        <?php foreach ($items as $item): ?>
+                            <div class="pub-gallery-item" data-category="<?= Response::e($item['category']) ?>">
+                                <img src="<?= Response::e(skillam_url($item['src'])) ?>" alt="<?= Response::e($item['alt']) ?>" loading="lazy">
+                                <div class="pub-gallery-overlay"><?= Response::e($item['label']) ?></div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </section>
 

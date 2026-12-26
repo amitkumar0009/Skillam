@@ -24,12 +24,7 @@ $highlights = [
     ['icon' => 'fa-user-check',   'title' => 'Personality & GD Prep',   'desc' => 'Stage confidence, group discussions, and HR interview skills.'],
 ];
 
-$photos = [
-    ['src' => 'images/picture1.webp',  'label' => 'Interactive English Class'],
-    ['src' => 'images/picture4.webp',  'label' => 'Group Discussion Practice'],
-    ['src' => 'images/picture7.webp',  'label' => 'Spoken English Session'],
-    ['src' => 'images/picture12.webp', 'label' => 'Personality Development'],
-];
+$photos = skillam_gallery_items_for_target('english', []);
 
 $whySkillam = [
     ['icon' => 'fa-users',           'title' => 'Small Interactive Batches', 'desc' => 'Every learner gets speaking time and personal feedback.'],
@@ -123,14 +118,18 @@ require dirname(__DIR__) . '/includes/header.php';
                     <span class="pub-eyebrow"><i class="fas fa-images"></i> Classroom Life</span>
                     <h2 class="pub-title">Interactive <span>Classroom Sessions</span></h2>
                 </div>
-                <div class="cat-photo-grid">
-                    <?php foreach ($photos as $photo): ?>
-                        <div class="cat-photo-card cat-reveal">
-                            <img src="<?= Response::e(skillam_url($photo['src'])) ?>" alt="<?= Response::e($photo['label']) ?>" loading="lazy" decoding="async">
-                            <span class="cat-photo-label"><?= Response::e($photo['label']) ?></span>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
+                <?php if (empty($photos)): ?>
+                    <p style="text-align: center; color: var(--color-warm-gray, #6b5e57); padding: 2rem 0; margin: 0;">No photos added yet.</p>
+                <?php else: ?>
+                    <div class="cat-photo-grid">
+                        <?php foreach ($photos as $photo): ?>
+                            <div class="cat-photo-card cat-reveal">
+                                <img src="<?= Response::e(skillam_url($photo['src'])) ?>" alt="<?= Response::e($photo['label']) ?>" loading="lazy" decoding="async">
+                                <span class="cat-photo-label"><?= Response::e($photo['label']) ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </section>
 

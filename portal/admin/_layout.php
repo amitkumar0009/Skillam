@@ -32,6 +32,7 @@ function admin_render_header(string $pageTitle, string $activeNav): void
         ]],
         ['group' => 'Platform & Governance', 'items' => [
             ['id' => 'cms', 'label' => 'CMS Content', 'icon' => 'fa-newspaper', 'href' => $adminBase . '/cms.php'],
+            ['id' => 'gallery', 'label' => 'Gallery Manager', 'icon' => 'fa-images', 'href' => $adminBase . '/gallery.php'],
             ['id' => 'reports', 'label' => 'Reports & Analytics', 'icon' => 'fa-chart-line', 'href' => $adminBase . '/reports.php'],
             ['id' => 'users', 'label' => 'Users', 'icon' => 'fa-user-shield', 'href' => $adminBase . '/users.php'],
         ]],

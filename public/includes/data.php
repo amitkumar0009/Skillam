@@ -603,41 +603,102 @@ function skillam_faqs(string $category = 'all'): array
 }
 
 /**
- * Verified Gallery Items (with CMS override support).
+ * Published gallery sections for a given target ('main_gallery', 'aviation', 'english', 'computer').
+ *
+ * @return array<int, array{key:string, title:string}>
+ */
+function skillam_gallery_sections(string $target = 'main_gallery'): array
+{
+    $sections = skillam_get_cms_sections('gallery_section');
+    $matched = [];
+    foreach ($sections as $key => $row) {
+        $rowTarget = (string) ($row['meta']['target'] ?? 'main_gallery');
+        if ($rowTarget === $target) {
+            $matched[] = [
+                'key'   => (string) $key,
+                'title' => (string) ($row['title'] ?? $key),
+            ];
+        }
+    }
+
+    return $matched;
+}
+
+/**
+ * Fetch published gallery images assigned to sections of a given target.
+ * Falls back to $fallback if no DB gallery items exist for that target yet.
+ *
+ * @param array<int, array<string, string>> $fallback
+ * @return array<int, array<string, string>>
+ */
+function skillam_gallery_items_for_target(string $target, array $fallback = []): array
+{
+    $sections = skillam_gallery_sections($target);
+    if (empty($sections)) {
+        return $fallback;
+    }
+
+    $sectionMap = [];
+    foreach ($sections as $sec) {
+        $sectionMap[$sec['key']] = $sec['title'];
+    }
+
+    $rawItems = skillam_get_cms_sections('gallery_item');
+    if (empty($rawItems)) {
+        return $fallback;
+    }
+
+    $grouped = [];
+    foreach ($sections as $sec) {
+        $grouped[$sec['key']] = [];
+    }
+
+    foreach ($rawItems as $row) {
+        $secKey = (string) ($row['meta']['section'] ?? '');
+        $src = trim((string) ($row['media_path'] ?? ''));
+        if ($src === '' || !isset($sectionMap[$secKey])) {
+            continue;
+        }
+        $label = trim((string) ($row['title'] ?? ''));
+        if ($label === '') {
+            $label = $sectionMap[$secKey];
+        }
+        $alt = trim((string) ($row['subtitle'] ?? ''));
+        if ($alt === '') {
+            $alt = $label;
+        }
+        $grouped[$secKey][] = [
+            'src'      => $src,
+            'category' => $secKey,
+            'label'    => $label,
+            'alt'      => $alt,
+        ];
+    }
+
+    // Round-robin interleave: pick 1 image per subsection in section order per pass
+    $matched = [];
+    $maxLen = 0;
+    foreach ($grouped as $list) {
+        $maxLen = max($maxLen, count($list));
+    }
+    for ($i = 0; $i < $maxLen; $i++) {
+        foreach ($sections as $sec) {
+            $key = $sec['key'];
+            if (isset($grouped[$key][$i])) {
+                $matched[] = $grouped[$key][$i];
+            }
+        }
+    }
+
+    return !empty($matched) ? $matched : $fallback;
+}
+
+/**
+ * Gallery Items from Gallery Manager (returns empty array when no photos are uploaded).
  *
  * @return array<int, array<string, string>>
  */
 function skillam_gallery_items(): array
 {
-    $cms = skillam_cms_section('gallery', 'items');
-    if ($cms && !empty($cms['meta']['items']) && is_array($cms['meta']['items'])) {
-        return $cms['meta']['items'];
-    }
-
-    return [
-        ['src' => 'images/aviation1.webp',  'category' => 'aviation',     'label' => 'Aviation Training',     'alt' => 'Aviation Training at Skillam'],
-        ['src' => 'images/aviation2.webp',  'category' => 'aviation',     'label' => 'Aviation Training',     'alt' => 'Cabin Crew Grooming Session'],
-        ['src' => 'images/aviation6.webp',  'category' => 'practical',    'label' => 'Practical Sessions',    'alt' => 'Practical Aviation Session'],
-        ['src' => 'images/aviation9.webp',  'category' => 'practical',    'label' => 'Practical Sessions',    'alt' => 'In-Flight Mock Training'],
-        ['src' => 'images/picture1.webp',   'category' => 'classroom',    'label' => 'Classroom Activities',  'alt' => 'English Classroom Session'],
-        ['src' => 'images/picture4.webp',   'category' => 'classroom',    'label' => 'Classroom Activities',  'alt' => 'Group Discussion Practice'],
-        ['src' => 'images/picture3.webp',   'category' => 'practical',    'label' => 'Computer Lab',          'alt' => 'Computer Lab Practical'],
-        ['src' => 'images/aviation10.webp', 'category' => 'events',       'label' => 'Student Events',        'alt' => 'Student Workshop Event'],
-        ['src' => 'images/aviation12.webp', 'category' => 'events',       'label' => 'Student Events',        'alt' => 'Skillam Student Event'],
-        ['src' => 'images/aviation15.webp', 'category' => 'achievements', 'label' => 'Student Achievements',  'alt' => 'Student Achievement'],
-        ['src' => 'images/aviation16.webp', 'category' => 'achievements', 'label' => 'Student Achievements',  'alt' => 'Certification & Recognition'],
-        ['src' => 'images/aviation17.webp', 'category' => 'aviation',     'label' => 'Aviation Training',     'alt' => 'Ground Staff Training'],
-        ['src' => 'images/picture2.webp',   'category' => 'aviation',     'label' => 'Aviation Training',     'alt' => 'Aviation Classroom Training'],
-        ['src' => 'images/picture5.webp',   'category' => 'classroom',    'label' => 'Classroom Activities',  'alt' => 'Interactive Learning Session'],
-        ['src' => 'images/picture6.webp',   'category' => 'practical',    'label' => 'Computer Lab',          'alt' => 'Advanced Computer Lab'],
-        ['src' => 'images/picture7.webp',   'category' => 'classroom',    'label' => 'Classroom Activities',  'alt' => 'Spoken English Session'],
-        ['src' => 'images/picture8.webp',   'category' => 'aviation',     'label' => 'Aviation Training',     'alt' => 'Grooming & Etiquette'],
-        ['src' => 'images/picture10.webp',  'category' => 'events',       'label' => 'Student Events',        'alt' => 'Workshop & Seminar'],
-        ['src' => 'images/picture12.webp',  'category' => 'classroom',    'label' => 'Classroom Activities',  'alt' => 'Personality Development'],
-        ['src' => 'images/picture15.webp',  'category' => 'achievements', 'label' => 'Student Achievements',  'alt' => 'Student Certification'],
-        ['src' => 'images/picture18.webp',  'category' => 'events',       'label' => 'Student Events',        'alt' => 'Campus Celebration'],
-        ['src' => 'images/picture22.webp',  'category' => 'practical',    'label' => 'Computer Lab',          'alt' => 'IT Practical Session'],
-        ['src' => 'images/picture25.webp',  'category' => 'achievements', 'label' => 'Student Achievements',  'alt' => 'Placement Celebration'],
-        ['src' => 'images/picture30.webp',  'category' => 'aviation',     'label' => 'Aviation Training',     'alt' => 'Airline Interview Prep'],
-    ];
+    return skillam_gallery_items_for_target('main_gallery', []);
 }

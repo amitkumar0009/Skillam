@@ -39,12 +39,7 @@ $careers = [
     'Freelancer',
 ];
 
-$photos = [
-    ['src' => 'images/computer-hero.jpg',     'label' => 'Guided Workstation Lab'],
-    ['src' => 'images/course-basic-it.jpg',   'label' => 'MS Office & Practical Sessions'],
-    ['src' => 'images/course-advanced-it.jpg','label' => 'Advanced IT & Analytics Lab'],
-    ['src' => 'images/picture22.webp',        'label' => 'Interactive Classroom Training'],
-];
+$photos = skillam_gallery_items_for_target('computer', []);
 
 $whySkillam = [
     ['icon' => 'fa-chalkboard-user', 'title' => 'Guided Lab Mentors',   'desc' => 'Step-by-step faculty support during every practical session.'],
@@ -141,14 +136,18 @@ require dirname(__DIR__) . '/includes/header.php';
                     <span class="pub-eyebrow"><i class="fas fa-images"></i> Inside Our Labs</span>
                     <h2 class="pub-title">Classroom &amp; <span>Lab Sessions</span></h2>
                 </div>
-                <div class="cat-photo-grid">
-                    <?php foreach ($photos as $photo): ?>
-                        <div class="cat-photo-card cat-reveal">
-                            <img src="<?= Response::e(skillam_url($photo['src'])) ?>" alt="<?= Response::e($photo['label']) ?>" loading="lazy" decoding="async">
-                            <span class="cat-photo-label"><?= Response::e($photo['label']) ?></span>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
+                <?php if (empty($photos)): ?>
+                    <p style="text-align: center; color: var(--color-warm-gray, #6b5e57); padding: 2rem 0; margin: 0;">No photos added yet.</p>
+                <?php else: ?>
+                    <div class="cat-photo-grid">
+                        <?php foreach ($photos as $photo): ?>
+                            <div class="cat-photo-card cat-reveal">
+                                <img src="<?= Response::e(skillam_url($photo['src'])) ?>" alt="<?= Response::e($photo['label']) ?>" loading="lazy" decoding="async">
+                                <span class="cat-photo-label"><?= Response::e($photo['label']) ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </section>
 
