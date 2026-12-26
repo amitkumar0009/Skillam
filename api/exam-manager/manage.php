@@ -168,13 +168,19 @@ try {
 
             foreach ($exams as &$exRow) {
                 $exRow['course_group'] = em_normalize_course_group((string) ($exRow['cou_name'] ?? ''));
+                $exRow['exam_code'] = str_pad((string) ((int) $exRow['ex_id']), 4, '0', STR_PAD_LEFT);
             }
             unset($exRow);
+
+            $statusRow = Database::fetchOne("SHOW TABLE STATUS LIKE 'exam_tbl'", [], 'exam');
+            $maxRow = Database::fetchOne('SELECT COALESCE(MAX(ex_id), 0) + 1 AS next_id FROM exam_tbl', [], 'exam');
+            $nextExamId = max((int) ($statusRow['Auto_increment'] ?? 1), (int) ($maxRow['next_id'] ?? 1));
 
             Response::success([
                 'courses'             => $courses,
                 'exams'               => $exams,
                 'pending_evaluations' => $pendingEvaluations,
+                'next_exam_id'        => $nextExamId,
             ]);
         }
 

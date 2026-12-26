@@ -328,7 +328,10 @@ student_render_header('Student Dashboard', 'dashboard', $ctx);
                 <?php foreach ($upcomingExams as $ex): ?>
                     <div class="st-item">
                         <div>
-                            <div class="st-item-title"><?= Response::e((string) $ex['ex_title']) ?></div>
+                            <div class="st-item-title">
+                                <span class="st-badge st-badge-beige" style="margin-right:0.35rem;">#<?= Response::e(str_pad((string) ((int) $ex['ex_id']), 4, '0', STR_PAD_LEFT)) ?></span>
+                                <?= Response::e((string) $ex['ex_title']) ?>
+                            </div>
                             <div class="st-item-meta">
                                 <?= Response::e((string) ($ex['cou_name'] ?: 'General')) ?>
                                 &bull; <?= (int) $ex['ex_questlimit_display'] ?> Qs
@@ -362,7 +365,10 @@ student_render_header('Student Dashboard', 'dashboard', $ctx);
                     ?>
                     <div class="st-item">
                         <div>
-                            <div class="st-item-title"><?= Response::e((string) $res['ex_title']) ?></div>
+                            <div class="st-item-title">
+                                <span class="st-badge st-badge-beige" style="margin-right:0.35rem;">#<?= Response::e(str_pad((string) ((int) $res['ex_id']), 4, '0', STR_PAD_LEFT)) ?></span>
+                                <?= Response::e((string) $res['ex_title']) ?>
+                            </div>
                             <div class="st-item-meta"><?= Response::e((string) ($res['cou_name'] ?: 'Assessment')) ?> &bull; Score: <?= $correct ?> / <?= $totalQ ?></div>
                         </div>
                         <span class="st-badge <?= $pct >= 50 ? 'st-badge-success' : 'st-badge-danger' ?>"><?= $pct ?>%</span>

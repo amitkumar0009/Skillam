@@ -14,6 +14,7 @@
     activeTab: 'exams',
     courses: [],
     exams: [],
+    nextExamId: 1,
     pendingEvaluations: [],
     selectedExamId: 0,
     questions: [],
@@ -99,6 +100,7 @@
     const data = await apiGet({ action: 'overview' });
     state.courses = data.courses || [];
     state.exams = data.exams || [];
+    state.nextExamId = Number(data.next_exam_id || 1);
     state.pendingEvaluations = data.pending_evaluations || [];
     if (!state.selectedExamId && state.exams.length > 0) {
       state.selectedExamId = Number(state.exams[0].ex_id);
@@ -115,6 +117,10 @@
     else if (state.activeTab === 'assign') renderAssignTab();
     else if (state.activeTab === 'evaluate') renderEvaluateTab();
     else if (state.activeTab === 'results') renderResultsTab();
+  }
+
+  function formatExamCode(exId) {
+    return String(Number(exId) || 0).padStart(4, '0');
   }
 
   function toDtLocal(sqlDt) {
@@ -192,7 +198,7 @@
           <h3 style="font-family:var(--font-serif);color:var(--color-deep-wine);margin:0.5rem 0 0.2rem;font-size:1.3rem;">
             ${esc(exam.ex_title)}
           </h3>
-          <div style="font-size:0.8rem;color:var(--color-text-muted);">Exam ID #${exam.ex_id}${exam.ex_created ? ' &bull; Created ' + esc(formatDt(exam.ex_created)) : ''}</div>
+          <div style="font-size:0.8rem;color:var(--color-text-muted);">Exam ID #${formatExamCode(exam.ex_id)}${exam.ex_created ? ' &bull; Created ' + esc(formatDt(exam.ex_created)) : ''}</div>
         </div>
         <button type="button" class="btn btn-outline btn-sm" id="emDetailCloseX" aria-label="Close"><i class="fas fa-times"></i></button>
       </div>
@@ -376,7 +382,7 @@
         return `
       <tr class="em-exam-row" data-exam-row="${e.ex_id}" title="Click to view full exam details">
         <td>
-          <strong>${esc(e.ex_title)}</strong>
+          <span class="em-pill" style="margin-right:0.35rem;">#${esc(formatExamCode(e.ex_id))}</span><strong>${esc(e.ex_title)}</strong>
           <div style="font-size:0.78rem;color:var(--color-text-muted);">${esc(e.cou_name || 'General')}</div>
           ${e.ex_description ? `<div style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.15rem;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(e.ex_description)}</div>` : ''}
         </td>
@@ -423,11 +429,15 @@
     contentEl.innerHTML = `
       <section class="em-card">
         <h2 style="font-family:var(--font-serif);color:var(--color-deep-wine);margin:0 0 0.75rem;">
-          ${ex.ex_id ? 'Edit Examination #' + ex.ex_id : 'Create New Examination'}
+          ${ex.ex_id ? 'Edit Examination #' + formatExamCode(ex.ex_id) : 'Create New Examination'}
         </h2>
         <form id="emExamForm">
           <input type="hidden" name="exam_id" value="${ex.ex_id}">
           <div class="em-grid-2">
+            <div class="em-field">
+              <label>Exam ID (Auto)</label>
+              <input class="em-input" type="text" value="${esc(formatExamCode(ex.ex_id || state.nextExamId))}" readonly style="background:var(--color-warm-cream);font-weight:600;color:var(--color-deep-wine);">
+            </div>
             <div class="em-field">
               <label>Examination Title</label>
               <input class="em-input" name="ex_title" required value="${esc(ex.ex_title)}">
@@ -1036,7 +1046,7 @@
       const q = state.assignExamSearch.trim().toLowerCase();
       const matched = q
         ? activeExams.filter((e) =>
-            `${e.ex_title || ''} ${e.cou_name || ''}`.toLowerCase().includes(q)
+            `${formatExamCode(e.ex_id)} ${e.ex_title || ''} ${e.cou_name || ''}`.toLowerCase().includes(q)
           )
         : activeExams;
 
@@ -1047,7 +1057,7 @@
       return matched.map((e) => {
         const statusLabel = getExamScheduleStatus(e) === 'scheduled' ? 'Scheduled' : 'Running';
         return `<option value="${e.ex_id}" ${Number(state.assignExamId) === Number(e.ex_id) ? 'selected' : ''}>
-          ${esc(e.ex_title)} [${statusLabel} • ${e.question_count} Qs • ${e.assigned_count || 0} assigned]
+          [#${esc(formatExamCode(e.ex_id))}] ${esc(e.ex_title)} [${statusLabel} • ${e.question_count} Qs • ${e.assigned_count || 0} assigned]
         </option>`;
       }).join('');
     }

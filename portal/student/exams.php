@@ -146,7 +146,10 @@ student_render_header('Examinations', 'exams', $ctx);
         <?php foreach ($inProgressSessions as $sess): ?>
             <div class="st-item">
                 <div>
-                    <div class="st-item-title"><?= Response::e((string) $sess['ex_title']) ?></div>
+                    <div class="st-item-title">
+                        <span class="st-badge st-badge-beige" style="margin-right:0.35rem;">#<?= Response::e(str_pad((string) ((int) $sess['exam_id']), 4, '0', STR_PAD_LEFT)) ?></span>
+                        <?= Response::e((string) $sess['ex_title']) ?>
+                    </div>
                     <div class="st-item-meta">
                         <?= Response::e((string) ($sess['cou_name'] ?: 'General')) ?>
                         &bull; Expires: <?= Response::e(student_format_date((string) $sess['expires_at'], 'd M Y, h:i A')) ?>
@@ -171,7 +174,10 @@ student_render_header('Examinations', 'exams', $ctx);
                 <?php foreach ($availableExams as $ex): ?>
                     <div class="st-item" style="flex-wrap:wrap;align-items:center;">
                         <div style="flex:1;min-width:200px;">
-                            <div class="st-item-title"><?= Response::e((string) $ex['ex_title']) ?></div>
+                            <div class="st-item-title">
+                                <span class="st-badge st-badge-beige" style="margin-right:0.35rem;">#<?= Response::e(str_pad((string) ((int) $ex['ex_id']), 4, '0', STR_PAD_LEFT)) ?></span>
+                                <?= Response::e((string) $ex['ex_title']) ?>
+                            </div>
                             <div class="st-item-meta">
                                 <?= Response::e((string) ($ex['cou_name'] ?: 'General')) ?>
                                 &bull; <?= (int) $ex['ex_questlimit_display'] ?> Questions
@@ -212,7 +218,10 @@ student_render_header('Examinations', 'exams', $ctx);
                     <div class="st-item" style="flex-direction:column;align-items:stretch;gap:0.45rem;">
                         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;">
                             <div>
-                                <div class="st-item-title"><?= Response::e((string) $ce['ex_title']) ?></div>
+                                <div class="st-item-title">
+                                    <span class="st-badge st-badge-beige" style="margin-right:0.35rem;">#<?= Response::e(str_pad((string) ((int) $ce['ex_id']), 4, '0', STR_PAD_LEFT)) ?></span>
+                                    <?= Response::e((string) $ce['ex_title']) ?>
+                                </div>
                                 <div class="st-item-meta">
                                     <?= Response::e((string) ($ce['cou_name'] ?: 'Assessment')) ?>
                                     &bull; Correct: <?= $correct ?> / <?= $totalQ ?>
