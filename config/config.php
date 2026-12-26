@@ -123,7 +123,7 @@ if (!defined('DB_CONNECTIONS')) {
 // Session & Security Settings
 // -----------------------------------------------------------------------------
 define('SESSION_NAME', 'SKILLAM_SESSID');
-define('SESSION_LIFETIME', 7200); // 2 hours
+define('SESSION_LIFETIME', 1800); // 30 minutes
 define('SESSION_COOKIE_HTTPONLY', true);
 define('SESSION_COOKIE_SAMESITE', 'Lax');
 define('SESSION_COOKIE_SECURE', (PHP_SAPI !== 'cli' && !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'));

@@ -15,6 +15,7 @@ declare(strict_types=1);
 class Auth
 {
     private const SESSION_USER_KEY = '_skillam_user';
+    private const SESSION_LAST_ACTIVITY_KEY = '_skillam_last_activity';
 
     /**
      * Start a hardened PHP session if not already active.
@@ -32,13 +33,16 @@ class Auth
             return;
         }
 
+        $lifetime = defined('SESSION_LIFETIME') ? (int) SESSION_LIFETIME : 1800;
+
         ini_set('session.use_strict_mode', '1');
         ini_set('session.use_only_cookies', '1');
         ini_set('session.cookie_httponly', '1');
+        ini_set('session.gc_maxlifetime', (string) max(1800, $lifetime));
 
         session_name(defined('SESSION_NAME') ? SESSION_NAME : 'SKILLAM_SESSID');
         session_set_cookie_params([
-            'lifetime' => defined('SESSION_LIFETIME') ? SESSION_LIFETIME : 7200,
+            'lifetime' => $lifetime,
             'path'     => '/',
             'domain'   => '',
             'secure'   => defined('SESSION_COOKIE_SECURE') ? SESSION_COOKIE_SECURE : false,
@@ -47,6 +51,32 @@ class Auth
         ]);
 
         session_start();
+
+        if (isset($_SESSION[self::SESSION_USER_KEY])) {
+            $now = time();
+            $lastActivity = isset($_SESSION[self::SESSION_LAST_ACTIVITY_KEY])
+                ? (int) $_SESSION[self::SESSION_LAST_ACTIVITY_KEY]
+                : (int) ($_SESSION[self::SESSION_USER_KEY]['logged_at'] ?? 0);
+
+            if ($lastActivity > 0 && ($now - $lastActivity) > $lifetime) {
+                self::logout();
+                return;
+            }
+
+            $_SESSION[self::SESSION_LAST_ACTIVITY_KEY] = $now;
+
+            if (!headers_sent() && ini_get('session.use_cookies')) {
+                $params = session_get_cookie_params();
+                setcookie(session_name(), session_id(), [
+                    'expires'  => $now + $lifetime,
+                    'path'     => $params['path'] ?: '/',
+                    'domain'   => $params['domain'] ?: '',
+                    'secure'   => (bool) $params['secure'],
+                    'httponly' => (bool) $params['httponly'],
+                    'samesite' => $params['samesite'] ?? 'Lax',
+                ]);
+            }
+        }
     }
 
     /**
@@ -87,6 +117,7 @@ class Auth
             'student_data_id' => isset($user['student_data_id']) ? (int) $user['student_data_id'] : null,
             'logged_at'       => time(),
         ];
+        $_SESSION[self::SESSION_LAST_ACTIVITY_KEY] = time();
     }
 
     /**
