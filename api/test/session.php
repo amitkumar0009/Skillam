@@ -76,6 +76,12 @@ try {
                 'exam'
             );
 
+            $isStudent = ($role === ROLE_STUDENT);
+            $assignJoin = $isStudent
+                ? 'INNER JOIN exam_assignments asg ON asg.exam_id = e.ex_id AND asg.exmne_id = ?'
+                : '';
+            $availParams = $isStudent ? [$exmneId, $exmneId] : [$exmneId];
+
             $available = Database::fetchAll(
                 "SELECT e.ex_id, e.cou_id, e.ex_title, e.ex_time_limit, e.ex_questlimit_display, e.ex_description,
                         c.cou_name,
@@ -93,12 +99,13 @@ try {
                             ELSE 'open'
                         END AS schedule_state
                  FROM exam_tbl e
+                 {$assignJoin}
                  LEFT JOIN course_tbl c ON c.cou_id = e.cou_id
                  LEFT JOIN exam_settings s ON s.exam_id = e.ex_id
                  WHERE COALESCE(s.is_published, 1) = 1
                  HAVING active_questions > 0 AND attempts_used < max_attempts
                  ORDER BY e.ex_id DESC",
-                [$exmneId],
+                $availParams,
                 'exam'
             );
 
@@ -165,7 +172,8 @@ try {
             if ($examId <= 0) {
                 Response::error('Invalid exam_id.', 400);
             }
-            $res = ExamEngine::startOrResumeSession($examId, $exmneId);
+            $isStaffPreview = in_array($role, [ROLE_ADMIN, ROLE_EMPLOYEE], true);
+            $res = ExamEngine::startOrResumeSession($examId, $exmneId, $isStaffPreview);
             Response::success($res);
         }
 

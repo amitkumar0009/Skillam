@@ -25,12 +25,95 @@ if (!in_array($role, [ROLE_ADMIN, ROLE_EMPLOYEE], true)) {
 $user = Auth::user() ?? [];
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
+/**
+ * Map a course name/category to one of the 3 top-level exam course groups.
+ */
+function em_normalize_course_group(string $name, string $category = ''): string
+{
+    $hay = strtolower(trim($category . ' ' . $name));
+    if (
+        str_contains($hay, 'aviation')
+        || str_contains($hay, 'cabin')
+        || str_contains($hay, 'ground')
+        || str_contains($hay, 'air hostess')
+        || str_contains($hay, 'hospitality')
+        || str_contains($hay, 'airport')
+        || str_contains($hay, 'ticketing')
+    ) {
+        return 'aviation';
+    }
+    if (
+        str_contains($hay, 'english')
+        || str_contains($hay, 'language')
+        || str_contains($hay, 'communication')
+        || str_contains($hay, 'lang.')
+        || preg_match('/\beng\b/', $hay) === 1
+    ) {
+        return 'language';
+    }
+    return 'computer';
+}
+
+/**
+ * Sync active courses from admission.courses into exam.course_tbl and return
+ * ONLY those courses (each with its exam.course_tbl cou_id and course_group).
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function em_get_categorized_courses(): array
+{
+    $mainCourses = Database::fetchAll(
+        'SELECT id, course_code, title, category FROM courses WHERE is_active = 1 ORDER BY title ASC',
+        [],
+        'admission'
+    );
+
+    if (empty($mainCourses)) {
+        return [];
+    }
+
+    $examCourses = Database::fetchAll('SELECT cou_id, cou_name FROM course_tbl', [], 'exam');
+    $couIdByLowerName = [];
+    foreach ($examCourses as $ec) {
+        $key = strtolower(trim((string) ($ec['cou_name'] ?? '')));
+        if ($key !== '' && !isset($couIdByLowerName[$key])) {
+            $couIdByLowerName[$key] = (int) $ec['cou_id'];
+        }
+    }
+
+    $result = [];
+    foreach ($mainCourses as $mc) {
+        $title = trim((string) ($mc['title'] ?? ''));
+        if ($title === '') {
+            continue;
+        }
+        $key = strtolower($title);
+        if (!isset($couIdByLowerName[$key])) {
+            $couIdByLowerName[$key] = (int) Database::insert(
+                'INSERT INTO course_tbl (cou_name) VALUES (?)',
+                [$title],
+                'exam'
+            );
+        }
+
+        $result[] = [
+            'cou_id'       => $couIdByLowerName[$key],
+            'cou_name'     => $title,
+            'course_code'  => (string) ($mc['course_code'] ?? ''),
+            'category'     => (string) ($mc['category'] ?? ''),
+            'course_group' => em_normalize_course_group($title, (string) ($mc['category'] ?? '')),
+        ];
+    }
+
+    return $result;
+}
+
 try {
     if ($method === 'GET') {
         $action = (string) ($_GET['action'] ?? 'overview');
 
         if ($action === 'overview') {
-            $courses = Database::fetchAll('SELECT cou_id, cou_name FROM course_tbl ORDER BY cou_name ASC', [], 'exam');
+            $courses = em_get_categorized_courses();
             $exams = Database::fetchAll(
                 "SELECT e.ex_id, e.cou_id, e.ex_title, e.ex_time_limit, e.ex_questlimit_display, e.ex_description, e.ex_created,
                         c.cou_name,
@@ -45,7 +128,13 @@ try {
                         COALESCE(s.max_attempts, 1) AS max_attempts,
                         (SELECT COUNT(*) FROM exam_question_tbl q WHERE q.exam_id = e.ex_id AND q.exam_status = 'active') AS question_count,
                         (SELECT COUNT(*) FROM exam_attempt ea WHERE ea.exam_id = e.ex_id) AS attempt_count,
-                        (SELECT COUNT(*) FROM exam_answer_evaluations ev WHERE ev.exam_id = e.ex_id AND ev.evaluation_status = 'pending') AS pending_eval_count
+                        (SELECT COUNT(*) FROM exam_answer_evaluations ev WHERE ev.exam_id = e.ex_id AND ev.evaluation_status = 'pending') AS pending_eval_count,
+                        (SELECT COUNT(*) FROM exam_assignments asg WHERE asg.exam_id = e.ex_id) AS assigned_count,
+                        CASE
+                            WHEN s.scheduled_end IS NOT NULL AND NOW() > s.scheduled_end THEN 'expired'
+                            WHEN s.scheduled_start IS NOT NULL AND NOW() < s.scheduled_start THEN 'scheduled'
+                            ELSE 'running'
+                        END AS schedule_status
                  FROM exam_tbl e
                  LEFT JOIN course_tbl c ON c.cou_id = e.cou_id
                  LEFT JOIN exam_settings s ON s.exam_id = e.ex_id
@@ -77,6 +166,11 @@ try {
                 'exam'
             );
 
+            foreach ($exams as &$exRow) {
+                $exRow['course_group'] = em_normalize_course_group((string) ($exRow['cou_name'] ?? ''));
+            }
+            unset($exRow);
+
             Response::success([
                 'courses'             => $courses,
                 'exams'               => $exams,
@@ -107,6 +201,92 @@ try {
                 'exam'
             );
             Response::success(['questions' => $questions]);
+        }
+
+        if ($action === 'exam_assignments') {
+            $examId = (int) ($_GET['exam_id'] ?? 0);
+            if ($examId <= 0) {
+                Response::error('Invalid exam_id.', 400);
+            }
+
+            $exam = Database::fetchOne(
+                "SELECT e.ex_id, e.cou_id, e.ex_title, e.ex_time_limit, c.cou_name,
+                        COALESCE(s.is_published, 1) AS is_published,
+                        s.scheduled_start, s.scheduled_end,
+                        CASE
+                            WHEN s.scheduled_end IS NOT NULL AND NOW() > s.scheduled_end THEN 'expired'
+                            WHEN s.scheduled_start IS NOT NULL AND NOW() < s.scheduled_start THEN 'scheduled'
+                            ELSE 'running'
+                        END AS schedule_status
+                 FROM exam_tbl e
+                 LEFT JOIN course_tbl c ON c.cou_id = e.cou_id
+                 LEFT JOIN exam_settings s ON s.exam_id = e.ex_id
+                 WHERE e.ex_id = ? LIMIT 1",
+                [$examId],
+                'exam'
+            );
+            if (!$exam) {
+                Response::error('Examination not found.', 404);
+            }
+            if (($exam['schedule_status'] ?? '') === 'expired') {
+                Response::error('This examination has expired and cannot be assigned.', 400);
+            }
+
+            $assignedRows = Database::fetchAll(
+                'SELECT exmne_id FROM exam_assignments WHERE exam_id = ?',
+                [$examId],
+                'exam'
+            );
+            $assignedSet = [];
+            foreach ($assignedRows as $ar) {
+                $assignedSet[(int) $ar['exmne_id']] = true;
+            }
+
+            $attemptRows = Database::fetchAll(
+                'SELECT DISTINCT exmne_id FROM exam_attempt WHERE exam_id = ?',
+                [$examId],
+                'exam'
+            );
+            $attemptSet = [];
+            foreach ($attemptRows as $atr) {
+                $attemptSet[(int) $atr['exmne_id']] = true;
+            }
+
+            $students = Database::fetchAll(
+                "SELECT u.id AS student_id, u.user_id, u.first_name, u.last_name, u.email, u.phone, u.course,
+                        sa.examinee_id,
+                        GROUP_CONCAT(DISTINCT b.batch_name ORDER BY b.batch_name SEPARATOR ', ') AS batch_names,
+                        GROUP_CONCAT(DISTINCT b.id ORDER BY b.id SEPARATOR ',') AS batch_ids
+                 FROM users u
+                 LEFT JOIN student_auth sa ON sa.student_data_id = u.id
+                 LEFT JOIN batch_students bs ON bs.student_id = u.id AND bs.status = 'active'
+                 LEFT JOIN batches b ON b.id = bs.batch_id
+                 WHERE u.role = 'student'
+                 GROUP BY u.id, u.user_id, u.first_name, u.last_name, u.email, u.phone, u.course, sa.examinee_id
+                 ORDER BY u.first_name ASC, u.last_name ASC, u.id DESC",
+                [],
+                'admission'
+            );
+
+            foreach ($students as &$st) {
+                $exId = !empty($st['examinee_id']) ? (int) $st['examinee_id'] : 0;
+                $st['full_name'] = trim((string) ($st['first_name'] ?? '') . ' ' . (string) ($st['last_name'] ?? ''));
+                $st['is_assigned'] = $exId > 0 && isset($assignedSet[$exId]);
+                $st['has_attempted'] = $exId > 0 && isset($attemptSet[$exId]);
+            }
+            unset($st);
+
+            $batches = Database::fetchAll(
+                "SELECT id, batch_name, course_code FROM batches WHERE status IN ('active', 'upcoming') ORDER BY batch_name ASC",
+                [],
+                'admission'
+            );
+
+            Response::success([
+                'exam'     => $exam,
+                'students' => $students,
+                'batches'  => $batches,
+            ]);
         }
 
         if ($action === 'results') {
@@ -254,15 +434,121 @@ try {
 
             Auth::logAudit('exam.saved', 'exam', (string) $examId, ['title' => $title]);
             if ($isPublished === 1) {
-                Notifier::notifyExamCourseStudents(
-                    $couId,
-                    'exam_scheduled',
-                    'Exam Scheduled: ' . $title,
-                    $schedStart ? ('Starts: ' . $schedStart . ' | Duration: ' . $timeLimit . ' mins') : ('Duration: ' . $timeLimit . ' mins'),
-                    BASE_URL . '/portal/student/exams.php'
+                $assignedExaminees = Database::fetchAll(
+                    'SELECT exmne_id FROM exam_assignments WHERE exam_id = ?',
+                    [$examId],
+                    'exam'
                 );
+                $msg = $schedStart ? ('Starts: ' . $schedStart . ' | Duration: ' . $timeLimit . ' mins') : ('Duration: ' . $timeLimit . ' mins');
+                foreach ($assignedExaminees as $ae) {
+                    Notifier::notifyExaminee(
+                        (int) $ae['exmne_id'],
+                        'exam_scheduled',
+                        'Exam Scheduled: ' . $title,
+                        $msg,
+                        BASE_URL . '/portal/student/exams.php'
+                    );
+                }
             }
             Response::success(['exam_id' => $examId], 'Examination saved successfully.');
+        }
+
+        if ($action === 'save_assignments') {
+            $examId = (int) ($input['exam_id'] ?? 0);
+            $studentIdsRaw = $input['student_ids'] ?? [];
+            if ($examId <= 0 || !is_array($studentIdsRaw)) {
+                Response::error('Invalid exam_id or student_ids.', 400);
+            }
+
+            $exam = Database::fetchOne(
+                "SELECT e.ex_id, e.ex_title, e.ex_time_limit,
+                        COALESCE(s.is_published, 1) AS is_published,
+                        s.scheduled_start, s.scheduled_end,
+                        CASE WHEN s.scheduled_end IS NOT NULL AND NOW() > s.scheduled_end THEN 1 ELSE 0 END AS is_expired
+                 FROM exam_tbl e
+                 LEFT JOIN exam_settings s ON s.exam_id = e.ex_id
+                 WHERE e.ex_id = ? LIMIT 1",
+                [$examId],
+                'exam'
+            );
+            if (!$exam) {
+                Response::error('Examination not found.', 404);
+            }
+            if ((int) ($exam['is_expired'] ?? 0) === 1) {
+                Response::error('Cannot assign students to an expired examination.', 400);
+            }
+
+            $studentIds = array_values(array_unique(array_filter(
+                array_map('intval', $studentIdsRaw),
+                static fn(int $id): bool => $id > 0
+            )));
+
+            $targetExmneIds = [];
+            foreach ($studentIds as $sid) {
+                $exId = ExamEngine::ensureExamineeForStudentId($sid);
+                if ($exId !== null && $exId > 0) {
+                    $targetExmneIds[$exId] = true;
+                }
+            }
+
+            $existingRows = Database::fetchAll(
+                'SELECT exmne_id FROM exam_assignments WHERE exam_id = ?',
+                [$examId],
+                'exam'
+            );
+            $existingMap = [];
+            foreach ($existingRows as $er) {
+                $existingMap[(int) $er['exmne_id']] = true;
+            }
+
+            $newlyAdded = [];
+            $assignedBy = Auth::id();
+            foreach (array_keys($targetExmneIds) as $exId) {
+                if (!isset($existingMap[$exId])) {
+                    Database::execute(
+                        'INSERT IGNORE INTO exam_assignments (exam_id, exmne_id, assigned_by_user_id) VALUES (?, ?, ?)',
+                        [$examId, $exId, $assignedBy],
+                        'exam'
+                    );
+                    $newlyAdded[] = $exId;
+                }
+            }
+
+            foreach (array_keys($existingMap) as $exId) {
+                if (!isset($targetExmneIds[$exId])) {
+                    Database::execute(
+                        'DELETE FROM exam_assignments WHERE exam_id = ? AND exmne_id = ?',
+                        [$examId, $exId],
+                        'exam'
+                    );
+                }
+            }
+
+            if ((int) ($exam['is_published'] ?? 1) === 1 && !empty($newlyAdded)) {
+                $msg = !empty($exam['scheduled_start'])
+                    ? ('Starts: ' . $exam['scheduled_start'] . ' | Duration: ' . $exam['ex_time_limit'] . ' mins')
+                    : ('Duration: ' . $exam['ex_time_limit'] . ' mins');
+                foreach ($newlyAdded as $exId) {
+                    Notifier::notifyExaminee(
+                        $exId,
+                        'exam_scheduled',
+                        'Exam Assigned: ' . $exam['ex_title'],
+                        $msg,
+                        BASE_URL . '/portal/student/exams.php'
+                    );
+                }
+            }
+
+            Auth::logAudit('exam.assignments_updated', 'exam', (string) $examId, [
+                'assigned_count' => count($targetExmneIds),
+                'newly_added'    => count($newlyAdded),
+            ]);
+
+            Response::success([
+                'exam_id'        => $examId,
+                'assigned_count' => count($targetExmneIds),
+                'newly_added'    => count($newlyAdded),
+            ], 'Student assignments saved successfully.');
         }
 
         if ($action === 'toggle_results') {

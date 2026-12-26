@@ -18,14 +18,60 @@
     selectedExamId: 0,
     questions: [],
     results: [],
+    assignExamId: 0,
+    assignStudents: [],
+    assignBatches: [],
+    assignSelectedIds: new Set(),
+    assignSearch: '',
+    assignBatchFilter: '',
+    assignStatusFilter: 'all',
     editingExam: null,
     editingQuestion: null,
+    examSearch: '',
+    examFilter: 'all',
+    examSort: 'newest',
   };
 
   function esc(s) {
     const d = document.createElement('div');
     d.textContent = s == null ? '' : String(s);
     return d.innerHTML;
+  }
+
+  function showPopup(title, message, isError = false) {
+    let backdrop = document.getElementById('emPopupBackdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'emPopupBackdrop';
+      backdrop.className = 'em-modal-backdrop';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.innerHTML = `
+        <div class="em-modal">
+          <div class="em-modal-icon" id="emPopupIcon"><i class="fas fa-check"></i></div>
+          <h3 class="em-modal-title" id="emPopupTitle"></h3>
+          <p class="em-modal-msg" id="emPopupMsg"></p>
+          <button type="button" class="btn btn-primary btn-sm" id="emPopupCloseBtn">OK</button>
+        </div>`;
+      document.body.appendChild(backdrop);
+
+      const close = () => backdrop.classList.remove('open');
+      document.getElementById('emPopupCloseBtn').addEventListener('click', close);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) close();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && backdrop.classList.contains('open')) close();
+      });
+    }
+
+    const iconEl = document.getElementById('emPopupIcon');
+    iconEl.className = 'em-modal-icon' + (isError ? ' error' : '');
+    iconEl.innerHTML = isError ? '<i class="fas fa-triangle-exclamation"></i>' : '<i class="fas fa-check"></i>';
+    document.getElementById('emPopupTitle').textContent = title;
+    document.getElementById('emPopupMsg').textContent = message;
+    backdrop.classList.add('open');
+    document.getElementById('emPopupCloseBtn').focus();
   }
 
   async function apiGet(params) {
@@ -65,6 +111,7 @@
   function renderTab() {
     if (state.activeTab === 'exams') renderExamsTab();
     else if (state.activeTab === 'questions') renderQuestionsTab();
+    else if (state.activeTab === 'assign') renderAssignTab();
     else if (state.activeTab === 'evaluate') renderEvaluateTab();
     else if (state.activeTab === 'results') renderResultsTab();
   }
@@ -74,13 +121,149 @@
     return String(sqlDt).replace(' ', 'T').slice(0, 16);
   }
 
+  function formatDt(sqlDt, fallback = '—') {
+    if (!sqlDt) return fallback;
+    const d = new Date(String(sqlDt).replace(' ', 'T'));
+    if (Number.isNaN(d.getTime())) return String(sqlDt);
+    return d.toLocaleString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  function showExamDetailsModal(exam) {
+    let backdrop = document.getElementById('emExamDetailBackdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'emExamDetailBackdrop';
+      backdrop.className = 'em-modal-backdrop';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.innerHTML = `<div class="em-modal em-modal-lg" id="emExamDetailContent"></div>`;
+      document.body.appendChild(backdrop);
+
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && backdrop.classList.contains('open')) backdrop.classList.remove('open');
+      });
+    }
+
+    const qCount = Number(exam.question_count || 0);
+    const qDisplay = Number(exam.ex_questlimit_display || 0);
+    const qReady = qCount >= qDisplay && qCount > 0;
+    const isPub = Number(exam.is_published) === 1;
+    const resPub = Number(exam.results_published) === 1;
+    const negEnabled = Number(exam.negative_marking_enabled) === 1;
+    const shuffle = Number(exam.shuffle_questions) === 1;
+
+    const modalEl = document.getElementById('emExamDetailContent');
+    modalEl.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.75rem;">
+        <div>
+          <span class="em-pill">${esc(exam.cou_name || 'General')}</span>
+          <span class="em-pill ${isPub ? 'ok' : 'warn'}">${isPub ? 'Published' : 'Draft'}</span>
+          <span class="em-pill ${resPub ? 'ok' : 'bad'}">${resPub ? 'Results Live' : 'Results Held'}</span>
+          <h3 style="font-family:var(--font-serif);color:var(--color-deep-wine);margin:0.5rem 0 0.2rem;font-size:1.3rem;">
+            ${esc(exam.ex_title)}
+          </h3>
+          <div style="font-size:0.8rem;color:var(--color-text-muted);">Exam ID #${exam.ex_id}${exam.ex_created ? ' &bull; Created ' + esc(formatDt(exam.ex_created)) : ''}</div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="emDetailCloseX" aria-label="Close"><i class="fas fa-times"></i></button>
+      </div>
+
+      ${exam.ex_description ? `<div style="margin-top:0.85rem;padding:0.7rem 0.85rem;background:var(--color-warm-cream);border-left:3px solid var(--color-wine);border-radius:var(--radius-md);font-size:0.88rem;">${esc(exam.ex_description)}</div>` : ''}
+
+      <div class="em-detail-grid">
+        <div class="em-detail-item">
+          <span>Time Limit</span>
+          <strong>${exam.ex_time_limit} Minutes</strong>
+        </div>
+        <div class="em-detail-item">
+          <span>Questions (Active / Display)</span>
+          <strong>${qCount} active / ${qDisplay} shown ${qReady ? '' : '<span class="em-pill warn" style="margin-left:0.25rem;">Needs Qs</span>'}</strong>
+        </div>
+        <div class="em-detail-item">
+          <span>Pass Percentage</span>
+          <strong>${exam.pass_percentage}%</strong>
+        </div>
+        <div class="em-detail-item">
+          <span>Marking Scheme</span>
+          <strong>+${exam.default_marks} / ${negEnabled ? '-' + exam.default_negative_marks : 'No negative'}</strong>
+        </div>
+        <div class="em-detail-item">
+          <span>Shuffle &amp; Max Attempts</span>
+          <strong>${shuffle ? 'Shuffled' : 'Fixed order'} &bull; ${exam.max_attempts || 1} attempt(s)</strong>
+        </div>
+        <div class="em-detail-item">
+          <span>Student Activity</span>
+          <strong>${exam.attempt_count || 0} attempts &bull; ${exam.pending_eval_count || 0} pending evals</strong>
+        </div>
+        <div class="em-detail-item">
+          <span>Scheduled Start</span>
+          <strong>${esc(formatDt(exam.scheduled_start, 'Always Open'))}</strong>
+        </div>
+        <div class="em-detail-item">
+          <span>Scheduled End</span>
+          <strong>${esc(formatDt(exam.scheduled_end, 'No Deadline'))}</strong>
+        </div>
+        <div class="em-detail-item">
+          <span>Result Release Time</span>
+          <strong>${esc(formatDt(exam.result_release_at, 'Immediate'))}</strong>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:flex-end;margin-top:1rem;">
+        <button type="button" class="btn btn-outline btn-sm" id="emDetailEditBtn"><i class="fas fa-pen"></i> Edit Exam</button>
+        <button type="button" class="btn btn-outline btn-sm" id="emDetailQsBtn"><i class="fas fa-database"></i> Questions (${qCount})</button>
+        ${exam.schedule_status !== 'expired' ? `<button type="button" class="btn btn-outline btn-sm" id="emDetailAssignBtn"><i class="fas fa-user-check"></i> Assign Students (${exam.assigned_count || 0})</button>` : ''}
+        <button type="button" class="btn btn-outline btn-sm" id="emDetailResBtn"><i class="fas fa-chart-column"></i> Results (${exam.attempt_count || 0})</button>
+        <button type="button" class="btn btn-primary btn-sm" id="emDetailCloseBtn">Close</button>
+      </div>
+    `;
+
+    const close = () => backdrop.classList.remove('open');
+    document.getElementById('emDetailCloseX').addEventListener('click', close);
+    document.getElementById('emDetailCloseBtn').addEventListener('click', close);
+    document.getElementById('emDetailEditBtn').addEventListener('click', () => {
+      close();
+      state.editingExam = exam;
+      renderExamsTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('emDetailQsBtn').addEventListener('click', () => {
+      close();
+      state.selectedExamId = Number(exam.ex_id);
+      switchTab('questions');
+    });
+    const assignBtn = document.getElementById('emDetailAssignBtn');
+    if (assignBtn) {
+      assignBtn.addEventListener('click', () => {
+        close();
+        state.assignExamId = Number(exam.ex_id);
+        switchTab('assign');
+      });
+    }
+    document.getElementById('emDetailResBtn').addEventListener('click', () => {
+      close();
+      state.selectedExamId = Number(exam.ex_id);
+      switchTab('results');
+    });
+
+    backdrop.classList.add('open');
+  }
+
   // -------------------------------------------------------------------------
   // Tab 1: Exams & Scheduling
   // -------------------------------------------------------------------------
   function renderExamsTab() {
     const ex = state.editingExam || {
       ex_id: 0,
-      cou_id: state.courses[0] ? state.courses[0].cou_id : 0,
+      cou_id: 0,
       ex_title: '',
       ex_time_limit: 30,
       ex_questlimit_display: 25,
@@ -98,33 +281,123 @@
       max_attempts: 1,
     };
 
-    const courseOpts = state.courses.map((c) =>
-      `<option value="${c.cou_id}" ${Number(ex.cou_id) === Number(c.cou_id) ? 'selected' : ''}>${esc(c.cou_name)}</option>`
+    const COURSE_GROUPS = [
+      { value: 'language', label: 'Language' },
+      { value: 'aviation', label: 'Aviation' },
+      { value: 'computer', label: 'Computer' },
+    ];
+
+    const matchedCourse = state.courses.find((c) => Number(c.cou_id) === Number(ex.cou_id));
+    const selectedGroup = matchedCourse
+      ? (matchedCourse.course_group || '')
+      : (ex.ex_id ? (ex.course_group || '') : '');
+
+    const courseGroupOpts = `<option value="">-- Select Course --</option>` + COURSE_GROUPS.map((g) =>
+      `<option value="${g.value}" ${selectedGroup === g.value ? 'selected' : ''}>${esc(g.label)}</option>`
     ).join('');
 
-    const rows = state.exams.map((e) => `
-      <tr>
-        <td><strong>${esc(e.ex_title)}</strong><div style="font-size:0.78rem;color:var(--color-text-muted);">${esc(e.cou_name || 'General')}</div></td>
-        <td>${e.ex_time_limit} min &bull; ${e.ex_questlimit_display} Qs (${e.question_count} active)</td>
+    function buildSubcourseOpts(group, selectedCouId, fallbackName) {
+      if (!group) {
+        return '<option value="">-- Select Course First --</option>';
+      }
+      const list = state.courses.filter((c) => c.course_group === group);
+      let opts = list.map((c) =>
+        `<option value="${c.cou_id}" ${Number(selectedCouId) === Number(c.cou_id) ? 'selected' : ''}>${esc(c.cou_name)}</option>`
+      );
+      if (selectedCouId && !list.some((c) => Number(c.cou_id) === Number(selectedCouId)) && fallbackName) {
+        opts.unshift(`<option value="${selectedCouId}" selected>${esc(fallbackName)}</option>`);
+      }
+      if (opts.length === 0) {
+        return '<option value="">No subcourses available</option>';
+      }
+      return `<option value="">-- Select Subcourse --</option>` + opts.join('');
+    }
+
+    const subcourseOpts = buildSubcourseOpts(selectedGroup, ex.cou_id, ex.cou_name);
+
+    const totalExams = state.exams.length;
+    const publishedCount = state.exams.filter((e) => Number(e.is_published) === 1).length;
+    const draftCount = totalExams - publishedCount;
+    const totalAttempts = state.exams.reduce((sum, e) => sum + Number(e.attempt_count || 0), 0);
+    const pendingEvalTotal = state.exams.reduce((sum, e) => sum + Number(e.pending_eval_count || 0), 0);
+
+    function getFilteredExams() {
+      const q = state.examSearch.trim().toLowerCase();
+      let list = state.exams.filter((e) => {
+        if (state.examFilter === 'published' && Number(e.is_published) !== 1) return false;
+        if (state.examFilter === 'draft' && Number(e.is_published) !== 0) return false;
+        if (state.examFilter === 'results_held' && Number(e.results_published) !== 0) return false;
+        if (state.examFilter === 'pending_eval' && Number(e.pending_eval_count || 0) <= 0) return false;
+        if (q) {
+          const hay = `${e.ex_title || ''} ${e.cou_name || ''} ${e.ex_description || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (state.examSort === 'title') {
+        list = [...list].sort((a, b) => String(a.ex_title || '').localeCompare(String(b.ex_title || '')));
+      } else if (state.examSort === 'attempts') {
+        list = [...list].sort((a, b) => Number(b.attempt_count || 0) - Number(a.attempt_count || 0));
+      }
+      return list;
+    }
+
+    function buildExamRowsHtml(list) {
+      if (list.length === 0) {
+        return `<tr><td colspan="5" style="text-align:center;color:var(--color-text-muted);padding:1.5rem;">No examinations match your current search or filter.</td></tr>`;
+      }
+      return list.map((e) => {
+        const qCount = Number(e.question_count || 0);
+        const qDisp = Number(e.ex_questlimit_display || 0);
+        const needsQs = qCount === 0 || qCount < qDisp;
+        const attempts = Number(e.attempt_count || 0);
+        const pendingEv = Number(e.pending_eval_count || 0);
+        return `
+      <tr class="em-exam-row" data-exam-row="${e.ex_id}" title="Click to view full exam details">
         <td>
-          ${Number(e.is_published) === 1 ? '<span class="em-pill ok">Published</span>' : '<span class="em-pill warn">Draft</span>'}
-          ${Number(e.negative_marking_enabled) === 1 ? `<span class="em-pill bad">-${e.default_negative_marks}</span>` : ''}
+          <strong>${esc(e.ex_title)}</strong>
+          <div style="font-size:0.78rem;color:var(--color-text-muted);">${esc(e.cou_name || 'General')}</div>
+          ${e.ex_description ? `<div style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.15rem;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(e.ex_description)}</div>` : ''}
+        </td>
+        <td>
+          <div>${e.ex_time_limit} min &bull; ${qDisp} Qs (${qCount} active)</div>
           <div style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.2rem;">
-            ${e.scheduled_start ? 'Start: ' + esc(e.scheduled_start) : 'Always Open'}
+            Pass: ${e.pass_percentage}% &bull; +${e.default_marks} marks
+            ${needsQs ? '<span class="em-pill warn" style="margin-left:0.25rem;">Needs Qs</span>' : ''}
           </div>
         </td>
         <td>
+          ${Number(e.is_published) === 1 ? '<span class="em-pill ok">Published</span>' : '<span class="em-pill warn">Draft</span>'}
+          ${Number(e.negative_marking_enabled) === 1 ? `<span class="em-pill bad">-${e.default_negative_marks}</span>` : ''}
+          ${Number(e.shuffle_questions) === 1 ? '<span class="em-pill">Shuffled</span>' : ''}
+          <div style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.2rem;">
+            ${e.scheduled_start ? 'Start: ' + esc(formatDt(e.scheduled_start)) : 'Always Open'}
+            ${e.scheduled_end ? ' &bull; End: ' + esc(formatDt(e.scheduled_end)) : ''}
+          </div>
+        </td>
+        <td>
+          <div style="margin-bottom:0.3rem;">
+            <span class="em-pill">${attempts} attempt${attempts === 1 ? '' : 's'}</span>
+            ${pendingEv > 0 ? `<span class="em-pill warn">${pendingEv} pending eval</span>` : ''}
+          </div>
           <button type="button" class="btn btn-secondary btn-sm" data-toggle-res="${e.ex_id}" data-cur="${e.results_published}">
             ${Number(e.results_published) === 1 ? '<i class="fas fa-eye"></i> Results Live' : '<i class="fas fa-eye-slash"></i> Results Held'}
           </button>
         </td>
         <td>
           <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" data-view-exam="${e.ex_id}"><i class="fas fa-circle-info"></i> Details</button>
             <button type="button" class="btn btn-outline btn-sm" data-edit-exam="${e.ex_id}">Edit</button>
             <button type="button" class="btn btn-outline btn-sm" data-open-qs="${e.ex_id}">Questions</button>
+            <button type="button" class="btn btn-outline btn-sm" data-open-res="${e.ex_id}">Results</button>
           </div>
         </td>
-      </tr>`).join('');
+      </tr>`;
+      }).join('');
+    }
+
+    const filteredExams = getFilteredExams();
+    const rows = buildExamRowsHtml(filteredExams);
 
     contentEl.innerHTML = `
       <section class="em-card">
@@ -140,7 +413,11 @@
             </div>
             <div class="em-field">
               <label>Course</label>
-              <select class="em-select" name="cou_id">${courseOpts}</select>
+              <select class="em-select" name="course_group" id="emCourseGroupSelect" required>${courseGroupOpts}</select>
+            </div>
+            <div class="em-field">
+              <label>Subcourse</label>
+              <select class="em-select" name="cou_id" id="emSubcourseSelect" required ${selectedGroup ? '' : 'disabled'}>${subcourseOpts}</select>
             </div>
             <div class="em-field">
               <label>Time Limit (Minutes)</label>
@@ -193,16 +470,69 @@
       </section>
 
       <section class="em-card">
-        <h3 style="font-family:var(--font-serif);color:var(--color-deep-wine);margin:0 0 0.75rem;">All Examinations (${state.exams.length})</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.85rem;">
+          <h3 style="font-family:var(--font-serif);color:var(--color-deep-wine);margin:0;">All Examinations (${totalExams})</h3>
+          <span id="emExamCountLabel" style="font-size:0.82rem;color:var(--color-text-muted);">Showing ${filteredExams.length} of ${totalExams}</span>
+        </div>
+
+        <div class="em-summary-grid">
+          <button type="button" class="em-stat-card ${state.examFilter === 'all' ? 'active' : ''}" data-stat-filter="all">
+            <div class="em-stat-label">Total Exams</div>
+            <div class="em-stat-value">${totalExams}</div>
+          </button>
+          <button type="button" class="em-stat-card ${state.examFilter === 'published' ? 'active' : ''}" data-stat-filter="published">
+            <div class="em-stat-label">Published</div>
+            <div class="em-stat-value">${publishedCount}</div>
+          </button>
+          <button type="button" class="em-stat-card ${state.examFilter === 'draft' ? 'active' : ''}" data-stat-filter="draft">
+            <div class="em-stat-label">Drafts</div>
+            <div class="em-stat-value">${draftCount}</div>
+          </button>
+          <button type="button" class="em-stat-card" data-stat-sort="attempts" title="Sort by most attempts">
+            <div class="em-stat-label">Total Attempts</div>
+            <div class="em-stat-value">${totalAttempts}</div>
+          </button>
+          <button type="button" class="em-stat-card ${state.examFilter === 'pending_eval' ? 'active' : ''}" data-stat-filter="pending_eval">
+            <div class="em-stat-label">Pending Evals</div>
+            <div class="em-stat-value">${pendingEvalTotal}</div>
+          </button>
+        </div>
+
+        <div class="em-toolbar">
+          <input type="search" class="em-input" id="emExamSearchInput" placeholder="Search by exam title, course, or description..." value="${esc(state.examSearch)}">
+          <select class="em-select" id="emExamFilterSelect">
+            <option value="all" ${state.examFilter === 'all' ? 'selected' : ''}>All Statuses</option>
+            <option value="published" ${state.examFilter === 'published' ? 'selected' : ''}>Published Only</option>
+            <option value="draft" ${state.examFilter === 'draft' ? 'selected' : ''}>Drafts Only</option>
+            <option value="results_held" ${state.examFilter === 'results_held' ? 'selected' : ''}>Results Held</option>
+            <option value="pending_eval" ${state.examFilter === 'pending_eval' ? 'selected' : ''}>Pending Evaluation</option>
+          </select>
+          <select class="em-select" id="emExamSortSelect">
+            <option value="newest" ${state.examSort === 'newest' ? 'selected' : ''}>Sort: Newest First</option>
+            <option value="title" ${state.examSort === 'title' ? 'selected' : ''}>Sort: Title (A–Z)</option>
+            <option value="attempts" ${state.examSort === 'attempts' ? 'selected' : ''}>Sort: Most Attempts</option>
+          </select>
+        </div>
+
         <div class="em-table-wrap">
           <table class="em-table">
             <thead>
-              <tr><th>Title &amp; Course</th><th>Config</th><th>Schedule &amp; Status</th><th>Results</th><th>Actions</th></tr>
+              <tr><th>Title &amp; Course</th><th>Config</th><th>Schedule &amp; Status</th><th>Activity &amp; Results</th><th>Actions</th></tr>
             </thead>
-            <tbody>${rows}</tbody>
+            <tbody id="emExamsTbody">${rows}</tbody>
           </table>
         </div>
       </section>`;
+
+    const courseGroupSel = document.getElementById('emCourseGroupSelect');
+    const subcourseSel = document.getElementById('emSubcourseSelect');
+    if (courseGroupSel && subcourseSel) {
+      courseGroupSel.addEventListener('change', () => {
+        const grp = courseGroupSel.value;
+        subcourseSel.innerHTML = buildSubcourseOpts(grp, 0, '');
+        subcourseSel.disabled = !grp;
+      });
+    }
 
     document.getElementById('emExamForm').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -226,38 +556,136 @@
         negative_marking_enabled: !!fd.get('negative_marking_enabled'),
         shuffle_questions: !!fd.get('shuffle_questions'),
       };
-      await apiPost(payload);
-      state.editingExam = null;
-      await loadOverview();
+      try {
+        await apiPost(payload);
+        const isUpdate = payload.exam_id > 0;
+        state.editingExam = null;
+        await loadOverview();
+        showPopup(
+          isUpdate ? 'Examination Updated' : 'Examination Created',
+          isUpdate
+            ? `Exam "${payload.ex_title}" has been updated.`
+            : `Exam "${payload.ex_title}" has been created.`
+        );
+      } catch (err) {
+        showPopup('Could Not Save Examination', err.message || 'An unexpected error occurred.', true);
+      }
     });
 
     const cancelBtn = document.getElementById('emCancelEditExam');
     if (cancelBtn) cancelBtn.addEventListener('click', () => { state.editingExam = null; renderExamsTab(); });
 
-    contentEl.querySelectorAll('[data-edit-exam]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const id = Number(b.getAttribute('data-edit-exam'));
-        state.editingExam = state.exams.find((x) => Number(x.ex_id) === id) || null;
-        renderExamsTab();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+    function bindExamRowActions() {
+      const tbody = document.getElementById('emExamsTbody');
+      if (!tbody) return;
+
+      tbody.querySelectorAll('[data-exam-row]').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('button, a')) return;
+          const id = Number(row.getAttribute('data-exam-row'));
+          const exam = state.exams.find((x) => Number(x.ex_id) === id);
+          if (exam) showExamDetailsModal(exam);
+        });
+      });
+
+      tbody.querySelectorAll('[data-view-exam]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = Number(b.getAttribute('data-view-exam'));
+          const exam = state.exams.find((x) => Number(x.ex_id) === id);
+          if (exam) showExamDetailsModal(exam);
+        });
+      });
+
+      tbody.querySelectorAll('[data-edit-exam]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = Number(b.getAttribute('data-edit-exam'));
+          state.editingExam = state.exams.find((x) => Number(x.ex_id) === id) || null;
+          renderExamsTab();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      tbody.querySelectorAll('[data-toggle-res]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const id = Number(b.getAttribute('data-toggle-res'));
+          const cur = Number(b.getAttribute('data-cur'));
+          await apiPost({ action: 'toggle_results', exam_id: id, results_published: cur === 1 ? 0 : 1 });
+          await loadOverview();
+        });
+      });
+
+      tbody.querySelectorAll('[data-open-qs]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.selectedExamId = Number(b.getAttribute('data-open-qs'));
+          switchTab('questions');
+        });
+      });
+
+      tbody.querySelectorAll('[data-open-res]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.selectedExamId = Number(b.getAttribute('data-open-res'));
+          switchTab('results');
+        });
+      });
+    }
+
+    function refreshExamTable() {
+      const list = getFilteredExams();
+      const tbody = document.getElementById('emExamsTbody');
+      const countEl = document.getElementById('emExamCountLabel');
+      if (tbody) tbody.innerHTML = buildExamRowsHtml(list);
+      if (countEl) countEl.textContent = `Showing ${list.length} of ${totalExams}`;
+      bindExamRowActions();
+    }
+
+    const searchInput = document.getElementById('emExamSearchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        state.examSearch = e.target.value;
+        refreshExamTable();
+      });
+    }
+
+    const filterSelect = document.getElementById('emExamFilterSelect');
+    if (filterSelect) {
+      filterSelect.addEventListener('change', (e) => {
+        state.examFilter = e.target.value;
+        contentEl.querySelectorAll('[data-stat-filter]').forEach((card) => {
+          card.classList.toggle('active', card.getAttribute('data-stat-filter') === state.examFilter);
+        });
+        refreshExamTable();
+      });
+    }
+
+    const sortSelect = document.getElementById('emExamSortSelect');
+    if (sortSelect) {
+      sortSelect.addEventListener('change', (e) => {
+        state.examSort = e.target.value;
+        refreshExamTable();
+      });
+    }
+
+    contentEl.querySelectorAll('[data-stat-filter]').forEach((card) => {
+      card.addEventListener('click', () => {
+        state.examFilter = card.getAttribute('data-stat-filter');
+        if (filterSelect) filterSelect.value = state.examFilter;
+        contentEl.querySelectorAll('[data-stat-filter]').forEach((c) => {
+          c.classList.toggle('active', c === card);
+        });
+        refreshExamTable();
       });
     });
 
-    contentEl.querySelectorAll('[data-toggle-res]').forEach((b) => {
-      b.addEventListener('click', async () => {
-        const id = Number(b.getAttribute('data-toggle-res'));
-        const cur = Number(b.getAttribute('data-cur'));
-        await apiPost({ action: 'toggle_results', exam_id: id, results_published: cur === 1 ? 0 : 1 });
-        await loadOverview();
+    const attemptsSortCard = contentEl.querySelector('[data-stat-sort="attempts"]');
+    if (attemptsSortCard) {
+      attemptsSortCard.addEventListener('click', () => {
+        state.examSort = 'attempts';
+        if (sortSelect) sortSelect.value = 'attempts';
+        refreshExamTable();
       });
-    });
+    }
 
-    contentEl.querySelectorAll('[data-open-qs]').forEach((b) => {
-      b.addEventListener('click', () => {
-        state.selectedExamId = Number(b.getAttribute('data-open-qs'));
-        switchTab('questions');
-      });
-    });
+    bindExamRowActions();
   }
 
   // -------------------------------------------------------------------------
@@ -355,17 +783,15 @@
             <label>Question Prompt</label>
             <textarea class="em-textarea" name="exam_question" rows="2" required>${esc(q.exam_question)}</textarea>
           </div>
-          <div class="em-grid-2" style="margin-top:0.75rem;">
-            <div class="em-field"><label>Option A</label><input class="em-input" name="exam_ch1" value="${esc(q.exam_ch1)}"></div>
-            <div class="em-field"><label>Option B</label><input class="em-input" name="exam_ch2" value="${esc(q.exam_ch2)}"></div>
-            <div class="em-field"><label>Option C</label><input class="em-input" name="exam_ch3" value="${esc(q.exam_ch3)}"></div>
-            <div class="em-field"><label>Option D</label><input class="em-input" name="exam_ch4" value="${esc(q.exam_ch4)}"></div>
+          <div class="em-grid-2" id="emOptionsWrap" style="margin-top:0.75rem;">
+            <div class="em-field"><label>Option A</label><input class="em-input" name="exam_ch1" data-q-opt="0" value="${esc(q.exam_ch1)}"></div>
+            <div class="em-field"><label>Option B</label><input class="em-input" name="exam_ch2" data-q-opt="1" value="${esc(q.exam_ch2)}"></div>
+            <div class="em-field"><label>Option C</label><input class="em-input" name="exam_ch3" data-q-opt="2" value="${esc(q.exam_ch3)}"></div>
+            <div class="em-field"><label>Option D</label><input class="em-input" name="exam_ch4" data-q-opt="3" value="${esc(q.exam_ch4)}"></div>
           </div>
+          <input type="hidden" name="exam_answer" id="emExamAnswerHidden" value="${esc(q.exam_answer)}">
           <div class="em-grid-2" style="margin-top:0.75rem;">
-            <div class="em-field">
-              <label>Correct Answer (or comma-separated for Multi-Choice)</label>
-              <input class="em-input" name="exam_answer" value="${esc(q.exam_answer)}">
-            </div>
+            <div class="em-field" id="emCorrectAnswerWrap"></div>
             <div class="em-field">
               <label>Status</label>
               <select class="em-select" name="exam_status">
@@ -395,35 +821,142 @@
         </div>
       </section>`;
 
+    const qForm = document.getElementById('emQuestionForm');
+    const qTypeSelect = qForm.querySelector('[name="question_type"]');
+    const optionsWrap = document.getElementById('emOptionsWrap');
+    const answerWrap = document.getElementById('emCorrectAnswerWrap');
+    const answerHidden = document.getElementById('emExamAnswerHidden');
+    const optInputs = Array.from(qForm.querySelectorAll('[data-q-opt]'));
+    const optLetters = ['A', 'B', 'C', 'D'];
+
+    function syncAnswerUi() {
+      const qType = qTypeSelect.value;
+      const showOptions = qType === 'single_mcq' || qType === 'multi_mcq';
+      optionsWrap.style.display = showOptions ? '' : 'none';
+
+      const filledOpts = optInputs
+        .map((inp, idx) => ({ letter: optLetters[idx], text: inp.value.trim() }))
+        .filter((o) => o.text !== '');
+
+      const currentVal = answerHidden.value.trim();
+
+      if (qType === 'single_mcq') {
+        const matched = filledOpts.find((o) => o.text.toLowerCase() === currentVal.toLowerCase());
+        const optsHtml = filledOpts.length
+          ? `<option value="">-- Select Correct Option --</option>` + filledOpts.map((o) =>
+              `<option value="${esc(o.text)}" ${matched && matched.text === o.text ? 'selected' : ''}>Option ${o.letter}: ${esc(o.text)}</option>`
+            ).join('')
+          : `<option value="">-- Enter options A–D above first --</option>`;
+
+        answerWrap.innerHTML = `
+          <label>Correct Answer (Select from Options)</label>
+          <select class="em-select" id="emAnswerSingleSelect" required>${optsHtml}</select>`;
+
+        const sel = document.getElementById('emAnswerSingleSelect');
+        answerHidden.value = sel.value;
+        sel.addEventListener('change', () => { answerHidden.value = sel.value; });
+      } else if (qType === 'multi_mcq') {
+        const selectedSet = new Set(
+          currentVal.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean)
+        );
+        const checksHtml = filledOpts.length
+          ? filledOpts.map((o) => {
+              const checked = selectedSet.has(o.text.toLowerCase()) ? 'checked' : '';
+              return `<label style="display:flex;align-items:center;gap:0.45rem;font-weight:500;margin-bottom:0.35rem;cursor:pointer;">
+                <input type="checkbox" class="em-multi-ans-cb" value="${esc(o.text)}" ${checked}>
+                <span>Option ${o.letter}: ${esc(o.text)}</span>
+              </label>`;
+            }).join('')
+          : `<div style="font-size:0.85rem;color:var(--color-text-muted);padding:0.45rem 0;">Enter options A–D above to select multiple correct answers.</div>`;
+
+        answerWrap.innerHTML = `
+          <label>Correct Answers (Select all that apply)</label>
+          <div style="background:var(--color-warm-cream);border:1px solid var(--color-border-strong);border-radius:var(--radius-md);padding:0.55rem 0.75rem;">
+            ${checksHtml}
+          </div>`;
+
+        const updateMulti = () => {
+          const vals = Array.from(answerWrap.querySelectorAll('.em-multi-ans-cb:checked')).map((cb) => cb.value);
+          answerHidden.value = vals.join(', ');
+        };
+        updateMulti();
+        answerWrap.querySelectorAll('.em-multi-ans-cb').forEach((cb) => {
+          cb.addEventListener('change', updateMulti);
+        });
+      } else if (qType === 'true_false') {
+        const norm = currentVal.toLowerCase() === 'false' ? 'False' : 'True';
+        answerWrap.innerHTML = `
+          <label>Correct Answer (True / False)</label>
+          <select class="em-select" id="emAnswerTfSelect" required>
+            <option value="True" ${norm === 'True' ? 'selected' : ''}>True</option>
+            <option value="False" ${norm === 'False' ? 'selected' : ''}>False</option>
+          </select>`;
+        const sel = document.getElementById('emAnswerTfSelect');
+        answerHidden.value = sel.value;
+        sel.addEventListener('change', () => { answerHidden.value = sel.value; });
+      } else if (qType === 'fill_blank') {
+        answerWrap.innerHTML = `
+          <label>Correct Answer (Exact Text)</label>
+          <input class="em-input" id="emAnswerTextInput" value="${esc(currentVal)}" placeholder="Enter the exact expected answer" required>`;
+        const inp = document.getElementById('emAnswerTextInput');
+        inp.addEventListener('input', () => { answerHidden.value = inp.value; });
+      } else {
+        answerWrap.innerHTML = `
+          <label>Reference Answer (Optional — Manual Evaluation)</label>
+          <input class="em-input" id="emAnswerTextInput" value="${esc(currentVal)}" placeholder="Optional grading guide (evaluated manually)">`;
+        const inp = document.getElementById('emAnswerTextInput');
+        inp.addEventListener('input', () => { answerHidden.value = inp.value; });
+      }
+    }
+
+    qTypeSelect.addEventListener('change', syncAnswerUi);
+    optInputs.forEach((inp) => inp.addEventListener('input', syncAnswerUi));
+    syncAnswerUi();
+
     document.getElementById('emQExamSelect').addEventListener('change', (e) => {
       state.selectedExamId = Number(e.target.value);
       state.editingQuestion = null;
       renderQuestionsTab();
     });
 
-    document.getElementById('emQuestionForm').addEventListener('submit', async (e) => {
+    qForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
-      await apiPost({
-        action: 'save_question',
-        eqt_id: Number(fd.get('eqt_id') || 0),
-        exam_id: state.selectedExamId,
-        question_type: fd.get('question_type'),
-        topic_tag: fd.get('topic_tag'),
-        difficulty: fd.get('difficulty'),
-        marks: Number(fd.get('marks') || 1),
-        negative_marks: Number(fd.get('negative_marks') || 0),
-        exam_question: fd.get('exam_question'),
-        exam_ch1: fd.get('exam_ch1'),
-        exam_ch2: fd.get('exam_ch2'),
-        exam_ch3: fd.get('exam_ch3'),
-        exam_ch4: fd.get('exam_ch4'),
-        exam_answer: fd.get('exam_answer'),
-        exam_status: fd.get('exam_status'),
-        explanation: fd.get('explanation'),
-      });
-      state.editingQuestion = null;
-      await loadOverview();
+      const qType = fd.get('question_type');
+      const ans = String(fd.get('exam_answer') || '').trim();
+      if ((qType === 'single_mcq' || qType === 'multi_mcq' || qType === 'true_false') && !ans) {
+        showPopup('Missing Correct Answer', 'Please select at least one correct answer from the options.', true);
+        return;
+      }
+      try {
+        await apiPost({
+          action: 'save_question',
+          eqt_id: Number(fd.get('eqt_id') || 0),
+          exam_id: state.selectedExamId,
+          question_type: qType,
+          topic_tag: fd.get('topic_tag'),
+          difficulty: fd.get('difficulty'),
+          marks: Number(fd.get('marks') || 1),
+          negative_marks: Number(fd.get('negative_marks') || 0),
+          exam_question: fd.get('exam_question'),
+          exam_ch1: fd.get('exam_ch1'),
+          exam_ch2: fd.get('exam_ch2'),
+          exam_ch3: fd.get('exam_ch3'),
+          exam_ch4: fd.get('exam_ch4'),
+          exam_answer: ans,
+          exam_status: fd.get('exam_status'),
+          explanation: fd.get('explanation'),
+        });
+        const isUpdate = Number(fd.get('eqt_id') || 0) > 0;
+        state.editingQuestion = null;
+        await loadOverview();
+        showPopup(
+          isUpdate ? 'Question Updated' : 'Question Added',
+          isUpdate ? 'The question has been updated.' : 'The question has been added to the exam.'
+        );
+      } catch (err) {
+        showPopup('Could Not Save Question', err.message || 'An unexpected error occurred.', true);
+      }
     });
 
     const cancelQ = document.getElementById('emCancelQ');
@@ -440,7 +973,246 @@
   }
 
   // -------------------------------------------------------------------------
-  // Tab 3: Descriptive & Short Answer Evaluation
+  // Tab 3: Assign Students (Running or Scheduled Exams Only)
+  // -------------------------------------------------------------------------
+  async function renderAssignTab() {
+    const activeExams = state.exams.filter((e) => e.schedule_status !== 'expired');
+
+    if (activeExams.length === 0) {
+      contentEl.innerHTML = `
+        <section class="em-card">
+          <h2 style="font-family:var(--font-serif);color:var(--color-deep-wine);margin:0 0 0.5rem;">
+            Assign Test to Students
+          </h2>
+          <p style="color:var(--color-text-muted);margin:0;">
+            No running or scheduled examinations are available. Expired examinations are hidden from assignment.
+          </p>
+        </section>`;
+      return;
+    }
+
+    if (!activeExams.some((e) => Number(e.ex_id) === Number(state.assignExamId))) {
+      state.assignExamId = Number(activeExams[0].ex_id);
+    }
+
+    contentEl.innerHTML = `<div class="em-card"><i class="fas fa-spinner fa-spin"></i> Loading student assignment list...</div>`;
+
+    let payload;
+    try {
+      payload = await apiGet({ action: 'exam_assignments', exam_id: state.assignExamId });
+    } catch (err) {
+      contentEl.innerHTML = `<div class="em-card" style="color:var(--color-danger);">Error: ${esc(err.message)}</div>`;
+      return;
+    }
+
+    state.assignStudents = payload.students || [];
+    state.assignBatches = payload.batches || [];
+    state.assignSelectedIds = new Set(
+      state.assignStudents.filter((s) => s.is_assigned).map((s) => Number(s.student_id))
+    );
+
+    const examOpts = activeExams.map((e) => {
+      const statusLabel = e.schedule_status === 'scheduled' ? 'Scheduled' : 'Running';
+      const pubLabel = Number(e.is_published) === 1 ? 'Published' : 'Draft';
+      return `<option value="${e.ex_id}" ${Number(state.assignExamId) === Number(e.ex_id) ? 'selected' : ''}>
+        ${esc(e.ex_title)} [${statusLabel} • ${pubLabel} • ${e.question_count} Qs • ${e.assigned_count || 0} assigned]
+      </option>`;
+    }).join('');
+
+    const currentExam = activeExams.find((e) => Number(e.ex_id) === Number(state.assignExamId)) || payload.exam;
+    const isScheduled = currentExam && currentExam.schedule_status === 'scheduled';
+
+    const batchOpts = `<option value="">All Batches</option>` + state.assignBatches.map((b) =>
+      `<option value="${b.id}" ${String(state.assignBatchFilter) === String(b.id) ? 'selected' : ''}>${esc(b.batch_name)} (${esc(b.course_code)})</option>`
+    ).join('');
+
+    contentEl.innerHTML = `
+      <section class="em-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:0.75rem;">
+          <div class="em-field" style="flex:1;min-width:260px;">
+            <label>Select Running or Scheduled Examination</label>
+            <select class="em-select" id="emAssignExamSelect">${examOpts}</select>
+          </div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+            <span class="em-pill ${isScheduled ? 'warn' : 'ok'}">${isScheduled ? 'Scheduled' : 'Running'}</span>
+            <span class="em-pill">${esc(currentExam?.cou_name || 'General')}</span>
+            <span class="em-pill" id="emAssignCountPill">${state.assignSelectedIds.size} Selected</span>
+          </div>
+        </div>
+        <div style="margin-top:0.65rem;font-size:0.82rem;color:var(--color-text-muted);">
+          Window: <strong>${esc(formatDt(currentExam?.scheduled_start, 'Open Now'))}</strong>
+          &rarr; <strong>${esc(formatDt(currentExam?.scheduled_end, 'No Deadline'))}</strong>
+          &bull; Only running and scheduled exams are shown here (expired exams are excluded).
+        </div>
+      </section>
+
+      <section class="em-card">
+        <div class="em-toolbar">
+          <input type="text" class="em-input" id="emAssignSearch" placeholder="Search by student name, ID, email, or phone..." value="${esc(state.assignSearch)}">
+          <select class="em-select" id="emAssignBatchFilter">${batchOpts}</select>
+          <select class="em-select" id="emAssignStatusFilter">
+            <option value="all" ${state.assignStatusFilter === 'all' ? 'selected' : ''}>All Students</option>
+            <option value="assigned" ${state.assignStatusFilter === 'assigned' ? 'selected' : ''}>Assigned Only</option>
+            <option value="unassigned" ${state.assignStatusFilter === 'unassigned' ? 'selected' : ''}>Not Assigned</option>
+          </select>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem;">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="emAssignSelectAllBtn"><i class="fas fa-check-double"></i> Select All Visible</button>
+            <button type="button" class="btn btn-outline btn-sm" id="emAssignDeselectAllBtn"><i class="fas fa-xmark"></i> Deselect Visible</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="emAssignSaveBtn"><i class="fas fa-save"></i> Save Assigned Students</button>
+        </div>
+
+        <div class="em-table-wrap">
+          <table class="em-table">
+            <thead>
+              <tr>
+                <th style="width:42px;">Pick</th>
+                <th>Student</th>
+                <th>Course / Batches</th>
+                <th>Contact</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="emAssignTableBody"></tbody>
+          </table>
+        </div>
+      </section>`;
+
+    function getFilteredStudents() {
+      const q = state.assignSearch.trim().toLowerCase();
+      const batchId = String(state.assignBatchFilter || '');
+      const status = state.assignStatusFilter;
+
+      return state.assignStudents.filter((s) => {
+        const sid = Number(s.student_id);
+        const isChecked = state.assignSelectedIds.has(sid);
+        if (status === 'assigned' && !isChecked) return false;
+        if (status === 'unassigned' && isChecked) return false;
+        if (batchId) {
+          const bIds = String(s.batch_ids || '').split(',').filter(Boolean);
+          if (!bIds.includes(batchId)) return false;
+        }
+        if (q) {
+          const hay = `${s.full_name || ''} ${s.user_id || ''} ${s.email || ''} ${s.phone || ''} ${s.course || ''} ${s.batch_names || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function updateCountPill() {
+      const pill = document.getElementById('emAssignCountPill');
+      if (pill) pill.textContent = `${state.assignSelectedIds.size} Selected`;
+    }
+
+    function renderStudentRows() {
+      const tbody = document.getElementById('emAssignTableBody');
+      if (!tbody) return;
+      const list = getFilteredStudents();
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="color:var(--color-text-muted);">No students match the current filter.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map((s) => {
+        const sid = Number(s.student_id);
+        const checked = state.assignSelectedIds.has(sid);
+        return `
+          <tr>
+            <td>
+              <input type="checkbox" class="em-assign-chk" data-student-id="${sid}" ${checked ? 'checked' : ''}>
+            </td>
+            <td>
+              <strong>${esc(s.full_name || s.user_id)}</strong>
+              <div style="font-size:0.76rem;color:var(--color-text-muted);">ID: ${esc(s.user_id || '—')}</div>
+            </td>
+            <td>
+              <div>${esc(s.course || '—')}</div>
+              <div style="font-size:0.76rem;color:var(--color-text-muted);">${esc(s.batch_names || 'No active batch')}</div>
+            </td>
+            <td>
+              <div>${esc(s.email || '—')}</div>
+              <div style="font-size:0.76rem;color:var(--color-text-muted);">${esc(s.phone || '')}</div>
+            </td>
+            <td>
+              ${checked ? '<span class="em-pill ok">Assigned</span>' : '<span class="em-pill">Not Assigned</span>'}
+              ${s.has_attempted ? '<span class="em-pill warn" style="margin-left:0.25rem;">Attempted</span>' : ''}
+            </td>
+          </tr>`;
+      }).join('');
+
+      tbody.querySelectorAll('.em-assign-chk').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const sid = Number(chk.getAttribute('data-student-id'));
+          if (chk.checked) state.assignSelectedIds.add(sid);
+          else state.assignSelectedIds.delete(sid);
+          updateCountPill();
+          renderStudentRows();
+        });
+      });
+    }
+
+    renderStudentRows();
+
+    document.getElementById('emAssignExamSelect').addEventListener('change', (e) => {
+      state.assignExamId = Number(e.target.value);
+      renderAssignTab();
+    });
+
+    document.getElementById('emAssignSearch').addEventListener('input', (e) => {
+      state.assignSearch = e.target.value;
+      renderStudentRows();
+    });
+
+    document.getElementById('emAssignBatchFilter').addEventListener('change', (e) => {
+      state.assignBatchFilter = e.target.value;
+      renderStudentRows();
+    });
+
+    document.getElementById('emAssignStatusFilter').addEventListener('change', (e) => {
+      state.assignStatusFilter = e.target.value;
+      renderStudentRows();
+    });
+
+    document.getElementById('emAssignSelectAllBtn').addEventListener('click', () => {
+      getFilteredStudents().forEach((s) => state.assignSelectedIds.add(Number(s.student_id)));
+      updateCountPill();
+      renderStudentRows();
+    });
+
+    document.getElementById('emAssignDeselectAllBtn').addEventListener('click', () => {
+      getFilteredStudents().forEach((s) => state.assignSelectedIds.delete(Number(s.student_id)));
+      updateCountPill();
+      renderStudentRows();
+    });
+
+    document.getElementById('emAssignSaveBtn').addEventListener('click', async () => {
+      const btn = document.getElementById('emAssignSaveBtn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+      try {
+        const res = await apiPost({
+          action: 'save_assignments',
+          exam_id: state.assignExamId,
+          student_ids: Array.from(state.assignSelectedIds),
+        });
+        await loadOverview();
+        showPopup(
+          'Students Assigned',
+          `Saved ${res.assigned_count} assigned student(s) for this examination.`
+        );
+      } catch (err) {
+        showPopup('Assignment Failed', err.message, true);
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-save"></i> Save Assigned Students';
+      }
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // Tab 4: Descriptive & Short Answer Evaluation
   // -------------------------------------------------------------------------
   function renderEvaluateTab() {
     const items = state.pendingEvaluations.map((ev) => `

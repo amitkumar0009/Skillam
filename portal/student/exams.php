@@ -28,16 +28,20 @@ if ($exmneId !== null) {
         'exam'
     );
 
-    // Available exams not yet attempted
+    // Available exams assigned to this student and not yet attempted
     $availableExams = Database::fetchAll(
         'SELECT e.ex_id, e.cou_id, e.ex_title, e.ex_time_limit, e.ex_questlimit_display, e.ex_description, e.ex_created,
                 c.cou_name
          FROM exam_tbl e
+         INNER JOIN exam_assignments asg ON asg.exam_id = e.ex_id AND asg.exmne_id = ?
          LEFT JOIN course_tbl c ON c.cou_id = e.cou_id
+         LEFT JOIN exam_settings s ON s.exam_id = e.ex_id
          LEFT JOIN exam_attempt ea ON ea.exam_id = e.ex_id AND ea.exmne_id = ?
          WHERE ea.examat_id IS NULL
+           AND COALESCE(s.is_published, 1) = 1
+           AND (s.scheduled_end IS NULL OR s.scheduled_end >= NOW())
          ORDER BY e.ex_id DESC',
-        [$exmneId],
+        [$exmneId, $exmneId],
         'exam'
     );
 

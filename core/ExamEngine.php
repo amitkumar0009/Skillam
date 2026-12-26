@@ -37,73 +37,84 @@ class ExamEngine
 
         $studentDataId = !empty($user['student_data_id']) ? (int) $user['student_data_id'] : null;
         if ($studentDataId !== null) {
-            $link = Database::fetchOne(
-                'SELECT examinee_id FROM student_auth WHERE student_data_id = ? LIMIT 1',
-                [$studentDataId],
-                'admission'
-            );
-            if ($link && !empty($link['examinee_id'])) {
-                $exId = (int) $link['examinee_id'];
-                if (isset($_SESSION['_skillam_user'])) {
-                    $_SESSION['_skillam_user']['exmne_id'] = $exId;
-                }
-                return $exId;
+            $exId = self::ensureExamineeForStudentId($studentDataId);
+            if ($exId !== null && isset($_SESSION['_skillam_user'])) {
+                $_SESSION['_skillam_user']['exmne_id'] = $exId;
             }
-
-            // Provision an examinee_tbl record from users so student can take exams
-            $student = Database::fetchOne(
-                "SELECT id, user_id, first_name, last_name, gender, date_of_birth, email, course
-                 FROM users WHERE id = ? AND role = 'student' LIMIT 1",
-                [$studentDataId],
-                'admission'
-            );
-            if ($student) {
-                $fullName = trim((string) ($student['first_name'] ?? '') . ' ' . (string) ($student['last_name'] ?? ''));
-                $email = trim((string) ($student['email'] ?? ''));
-                if ($email === '') {
-                    $email = strtolower((string) $student['user_id']) . '@student.skillam.local';
-                }
-
-                // Check if examinee already exists by email
-                $existing = Database::fetchOne(
-                    'SELECT exmne_id FROM examinee_tbl WHERE exmne_email = ? LIMIT 1',
-                    [$email],
-                    'exam'
-                );
-                if ($existing) {
-                    $exId = (int) $existing['exmne_id'];
-                } else {
-                    $exId = (int) Database::insert(
-                        "INSERT INTO examinee_tbl
-                            (exmne_fullname, exmne_course, exmne_gender, exmne_birthdate, exmne_year_level, exmne_email, exmne_password, exmne_status)
-                         VALUES (?, ?, ?, ?, '1', ?, ?, 'active')",
-                        [
-                            $fullName !== '' ? $fullName : (string) $student['user_id'],
-                            (string) ($student['course'] ?: '0'),
-                            (string) ($student['gender'] ?: 'other'),
-                            (string) ($student['date_of_birth'] ?: '2000-01-01'),
-                            $email,
-                            password_hash(bin2hex(random_bytes(16)), PASSWORD_BCRYPT),
-                        ],
-                        'exam'
-                    );
-                }
-
-                // Link in student_auth if row exists
-                Database::execute(
-                    'UPDATE student_auth SET examinee_id = ? WHERE student_data_id = ? AND examinee_id IS NULL',
-                    [$exId, $studentDataId],
-                    'admission'
-                );
-
-                if (isset($_SESSION['_skillam_user'])) {
-                    $_SESSION['_skillam_user']['exmne_id'] = $exId;
-                }
-                return $exId;
-            }
+            return $exId;
         }
 
         return null;
+    }
+
+    /**
+     * Resolve or provision an examinee_tbl record for a given student user ID (users.id).
+     */
+    public static function ensureExamineeForStudentId(int $studentDataId): ?int
+    {
+        if ($studentDataId <= 0) {
+            return null;
+        }
+
+        $link = Database::fetchOne(
+            'SELECT examinee_id FROM student_auth WHERE student_data_id = ? LIMIT 1',
+            [$studentDataId],
+            'admission'
+        );
+        if ($link && !empty($link['examinee_id'])) {
+            return (int) $link['examinee_id'];
+        }
+
+        // Provision an examinee_tbl record from users so student can take exams
+        $student = Database::fetchOne(
+            "SELECT id, user_id, first_name, last_name, gender, date_of_birth, email, course
+             FROM users WHERE id = ? AND role = 'student' LIMIT 1",
+            [$studentDataId],
+            'admission'
+        );
+        if (!$student) {
+            return null;
+        }
+
+        $fullName = trim((string) ($student['first_name'] ?? '') . ' ' . (string) ($student['last_name'] ?? ''));
+        $email = trim((string) ($student['email'] ?? ''));
+        if ($email === '') {
+            $email = strtolower((string) $student['user_id']) . '@student.skillam.local';
+        }
+
+        // Check if examinee already exists by email
+        $existing = Database::fetchOne(
+            'SELECT exmne_id FROM examinee_tbl WHERE exmne_email = ? LIMIT 1',
+            [$email],
+            'exam'
+        );
+        if ($existing) {
+            $exId = (int) $existing['exmne_id'];
+        } else {
+            $exId = (int) Database::insert(
+                "INSERT INTO examinee_tbl
+                    (exmne_fullname, exmne_course, exmne_gender, exmne_birthdate, exmne_year_level, exmne_email, exmne_password, exmne_status)
+                 VALUES (?, ?, ?, ?, '1', ?, ?, 'active')",
+                [
+                    $fullName !== '' ? $fullName : (string) $student['user_id'],
+                    (string) ($student['course'] ?: '0'),
+                    (string) ($student['gender'] ?: 'other'),
+                    (string) ($student['date_of_birth'] ?: '2000-01-01'),
+                    $email,
+                    password_hash(bin2hex(random_bytes(16)), PASSWORD_BCRYPT),
+                ],
+                'exam'
+            );
+        }
+
+        // Link in student_auth if row exists
+        Database::execute(
+            'UPDATE student_auth SET examinee_id = ? WHERE student_data_id = ? AND examinee_id IS NULL',
+            [$exId, $studentDataId],
+            'admission'
+        );
+
+        return $exId;
     }
 
     /**
@@ -146,7 +157,7 @@ class ExamEngine
      *
      * @return array{ok: bool, reason?: string, exam?: array<string, mixed>, attempts_used?: int}
      */
-    public static function validateEligibility(int $examId, int $exmneId): array
+    public static function validateEligibility(int $examId, int $exmneId, bool $bypassAssignment = false): array
     {
         $exam = self::getExamWithSettings($examId);
         if (!$exam) {
@@ -159,6 +170,17 @@ class ExamEngine
 
         if ((int) $exam['active_question_count'] <= 0) {
             return ['ok' => false, 'reason' => 'This examination has no active questions yet.'];
+        }
+
+        if (!$bypassAssignment) {
+            $assigned = Database::fetchOne(
+                'SELECT id FROM exam_assignments WHERE exam_id = ? AND exmne_id = ? LIMIT 1',
+                [$examId, $exmneId],
+                'exam'
+            );
+            if (!$assigned) {
+                return ['ok' => false, 'reason' => 'You are not assigned to this examination.'];
+            }
         }
 
         // Check active in-progress session first (can resume even if scheduled_start passed)
@@ -221,7 +243,7 @@ class ExamEngine
      *
      * @return array<string, mixed>
      */
-    public static function startOrResumeSession(int $examId, int $exmneId): array
+    public static function startOrResumeSession(int $examId, int $exmneId, bool $bypassAssignment = false): array
     {
         $existing = Database::fetchOne(
             "SELECT *, TIMESTAMPDIFF(SECOND, NOW(), expires_at) AS remaining_seconds
@@ -255,7 +277,7 @@ class ExamEngine
             ];
         }
 
-        $elig = self::validateEligibility($examId, $exmneId);
+        $elig = self::validateEligibility($examId, $exmneId, $bypassAssignment);
         if (!$elig['ok']) {
             throw new RuntimeException($elig['reason'] ?? 'Not eligible to start this exam.');
         }

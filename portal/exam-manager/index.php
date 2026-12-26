@@ -135,6 +135,147 @@ $adminUrl = portal_url('admin/index.php');
         .em-pill.ok { background: var(--color-success-soft); color: var(--color-success); }
         .em-pill.warn { background: var(--color-warning-soft); color: var(--color-warning); }
         .em-pill.bad { background: var(--color-danger-soft); color: var(--color-danger); }
+        .em-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(34, 16, 24, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 9999;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease;
+        }
+        .em-modal-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .em-modal {
+            background: var(--color-white);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-xl);
+            max-width: 420px;
+            width: 100%;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.18);
+            transform: translateY(8px) scale(0.98);
+            transition: transform 0.18s ease;
+        }
+        .em-modal-backdrop.open .em-modal {
+            transform: translateY(0) scale(1);
+        }
+        .em-modal-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            margin: 0 auto 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            background: var(--color-success-soft);
+            color: var(--color-success);
+        }
+        .em-modal-icon.error {
+            background: var(--color-danger-soft);
+            color: var(--color-danger);
+        }
+        .em-modal-title {
+            font-family: var(--font-serif);
+            color: var(--color-deep-wine);
+            margin: 0 0 0.4rem;
+            font-size: 1.25rem;
+        }
+        .em-modal-msg {
+            color: var(--color-text-muted);
+            font-size: 0.92rem;
+            margin: 0 0 1.25rem;
+            line-height: 1.45;
+        }
+        .em-modal.em-modal-lg {
+            max-width: 680px;
+            text-align: left;
+        }
+        .em-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.65rem;
+            margin-bottom: 1rem;
+        }
+        .em-stat-card {
+            background: var(--color-warm-cream);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg, 12px);
+            padding: 0.75rem 0.9rem;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+        }
+        .em-stat-card:hover {
+            border-color: var(--color-wine);
+            transform: translateY(-1px);
+        }
+        .em-stat-card.active {
+            background: var(--color-light-beige);
+            border-color: var(--color-wine);
+            box-shadow: inset 0 0 0 1px var(--color-wine);
+        }
+        .em-stat-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .em-stat-value {
+            font-family: var(--font-serif);
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--color-deep-wine);
+            margin-top: 0.15rem;
+        }
+        .em-toolbar {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 0.85rem;
+        }
+        .em-toolbar .em-input { flex: 1; min-width: 210px; }
+        .em-toolbar .em-select { width: auto; min-width: 155px; }
+        .em-table tbody tr.em-exam-row {
+            cursor: pointer;
+            transition: background 0.12s ease;
+        }
+        .em-table tbody tr.em-exam-row:hover {
+            background: var(--color-warm-cream);
+        }
+        .em-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 0.75rem;
+            margin: 1rem 0;
+        }
+        .em-detail-item {
+            background: var(--color-warm-cream);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: 0.6rem 0.75rem;
+        }
+        .em-detail-item span {
+            display: block;
+            font-size: 0.73rem;
+            font-weight: 600;
+            color: var(--color-text-muted);
+            margin-bottom: 0.15rem;
+        }
+        .em-detail-item strong {
+            font-size: 0.9rem;
+            color: var(--color-deep-wine);
+        }
     </style>
 </head>
 <body>
@@ -164,6 +305,7 @@ $adminUrl = portal_url('admin/index.php');
         <nav class="em-tabs" role="tablist">
             <button type="button" class="em-tab active" data-tab="exams"><i class="fas fa-calendar-check"></i> Exams &amp; Scheduling</button>
             <button type="button" class="em-tab" data-tab="questions"><i class="fas fa-database"></i> Question Bank</button>
+            <button type="button" class="em-tab" data-tab="assign"><i class="fas fa-user-check"></i> Assign Students</button>
             <button type="button" class="em-tab" data-tab="evaluate"><i class="fas fa-pen-nib"></i> Descriptive Evaluation <span id="emPendingBadge" class="em-pill warn">0</span></button>
             <button type="button" class="em-tab" data-tab="results"><i class="fas fa-chart-column"></i> Results &amp; Export</button>
         </nav>
