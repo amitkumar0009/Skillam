@@ -49,12 +49,6 @@ function build_student_filters(array $src): array
         $params[] = $validation;
     }
 
-    $staffId = trim((string) ($src['staff_id'] ?? ''));
-    if ($staffId !== '') {
-        $where[] = 'TRIM(staff_id) = ?';
-        $params[] = $staffId;
-    }
-
     $sqlWhere = 'WHERE ' . implode(' AND ', $where);
     return [$sqlWhere, $params];
 }
@@ -69,7 +63,7 @@ if ($method === 'GET') {
         $rows = Database::fetchAll(
             "SELECT id, user_id, first_name, last_name, father_name, phone, email, gender, date_of_birth,
                     course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date,
-                    staff_id, state, address, pincode, uploaded_at
+                    state, address, pincode, uploaded_at
              FROM users
              {$sqlWhere}
              ORDER BY id DESC",
@@ -81,7 +75,7 @@ if ($method === 'GET') {
         $headers = [
             'ID', 'U-Card', 'First Name', 'Last Name', 'Father Name', 'Phone', 'Email', 'Gender',
             'DOB', 'Course', 'Joining Date', 'Batch Timing', 'LMC Validation', 'LMC Start Date', 'LMC End Date',
-            'Staff ID', 'State', 'Address', 'Pincode', 'Uploaded At'
+            'State', 'Address', 'Pincode', 'Uploaded At'
         ];
 
         if ($format === 'excel' || $format === 'xls') {
@@ -122,7 +116,7 @@ if ($method === 'GET') {
             "SELECT id, user_id, first_name, last_name, father_name, joining_date, date_of_birth, gender,
                     email, phone, state, address, pincode,
                     batch_timing, course, lmc_validation, lmc_start_date, lmc_end_date,
-                    staff_id, avatar_image, uploaded_at,
+                    avatar_image, uploaded_at,
                     first_name AS u_f_name, last_name AS u_l_name, father_name AS u_father,
                     joining_date AS u_aadhar, date_of_birth AS u_birthday, gender AS u_gender,
                     email AS u_email, phone AS u_phone, state AS u_state,
@@ -171,7 +165,7 @@ if ($method === 'GET') {
     $rows = Database::fetchAll(
         "SELECT id, user_id, first_name, last_name, father_name, phone, email, gender, date_of_birth,
                 course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date,
-                staff_id, avatar_image, uploaded_at,
+                avatar_image, uploaded_at,
                 first_name AS u_f_name, last_name AS u_l_name, course AS u_course,
                 phone AS u_phone, email AS u_email
          FROM users
@@ -302,7 +296,6 @@ if ($method === 'POST') {
     $lmcEndRaw    = trim((string) ($input['lmc_end_date'] ?? ''));
     $lmcStartDate = $lmcStartRaw !== '' ? $lmcStartRaw : null;
     $lmcEndDate   = $lmcEndRaw !== '' ? $lmcEndRaw : null;
-    $staffId      = trim((string) ($input['staff_id'] ?? '001'));
     $state        = trim((string) ($input['state'] ?? $input['u_state'] ?? ''));
     $village      = trim((string) ($input['address'] ?? $input['u_village'] ?? ''));
     $pincode      = trim((string) ($input['pincode'] ?? $input['u_pincode'] ?? ''));
@@ -322,8 +315,8 @@ if ($method === 'POST') {
             "INSERT INTO users
              (role, user_id, first_name, last_name, father_name, joining_date, date_of_birth, gender, email, phone,
               state, address, pincode, batch_timing, course, lmc_validation,
-              lmc_start_date, lmc_end_date, staff_id, uploaded_at, created_by, updated_by, created_at)
-             VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
+              lmc_start_date, lmc_end_date, uploaded_at, created_by, updated_by, created_at)
+             VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
             [
                 $uCard,
                 $fName,
@@ -342,7 +335,6 @@ if ($method === 'POST') {
                 $lmcValid !== '' ? $lmcValid : 'Approved',
                 $lmcStartDate,
                 $lmcEndDate,
-                mb_substr($staffId !== '' ? $staffId : '001', 0, 20),
                 Auth::id(),
                 Auth::id(),
             ]
@@ -385,7 +377,6 @@ if ($method === 'POST') {
         $lmcValid,
         $lmcStartDate,
         $lmcEndDate,
-        mb_substr($staffId, 0, 20),
         Auth::id(),
     ];
     if ($avatarImage !== null) {
@@ -411,7 +402,6 @@ if ($method === 'POST') {
             lmc_validation = ?,
             lmc_start_date = ?,
             lmc_end_date = ?,
-            staff_id = ?,
             updated_by = ?{$avatarSql}
          WHERE id = ? AND role = 'student'",
         $updateParams

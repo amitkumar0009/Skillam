@@ -632,18 +632,6 @@ admin_render_header('Users & Role Management', 'users');
                     </div>
                 </div>
 
-                <div class="u-form-section" id="uEmployeeSection" style="display:none;">
-                    <h4 class="u-section-title">
-                        <i class="fas fa-briefcase" aria-hidden="true"></i> 2. Employee / Staff Details
-                    </h4>
-                    <div class="ems-form-grid cols-2">
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label class="form-label" for="uStaffId">Staff / Centre ID</label>
-                            <input type="text" id="uStaffId" class="form-control" placeholder="e.g. 001">
-                        </div>
-                    </div>
-                </div>
-
                 <div class="u-form-section">
                     <h4 class="u-section-title">
                         <i class="fas fa-id-badge" aria-hidden="true"></i> Identity &amp; Contact
@@ -733,10 +721,6 @@ admin_render_header('Users & Role Management', 'users');
                     <div class="form-group">
                         <label class="form-label" for="sUCard">User ID</label>
                         <input type="text" id="sUCard" class="form-control" readonly style="background:var(--color-light-beige);cursor:not-allowed;">
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="sStaffId">Staff / Centre ID</label>
-                        <input type="text" id="sStaffId" class="form-control" value="001">
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="sFName">First Name *</label>
@@ -925,7 +909,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const uCardHintEl = document.getElementById('uCardHint');
     const uEmailEl = document.getElementById('uEmail');
     const uStudentSection = document.getElementById('uStudentSection');
-    const uEmployeeSection = document.getElementById('uEmployeeSection');
     const uJoiningDateEl = document.getElementById('uJoiningDate');
     const uPhoneEl = document.getElementById('uPhone');
     const uPhoneLabel = document.getElementById('uPhoneLabel');
@@ -941,7 +924,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const uLmcEndDateEl = document.getElementById('uLmcEndDate');
     const uLmcValidationEl = document.getElementById('uLmcValidation');
     const uPhotoEl = document.getElementById('uPhoto');
-    const uStaffIdEl = document.getElementById('uStaffId');
     const userModalEl = document.getElementById('userModal');
     const studentDrawerEl = document.getElementById('studentDrawer');
     const uStudentIdPreview = document.getElementById('uStudentIdPreview');
@@ -1068,9 +1050,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const isStudent = role === 'student';
-        const isEmployee = role === 'employee';
         uStudentSection.style.display = isStudent ? 'block' : 'none';
-        uEmployeeSection.style.display = isEmployee ? 'block' : 'none';
         uPhoneLabel.textContent = isStudent ? 'Phone *' : 'Phone';
         if (isStudent) {
             if (!uJoiningDateEl.value) {
@@ -1515,8 +1495,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (photoFile) {
                     fd.append('photo', photoFile);
                 }
-            } else if (role === 'employee') {
-                fd.append('staff_id', uStaffIdEl.value.trim());
             }
 
             const res = await AdminEMS.api(API, {
@@ -1593,7 +1571,6 @@ document.addEventListener('DOMContentLoaded', () => {
             document.getElementById('studentDrawerTitle').textContent = `${prefix}: ${s.u_f_name} ${s.u_l_name || ''} (${s.user_id})`;
             document.getElementById('sId').value = s.id;
             document.getElementById('sUCard').value = s.user_id || '';
-            document.getElementById('sStaffId').value = s.staff_id || '001';
             document.getElementById('sFName').value = s.u_f_name || '';
             document.getElementById('sLName').value = s.u_l_name || '';
             document.getElementById('sFather').value = s.u_father || '';
@@ -1651,7 +1628,6 @@ document.addEventListener('DOMContentLoaded', () => {
         fd.append('action', 'update');
         fd.append('id', document.getElementById('sId').value);
         fd.append('user_id', document.getElementById('sUCard').value);
-        fd.append('staff_id', document.getElementById('sStaffId').value);
         fd.append('u_f_name', document.getElementById('sFName').value);
         fd.append('u_l_name', document.getElementById('sLName').value);
         fd.append('u_father', document.getElementById('sFather').value);

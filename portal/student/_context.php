@@ -66,7 +66,7 @@ function student_resolve_context(): array
             "SELECT id, user_id, first_name, last_name, father_name, joining_date, date_of_birth, gender,
                     email, phone, state, address, pincode,
                     batch_timing, course, lmc_validation, lmc_start_date, lmc_end_date,
-                    staff_id, avatar_image, uploaded_at,
+                    avatar_image, uploaded_at,
                     first_name AS u_f_name, last_name AS u_l_name, father_name AS u_father,
                     joining_date AS u_aadhar, date_of_birth AS u_birthday, gender AS u_gender,
                     email AS u_email, phone AS u_phone, state AS u_state,

@@ -233,8 +233,8 @@ if ($method === 'POST') {
             $sid = Database::insert(
                 "INSERT INTO users
                  (role, user_id, first_name, last_name, joining_date, email, phone,
-                  batch_timing, course, lmc_validation, staff_id, uploaded_at, created_by, updated_by, created_at)
-                 VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
+                  batch_timing, course, lmc_validation, uploaded_at, created_by, updated_by, created_at)
+                 VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
                 [
                     $uCard,
                     $fName,
@@ -245,7 +245,6 @@ if ($method === 'POST') {
                     mb_substr($batchTiming, 0, 50),
                     mb_substr($course, 0, 50),
                     'Approved',
-                    '001',
                     Auth::id(),
                     Auth::id(),
                 ]

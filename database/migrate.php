@@ -51,6 +51,10 @@ $migrations = [
         'file' => __DIR__ . '/migrations/013_exam_student_assignments.sql',
         'conn' => 'exam',
     ],
+    [
+        'file' => __DIR__ . '/migrations/015_drop_staff_id_from_users.sql',
+        'conn' => 'admission',
+    ],
 ];
 
 foreach ($migrations as $item) {

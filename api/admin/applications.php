@@ -358,8 +358,8 @@ if ($method === 'POST') {
                 "INSERT INTO users
                  (role, user_id, first_name, last_name, father_name, joining_date, date_of_birth, gender, email, phone,
                   state, address, pincode, batch_timing, course, lmc_validation,
-                  staff_id, uploaded_at, created_by, updated_by, created_at)
-                 VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
+                  uploaded_at, created_by, updated_by, created_at)
+                 VALUES ('student', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())",
                 [
                     $uCard,
                     mb_substr($fName, 0, 100),
@@ -376,7 +376,6 @@ if ($method === 'POST') {
                     mb_substr($batchTiming, 0, 50),
                     mb_substr((string) $app['course_slug'], 0, 50),
                     'Approved',
-                    '001',
                     Auth::id(),
                     Auth::id(),
                 ],

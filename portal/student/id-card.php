@@ -5,7 +5,7 @@
  *   user_id, u_f_name, u_l_name, u_father, u_aadhar (Joining Date),
  *   u_mother (Batch Timing), u_family (LMC Validation), u_course,
  *   u_birthday, u_gender, u_phone, u_email, u_village/u_dist/u_state/u_pincode,
- *   staff_id, image
+ *   image
  */
 
 declare(strict_types=1);
@@ -37,7 +37,6 @@ $dob = $s ? (string) ($s['u_birthday'] ?: '—') : (string) ($exm['exmne_birthda
 $gender = $s ? (string) ($s['u_gender'] ?: '—') : (string) ($exm['exmne_gender'] ?? '—');
 $phone = $s ? (string) ($s['u_phone'] ?: '—') : '—';
 $email = $s ? (string) ($s['u_email'] ?: '—') : (string) ($exm['exmne_email'] ?? '—');
-$staffId = $s ? (string) ($s['staff_id'] ?: '—') : '—';
 
 $addrParts = $s ? array_filter([
     trim((string) ($s['u_village'] ?? '')),
@@ -126,10 +125,6 @@ student_render_header('Digital Student ID Card', 'id-card', $ctx);
                 <div>
                     <div class="st-idfield-label">LMC Valid Upto</div>
                     <div class="st-idfield-val" style="font-family:var(--font-mono);"><?= Response::e($lmcValidUpto) ?></div>
-                </div>
-                <div>
-                    <div class="st-idfield-label">Staff / Counsellor ID</div>
-                    <div class="st-idfield-val"><?= Response::e($staffId) ?></div>
                 </div>
                 <div>
                     <div class="st-idfield-label">Email</div>

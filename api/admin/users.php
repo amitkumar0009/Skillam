@@ -112,7 +112,6 @@ if ($method === 'POST') {
         $phone       = trim((string) ($input['phone'] ?? ''));
         $course      = trim((string) ($input['course'] ?? ''));
         $batchTiming = trim((string) ($input['batch_timing'] ?? ''));
-        $staffId     = trim((string) ($input['staff_id'] ?? ''));
         $fatherName  = trim((string) ($input['father_name'] ?? ''));
         $gender      = trim((string) ($input['gender'] ?? ''));
         $dob         = trim((string) ($input['date_of_birth'] ?? ''));
@@ -178,8 +177,8 @@ if ($method === 'POST') {
 
         if ($role === ROLE_STUDENT) {
             $newId = (int) Database::insert(
-                'INSERT INTO users (user_id, first_name, last_name, father_name, date_of_birth, gender, email, phone, state, address, pincode, course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date, staff_id, avatar_image, password, role, uploaded_at, created_by, updated_by, created_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())',
+                'INSERT INTO users (user_id, first_name, last_name, father_name, date_of_birth, gender, email, phone, state, address, pincode, course, joining_date, batch_timing, lmc_validation, lmc_start_date, lmc_end_date, avatar_image, password, role, uploaded_at, created_by, updated_by, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, NOW())',
                 [
                     mb_substr($uCard, 0, 20),
                     $firstName,
@@ -198,7 +197,6 @@ if ($method === 'POST') {
                     $lmcValid,
                     $lmcStartDate,
                     $lmcEndDate,
-                    $staffId !== '' ? mb_substr($staffId, 0, 20) : '001',
                     $avatarImage,
                     $hash,
                     $role,
@@ -208,14 +206,13 @@ if ($method === 'POST') {
             );
         } else {
             $newId = (int) Database::insert(
-                'INSERT INTO users (user_id, first_name, last_name, email, phone, staff_id, avatar_image, password, role, created_by, updated_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
+                'INSERT INTO users (user_id, first_name, last_name, email, phone, avatar_image, password, role, created_by, updated_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())',
                 [
                     $uCard,
                     $firstName,
                     $lastName !== '' ? $lastName : null,
                     $email !== '' ? $email : null,
                     $cleanPhone,
-                    $staffId !== '' ? mb_substr($staffId, 0, 20) : null,
                     $avatarImage,
                     $hash,
                     $role,
