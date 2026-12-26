@@ -19,6 +19,7 @@
     questions: [],
     results: [],
     assignExamId: 0,
+    assignExamSearch: '',
     assignStudents: [],
     assignBatches: [],
     assignSelectedIds: new Set(),
@@ -134,6 +135,26 @@
     });
   }
 
+  function getExamScheduleStatus(exam) {
+    if (!exam || Number(exam.is_published) !== 1) return 'closed';
+    if (exam.schedule_status === 'expired') return 'expired';
+    const now = Date.now();
+    if (exam.scheduled_end) {
+      const endDt = new Date(String(exam.scheduled_end).replace(' ', 'T'));
+      if (!Number.isNaN(endDt.getTime()) && now > endDt.getTime()) return 'expired';
+    }
+    if (exam.scheduled_start) {
+      const startDt = new Date(String(exam.scheduled_start).replace(' ', 'T'));
+      if (!Number.isNaN(startDt.getTime()) && now < startDt.getTime()) return 'scheduled';
+    }
+    return 'running';
+  }
+
+  function isRunningOrScheduledExam(exam) {
+    const status = getExamScheduleStatus(exam);
+    return status === 'running' || status === 'scheduled';
+  }
+
   function showExamDetailsModal(exam) {
     let backdrop = document.getElementById('emExamDetailBackdrop');
     if (!backdrop) {
@@ -220,7 +241,7 @@
       <div style="display:flex;gap:0.5rem;flex-wrap:wrap;justify-content:flex-end;margin-top:1rem;">
         <button type="button" class="btn btn-outline btn-sm" id="emDetailEditBtn"><i class="fas fa-pen"></i> Edit Exam</button>
         <button type="button" class="btn btn-outline btn-sm" id="emDetailQsBtn"><i class="fas fa-database"></i> Questions (${qCount})</button>
-        ${exam.schedule_status !== 'expired' ? `<button type="button" class="btn btn-outline btn-sm" id="emDetailAssignBtn"><i class="fas fa-user-check"></i> Assign Students (${exam.assigned_count || 0})</button>` : ''}
+        ${isRunningOrScheduledExam(exam) ? `<button type="button" class="btn btn-outline btn-sm" id="emDetailAssignBtn"><i class="fas fa-user-check"></i> Assign Students (${exam.assigned_count || 0})</button>` : ''}
         <button type="button" class="btn btn-outline btn-sm" id="emDetailResBtn"><i class="fas fa-chart-column"></i> Results (${exam.attempt_count || 0})</button>
         <button type="button" class="btn btn-primary btn-sm" id="emDetailCloseBtn">Close</button>
       </div>
@@ -976,7 +997,7 @@
   // Tab 3: Assign Students (Running or Scheduled Exams Only)
   // -------------------------------------------------------------------------
   async function renderAssignTab() {
-    const activeExams = state.exams.filter((e) => e.schedule_status !== 'expired');
+    const activeExams = state.exams.filter(isRunningOrScheduledExam);
 
     if (activeExams.length === 0) {
       contentEl.innerHTML = `
@@ -985,7 +1006,7 @@
             Assign Test to Students
           </h2>
           <p style="color:var(--color-text-muted);margin:0;">
-            No running or scheduled examinations are available. Expired examinations are hidden from assignment.
+            No running or scheduled examinations are available. Closed (unpublished) and expired examinations are hidden from assignment.
           </p>
         </section>`;
       return;
@@ -1011,27 +1032,46 @@
       state.assignStudents.filter((s) => s.is_assigned).map((s) => Number(s.student_id))
     );
 
-    const examOpts = activeExams.map((e) => {
-      const statusLabel = e.schedule_status === 'scheduled' ? 'Scheduled' : 'Running';
-      const pubLabel = Number(e.is_published) === 1 ? 'Published' : 'Draft';
-      return `<option value="${e.ex_id}" ${Number(state.assignExamId) === Number(e.ex_id) ? 'selected' : ''}>
-        ${esc(e.ex_title)} [${statusLabel} • ${pubLabel} • ${e.question_count} Qs • ${e.assigned_count || 0} assigned]
-      </option>`;
-    }).join('');
+    function buildExamOptsHtml() {
+      const q = state.assignExamSearch.trim().toLowerCase();
+      const matched = q
+        ? activeExams.filter((e) =>
+            `${e.ex_title || ''} ${e.cou_name || ''}`.toLowerCase().includes(q)
+          )
+        : activeExams;
+
+      if (matched.length === 0) {
+        return `<option value="" disabled selected>No matching examinations found</option>`;
+      }
+
+      return matched.map((e) => {
+        const statusLabel = getExamScheduleStatus(e) === 'scheduled' ? 'Scheduled' : 'Running';
+        return `<option value="${e.ex_id}" ${Number(state.assignExamId) === Number(e.ex_id) ? 'selected' : ''}>
+          ${esc(e.ex_title)} [${statusLabel} • ${e.question_count} Qs • ${e.assigned_count || 0} assigned]
+        </option>`;
+      }).join('');
+    }
+
+    const examOpts = buildExamOptsHtml();
 
     const currentExam = activeExams.find((e) => Number(e.ex_id) === Number(state.assignExamId)) || payload.exam;
-    const isScheduled = currentExam && currentExam.schedule_status === 'scheduled';
+    const isScheduled = currentExam && getExamScheduleStatus(currentExam) === 'scheduled';
 
-    const batchOpts = `<option value="">All Batches</option>` + state.assignBatches.map((b) =>
-      `<option value="${b.id}" ${String(state.assignBatchFilter) === String(b.id) ? 'selected' : ''}>${esc(b.batch_name)} (${esc(b.course_code)})</option>`
-    ).join('');
+    const batchOpts = `<option value="">All Batches</option>` + state.assignBatches.map((b) => {
+      const val = String(b.value ?? b.id ?? '');
+      const lbl = b.label || (b.course_code ? `${b.batch_name} (${b.course_code})` : b.batch_name);
+      return `<option value="${esc(val)}" ${String(state.assignBatchFilter) === val ? 'selected' : ''}>${esc(lbl)}</option>`;
+    }).join('');
 
     contentEl.innerHTML = `
       <section class="em-card">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:0.75rem;">
           <div class="em-field" style="flex:1;min-width:260px;">
             <label>Select Running or Scheduled Examination</label>
-            <select class="em-select" id="emAssignExamSelect">${examOpts}</select>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <input type="text" class="em-input" id="emAssignExamSearch" placeholder="Search exam by title or course..." value="${esc(state.assignExamSearch)}" style="flex:1;min-width:180px;max-width:280px;">
+              <select class="em-select" id="emAssignExamSelect" style="flex:2;min-width:220px;">${examOpts}</select>
+            </div>
           </div>
           <div style="display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
             <span class="em-pill ${isScheduled ? 'warn' : 'ok'}">${isScheduled ? 'Scheduled' : 'Running'}</span>
@@ -1042,7 +1082,7 @@
         <div style="margin-top:0.65rem;font-size:0.82rem;color:var(--color-text-muted);">
           Window: <strong>${esc(formatDt(currentExam?.scheduled_start, 'Open Now'))}</strong>
           &rarr; <strong>${esc(formatDt(currentExam?.scheduled_end, 'No Deadline'))}</strong>
-          &bull; Only running and scheduled exams are shown here (expired exams are excluded).
+          &bull; Only published running and scheduled exams are shown here (closed and expired exams are excluded).
         </div>
       </section>
 
@@ -1092,11 +1132,17 @@
         if (status === 'assigned' && !isChecked) return false;
         if (status === 'unassigned' && isChecked) return false;
         if (batchId) {
-          const bIds = String(s.batch_ids || '').split(',').filter(Boolean);
-          if (!bIds.includes(batchId)) return false;
+          if (batchId.startsWith('timing:')) {
+            const targetTiming = batchId.slice('timing:'.length);
+            if (String(s.batch_timing || '').trim() !== targetTiming) return false;
+          } else {
+            const rawId = batchId.startsWith('batch:') ? batchId.slice('batch:'.length) : batchId;
+            const bIds = String(s.batch_ids || '').split(',').filter(Boolean);
+            if (!bIds.includes(rawId)) return false;
+          }
         }
         if (q) {
-          const hay = `${s.full_name || ''} ${s.user_id || ''} ${s.email || ''} ${s.phone || ''} ${s.course || ''} ${s.batch_names || ''}`.toLowerCase();
+          const hay = `${s.full_name || ''} ${s.user_id || ''} ${s.email || ''} ${s.phone || ''} ${s.course || ''} ${s.batch_names || ''} ${s.batch_timing || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1130,7 +1176,7 @@
             </td>
             <td>
               <div>${esc(s.course || '—')}</div>
-              <div style="font-size:0.76rem;color:var(--color-text-muted);">${esc(s.batch_names || 'No active batch')}</div>
+              <div style="font-size:0.76rem;color:var(--color-text-muted);">${esc(s.batch_names || s.batch_timing || 'No active batch')}</div>
             </td>
             <td>
               <div>${esc(s.email || '—')}</div>
@@ -1156,8 +1202,16 @@
 
     renderStudentRows();
 
+    document.getElementById('emAssignExamSearch').addEventListener('input', (e) => {
+      state.assignExamSearch = e.target.value;
+      const sel = document.getElementById('emAssignExamSelect');
+      if (sel) sel.innerHTML = buildExamOptsHtml();
+    });
+
     document.getElementById('emAssignExamSelect').addEventListener('change', (e) => {
-      state.assignExamId = Number(e.target.value);
+      const nextId = Number(e.target.value);
+      if (!nextId) return;
+      state.assignExamId = nextId;
       renderAssignTab();
     });
 

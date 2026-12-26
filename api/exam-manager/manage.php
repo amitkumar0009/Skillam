@@ -228,6 +228,9 @@ try {
             if (!$exam) {
                 Response::error('Examination not found.', 404);
             }
+            if ((int) ($exam['is_published'] ?? 0) !== 1) {
+                Response::error('This examination is closed (unpublished) and cannot be assigned.', 400);
+            }
             if (($exam['schedule_status'] ?? '') === 'expired') {
                 Response::error('This examination has expired and cannot be assigned.', 400);
             }
@@ -254,6 +257,7 @@ try {
 
             $students = Database::fetchAll(
                 "SELECT u.id AS student_id, u.user_id, u.first_name, u.last_name, u.email, u.phone, u.course,
+                        TRIM(COALESCE(u.batch_timing, '')) AS batch_timing,
                         sa.examinee_id,
                         GROUP_CONCAT(DISTINCT b.batch_name ORDER BY b.batch_name SEPARATOR ', ') AS batch_names,
                         GROUP_CONCAT(DISTINCT b.id ORDER BY b.id SEPARATOR ',') AS batch_ids
@@ -262,7 +266,7 @@ try {
                  LEFT JOIN batch_students bs ON bs.student_id = u.id AND bs.status = 'active'
                  LEFT JOIN batches b ON b.id = bs.batch_id
                  WHERE u.role = 'student'
-                 GROUP BY u.id, u.user_id, u.first_name, u.last_name, u.email, u.phone, u.course, sa.examinee_id
+                 GROUP BY u.id, u.user_id, u.first_name, u.last_name, u.email, u.phone, u.course, u.batch_timing, sa.examinee_id
                  ORDER BY u.first_name ASC, u.last_name ASC, u.id DESC",
                 [],
                 'admission'
@@ -276,11 +280,38 @@ try {
             }
             unset($st);
 
-            $batches = Database::fetchAll(
+            $formalBatches = Database::fetchAll(
                 "SELECT id, batch_name, course_code FROM batches WHERE status IN ('active', 'upcoming') ORDER BY batch_name ASC",
                 [],
                 'admission'
             );
+            $timingRows = Database::fetchAll(
+                "SELECT DISTINCT TRIM(batch_timing) AS timing
+                 FROM users
+                 WHERE role = 'student' AND TRIM(COALESCE(batch_timing, '')) != ''
+                 ORDER BY timing ASC",
+                [],
+                'admission'
+            );
+
+            $batches = [];
+            foreach ($formalBatches as $fb) {
+                $label = (string) $fb['batch_name'];
+                if (!empty($fb['course_code'])) {
+                    $label .= ' (' . $fb['course_code'] . ')';
+                }
+                $batches[] = [
+                    'value' => 'batch:' . $fb['id'],
+                    'label' => $label,
+                ];
+            }
+            foreach ($timingRows as $tr) {
+                $t = (string) $tr['timing'];
+                $batches[] = [
+                    'value' => 'timing:' . $t,
+                    'label' => $t,
+                ];
+            }
 
             Response::success([
                 'exam'     => $exam,
@@ -473,6 +504,9 @@ try {
             );
             if (!$exam) {
                 Response::error('Examination not found.', 404);
+            }
+            if ((int) ($exam['is_published'] ?? 0) !== 1) {
+                Response::error('Cannot assign students to a closed (unpublished) examination.', 400);
             }
             if ((int) ($exam['is_expired'] ?? 0) === 1) {
                 Response::error('Cannot assign students to an expired examination.', 400);
