@@ -187,5 +187,10 @@ require dirname(__DIR__) . '/includes/header.php';
                 <?php require dirname(__DIR__) . '/includes/enquiry-form.php'; ?>
             </div>
         </section>
+
+        <?php
+        $centresSectionClass = '';
+        require dirname(__DIR__) . '/includes/training-centres.php';
+        ?>
     </main>
 <?php require dirname(__DIR__) . '/includes/footer.php'; ?>

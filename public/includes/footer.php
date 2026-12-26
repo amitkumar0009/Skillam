@@ -33,7 +33,7 @@ $branches = skillam_branches();
                         <li><a href="<?= Response::e(public_url('courses/detail.php?course=cabin-crew')) ?>">Cabin Crew Training</a></li>
                         <li><a href="<?= Response::e(public_url('courses/detail.php?course=ground-staff')) ?>">Ground Staff Training</a></li>
                         <li><a href="<?= Response::e(public_url('courses/computer.php')) ?>">Basic &amp; Advanced Computer</a></li>
-                        <li><a href="<?= Response::e(skillam_url('portal/auth/login.php')) ?>">Portal Login</a></li>
+                        <li><a href="<?= Response::e(skillam_url('portal/auth/login.php')) ?>">Login</a></li>
                     </ul>
                 </div>
 

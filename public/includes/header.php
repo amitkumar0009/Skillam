@@ -45,22 +45,20 @@ $activeNav       = $activeNav ?? 'aviation';
                     <li><a class="pub-nav-link <?= $activeNav === 'english' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('courses/english.php')) ?>">Language</a></li>
                     <li><a class="pub-nav-link <?= $activeNav === 'gallery' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('gallery.php')) ?>">Gallery</a></li>
                     <li><a class="pub-nav-link <?= $activeNav === 'about' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('about.php')) ?>">About Us</a></li>
+                    <li><a class="pub-nav-link <?= $activeNav === 'contact' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('contact.php') . '#centres') ?>">Contact Us</a></li>
                 </ul>
             </nav>
 
             <div class="pub-nav-actions">
                 <div class="pub-phone-stack">
-                    <a href="tel:01145066413" class="pub-phone-link" aria-label="Landline 011-45066413">
-                        <i class="fas fa-phone" aria-hidden="true"></i> 011-45066413
-                    </a>
                     <a href="tel:+918130846706" class="pub-phone-link" aria-label="Mobile 8130846706">
                         <i class="fas fa-mobile-screen-button" aria-hidden="true"></i> 8130846706
                     </a>
                 </div>
-                <a href="<?= Response::e(skillam_url('portal/auth/login.php')) ?>" class="btn btn-sm pub-btn-portal">
-                    <i class="fas fa-right-to-bracket"></i> Portal Login
-                </a>
                 <a href="<?= Response::e(public_url('contact.php')) ?>" class="btn btn-sm pub-btn-cta">Enquire Now</a>
+                <a href="<?= Response::e(skillam_url('portal/auth/login.php')) ?>" class="btn btn-sm pub-btn-portal">
+                    <i class="fas fa-right-to-bracket"></i> Login
+                </a>
                 <button type="button" class="pub-hamburger" data-drawer-open="#mobileNavDrawer" aria-label="Open menu">
                     <i class="fas fa-bars"></i>
                 </button>
@@ -83,10 +81,11 @@ $activeNav       = $activeNav ?? 'aviation';
             <a class="pub-drawer-link <?= $activeNav === 'english' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('courses/english.php')) ?>">Language</a>
             <a class="pub-drawer-link <?= $activeNav === 'gallery' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('gallery.php')) ?>">Gallery</a>
             <a class="pub-drawer-link <?= $activeNav === 'about' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('about.php')) ?>">About Us</a>
+            <a class="pub-drawer-link <?= $activeNav === 'contact' ? 'is-active' : '' ?>" href="<?= Response::e(public_url('contact.php') . '#centres') ?>">Contact Us</a>
 
             <div class="pub-drawer-group" style="margin-top: var(--space-4);">
                 <div class="pub-drawer-group-title">Portal</div>
-                <a class="pub-drawer-sublink" href="<?= Response::e(skillam_url('portal/auth/login.php')) ?>"><i class="fas fa-right-to-bracket"></i> Portal Login</a>
+                <a class="pub-drawer-sublink" href="<?= Response::e(skillam_url('portal/auth/login.php')) ?>"><i class="fas fa-right-to-bracket"></i> Login</a>
             </div>
 
             <div style="margin-top: var(--space-5); display: grid; gap: var(--space-2);">

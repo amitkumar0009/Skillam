@@ -30,5 +30,10 @@ require __DIR__ . '/includes/header.php';
                 <?php require __DIR__ . '/includes/enquiry-form.php'; ?>
             </div>
         </section>
+
+        <?php
+        $centresSectionClass = 'pub-section--beige';
+        require __DIR__ . '/includes/training-centres.php';
+        ?>
     </main>
 <?php require __DIR__ . '/includes/footer.php'; ?>

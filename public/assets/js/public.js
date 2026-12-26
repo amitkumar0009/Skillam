@@ -778,7 +778,7 @@
         });
       }
 
-      // Interactive Branch Pills & Compact Tabbed Branch Card
+      // Interactive Branch Selector & Centre Map Switcher
       function switchBranchTab(branchVal) {
         if (!branchVal) return;
         document.querySelectorAll('.js-branch-tab').forEach(function (tab) {
@@ -791,27 +791,11 @@
         });
       }
 
-      function selectBranch(branchVal) {
-        if (branchInput) branchInput.value = branchVal;
-        form.querySelectorAll('.js-enq-branch-pill').forEach(function (pill) {
-          const active = (pill.getAttribute('data-branch') || '') === branchVal;
-          pill.classList.toggle('is-active', active);
-          pill.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-
-        if (branchVal !== '') {
-          switchBranchTab(branchVal);
-        }
-
-        const branchesCard = document.querySelector('.js-branches-card');
-        if (branchesCard) {
-          branchesCard.classList.toggle('is-selected', branchVal !== '');
-        }
-
-        document.querySelectorAll('.js-select-branch-card').forEach(function (btn) {
-          const match = branchVal !== '' && (btn.getAttribute('data-branch') || '') === branchVal;
-          btn.classList.toggle('is-selected', match);
-          btn.textContent = match ? '✓ Selected for Enquiry' : 'Select for Enquiry';
+      if (branchInput) {
+        branchInput.addEventListener('change', function () {
+          if (branchInput.value) {
+            switchBranchTab(branchInput.value);
+          }
         });
       }
 
@@ -820,19 +804,12 @@
           const val = tab.getAttribute('data-branch') || '';
           switchBranchTab(val);
         });
-      });
-
-      form.querySelectorAll('.js-enq-branch-pill').forEach(function (pill) {
-        pill.addEventListener('click', function () {
-          selectBranch(pill.getAttribute('data-branch') || '');
-        });
-      });
-
-      document.querySelectorAll('.js-select-branch-card').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          const val = btn.getAttribute('data-branch') || '';
-          selectBranch(val);
-          form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        tab.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            const val = tab.getAttribute('data-branch') || '';
+            switchBranchTab(val);
+          }
         });
       });
 
@@ -876,7 +853,6 @@
         resetBtn.addEventListener('click', function () {
           form.reset();
           syncCategoryPills('');
-          selectBranch('');
           updateCoursePreview(courseSelect);
           form.querySelectorAll('.js-enq-topic').forEach(function (chip) {
             chip.classList.remove('is-active');

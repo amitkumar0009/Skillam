@@ -293,6 +293,9 @@ body {
   background-color: rgba(255, 255, 255, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.28);
   white-space: nowrap;
+  min-height: 34px;
+  padding: 0.3rem 0.75rem;
+  font-size: var(--text-xs);
 }
 
 @media (min-width: 640px) {
@@ -313,15 +316,9 @@ body {
   border: 1px solid var(--color-brand-orange);
   box-shadow: 0 2px 10px rgba(225, 86, 0, 0.35);
   white-space: nowrap;
-  padding: 0.42rem 0.7rem;
-  font-size: 0.78rem;
-}
-
-@media (min-width: 640px) {
-  .pub-btn-cta {
-    padding: 0.45rem 0.9rem;
-    font-size: var(--text-sm);
-  }
+  min-height: 34px;
+  padding: 0.3rem 0.75rem;
+  font-size: var(--text-xs);
 }
 
 .pub-btn-cta:hover {
@@ -2242,51 +2239,70 @@ body {
 }
 
 /* ==========================================================================
-   Interactive Admission Enquiry Form
+   Quick Enquiry Form & Training Centres (.enq-*)
    ========================================================================== */
-.enq-progress-wrap {
-  margin-bottom: var(--space-5);
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--color-warm-cream);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+.enq-form-wrap {
+  max-width: 780px;
+  margin: 0 auto;
 }
 
-.enq-progress-meta {
+.enq-card {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-text-muted);
-}
-
-.enq-progress-pct {
-  color: var(--color-wine);
-  font-variant-numeric: tabular-nums;
-}
-
-.enq-progress-track {
-  height: 6px;
-  background-color: var(--color-beige);
-  border-radius: var(--radius-pill);
+  flex-direction: column;
   overflow: hidden;
 }
 
-.enq-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--color-wine), var(--color-gold));
-  border-radius: var(--radius-pill);
-  transition: width var(--duration-base) var(--ease-standard);
+.enq-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  background-color: var(--color-warm-cream);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.enq-label-row {
+.enq-heading {
+  margin: 0;
+  font-size: var(--text-xl);
+  color: var(--color-deep-wine);
+  line-height: 1.25;
+}
+
+.enq-subheading {
+  margin: 4px 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.enq-card-body {
+  padding: var(--space-6);
+  flex: 1;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
+  flex-direction: column;
+}
+
+.enq-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  flex: 1;
+}
+
+.enq-form .form-group {
+  margin-bottom: 0;
+}
+
+.enq-row-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 600px) {
+  .enq-row-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .enq-req {
@@ -2299,25 +2315,9 @@ body {
   font-size: var(--text-xs);
 }
 
-.enq-field-badge {
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-text-muted);
-  transition: color var(--duration-fast) var(--ease-standard);
-}
-
-.enq-field.is-valid .enq-field-badge {
-  color: var(--color-success);
-}
-
-.enq-field.is-invalid .enq-field-badge {
-  color: var(--color-danger);
-}
-
 .enq-field.is-valid .form-control,
 .enq-field.is-valid .form-select {
   border-color: var(--color-success);
-  background-color: #fbfefc;
 }
 
 .enq-field.is-invalid .form-control,
@@ -2330,147 +2330,52 @@ body {
   font-size: var(--text-xs);
   color: var(--color-danger);
   font-weight: 500;
-  min-height: 0;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .enq-field-error:empty {
   display: none;
 }
 
-.enq-sr-select {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* Interactive Pills (Category & Branch) */
-.enq-pill-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.enq-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.45rem 0.85rem;
-  font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-charcoal);
-  background-color: var(--color-warm-cream);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-standard);
-}
-
-.enq-pill:hover {
-  border-color: var(--color-wine);
-  background-color: var(--color-wine-tint);
-  color: var(--color-wine);
-}
-
-.enq-pill.is-active {
-  background-color: var(--color-wine);
-  border-color: var(--color-wine);
-  color: var(--color-white);
-  box-shadow: 0 2px 8px var(--color-wine-ring);
-}
-
-/* Live Course Preview Card */
-.enq-course-preview {
-  margin-top: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  background: linear-gradient(135deg, var(--color-warm-cream), var(--color-light-beige));
-  border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-wine);
-  border-radius: var(--radius-md);
-  animation: enqFadeSlide var(--duration-base) var(--ease-standard);
-}
-
-.enq-course-preview-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-1);
-  color: var(--color-deep-wine);
-  font-size: var(--text-sm);
-}
-
-.enq-course-preview-desc {
-  margin: 0 0 var(--space-2);
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  line-height: 1.45;
-}
-
-.enq-course-preview-meta {
+/* Compact 1-line Course Quick Meta */
+.enq-course-meta {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-charcoal);
-}
-
-.enq-course-preview-meta i {
-  color: var(--color-wine);
-  margin-right: 3px;
-}
-
-/* Quick Topic Chips */
-.enq-topic-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-  margin-bottom: var(--space-2);
-}
-
-.enq-topic-chip {
-  padding: 0.3rem 0.65rem;
-  font-family: inherit;
+  margin-top: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--color-warm-cream);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-wine);
+  border-radius: var(--radius-sm);
   font-size: var(--text-xs);
   font-weight: 500;
-  color: var(--color-deep-wine);
-  background-color: var(--color-white);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-standard);
+  color: var(--color-charcoal);
+  animation: enqFadeSlide var(--duration-base) var(--ease-standard);
 }
 
-.enq-topic-chip:hover {
-  border-style: solid;
-  border-color: var(--color-wine);
-  background-color: var(--color-wine-tint);
+.enq-course-meta i {
+  color: var(--color-wine);
+  margin-right: 4px;
 }
 
-.enq-topic-chip.is-active {
-  border-style: solid;
-  border-color: var(--color-gold);
-  background-color: var(--color-gold-soft);
-  color: var(--color-deep-wine);
-  font-weight: 600;
+.enq-textarea {
+  min-height: 92px;
+  resize: vertical;
 }
 
-.enq-char-count {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  font-variant-numeric: tabular-nums;
+.enq-submit-wrap {
+  margin-top: auto;
+  padding-top: var(--space-2);
 }
 
-/* Submit Button */
 .enq-submit-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
+  padding: 0.85rem 1.25rem;
+  font-size: var(--text-base);
 }
 
 .enq-submit-btn:not(:disabled):hover i {
@@ -2481,10 +2386,23 @@ body {
   transition: transform var(--duration-fast) var(--ease-standard);
 }
 
+.enq-privacy-note {
+  margin: var(--space-2) 0 0;
+  text-align: center;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.enq-privacy-note i {
+  color: var(--color-wine);
+  margin-right: 4px;
+}
+
 /* Success Panel */
 .enq-success-panel {
   text-align: center;
   padding: var(--space-6) var(--space-4);
+  margin: auto 0;
   animation: enqFadeSlide var(--duration-base) var(--ease-standard);
 }
 
@@ -2533,132 +2451,134 @@ body {
   justify-content: center;
 }
 
-/* Branch Card Interactive Selection & Compact Tabbed UI */
-.enq-branches-card {
-  transition: border-color var(--duration-base) var(--ease-standard),
-              box-shadow var(--duration-base) var(--ease-standard);
+/* Our Training Centres Section */
+.enq-centres-grid {
+  max-width: 960px;
+  margin: 0 auto;
+  align-items: stretch;
 }
 
-.enq-branches-card.is-selected {
-  border-color: var(--color-wine);
-  box-shadow: 0 0 0 3px var(--color-wine-ring), var(--shadow-sm);
+.enq-centre-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-top: 3px solid var(--color-wine);
+  transition: transform var(--duration-fast) var(--ease-standard),
+              box-shadow var(--duration-fast) var(--ease-standard),
+              border-color var(--duration-fast) var(--ease-standard);
 }
 
-.enq-branch-tabs {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+.enq-centre-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.enq-centre-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
   background-color: var(--color-warm-cream);
   border-bottom: 1px solid var(--color-border);
 }
 
-.enq-branch-tab {
-  display: inline-flex;
+.enq-centre-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-wine);
+  color: var(--color-white);
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  padding: 0.55rem 0.75rem;
-  font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-charcoal);
-  background-color: var(--color-white);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-standard);
+  font-size: var(--text-lg);
+  flex-shrink: 0;
 }
 
-.enq-branch-tab:hover {
-  border-color: var(--color-wine);
+.enq-centre-title-wrap {
+  min-width: 0;
+}
+
+.enq-centre-city {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--color-wine);
-  background-color: var(--color-wine-tint);
+  margin-bottom: 2px;
 }
 
-.enq-branch-tab.is-active {
-  background-color: var(--color-wine);
-  border-color: var(--color-wine);
-  color: var(--color-white);
-  box-shadow: 0 2px 8px var(--color-wine-ring);
-}
-
-.enq-branch-map {
-  height: 200px;
-}
-
-.enq-branch-body {
-  padding: var(--space-4) var(--space-5);
-}
-
-.enq-branch-card-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.enq-branch-title {
+.enq-centre-name {
   margin: 0;
   font-size: var(--text-lg);
+  font-weight: 700;
   color: var(--color-deep-wine);
+  line-height: 1.25;
 }
 
-.enq-branch-info-list {
+.enq-centre-body {
+  padding: var(--space-5);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.enq-centre-details {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-3);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
 }
 
-.enq-branch-info-list li {
+.enq-centre-details li {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-2);
-  line-height: 1.45;
+  gap: var(--space-3);
+  line-height: 1.5;
 }
 
-.enq-branch-info-list i {
+.enq-centre-details i {
   color: var(--color-wine);
+  width: 16px;
   margin-top: 3px;
-  width: 14px;
-  flex-shrink: 0;
   text-align: center;
+  flex-shrink: 0;
 }
 
-.enq-branch-info-list a {
+.enq-centre-details a {
   color: var(--color-charcoal);
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
 }
 
-.enq-branch-info-list a:hover {
+.enq-centre-details a:hover {
   color: var(--color-wine);
   text-decoration: underline;
 }
 
-.enq-select-branch-btn {
-  flex-shrink: 0;
-  padding: 0.3rem 0.7rem;
-  font-family: inherit;
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--color-wine);
-  background-color: var(--color-wine-tint);
-  border: 1px solid var(--color-wine);
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-  transition: all var(--duration-fast) var(--ease-standard);
+.enq-sep {
+  margin: 0 0.35rem;
+  color: var(--color-border-strong);
 }
 
-.enq-select-branch-btn:hover,
-.enq-select-branch-btn.is-selected {
-  background-color: var(--color-wine);
-  color: var(--color-white);
+.enq-centre-actions {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.enq-centre-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
 }
 
 /* Gentle Shake for Invalid Submit */
