@@ -70,7 +70,7 @@ function admin_render_header(string $pageTitle, string $activeNav): void
             <?php foreach ($navItems as $group): ?>
                 <div class="ems-nav-section"><?= Response::e($group['group']) ?></div>
                 <?php foreach ($group['items'] as $item): ?>
-                    <a class="ems-nav-link <?= $activeNav === $item['id'] ? 'active' : '' ?>" href="<?= Response::e($item['href']) ?>">
+                    <a class="ems-nav-link <?= $activeNav === $item['id'] ? 'active' : '' ?>" href="<?= Response::e($item['href']) ?>" title="<?= Response::e($item['label']) ?>">
                         <i class="fas <?= Response::e($item['icon']) ?>" aria-hidden="true"></i>
                         <span><?= Response::e($item['label']) ?></span>
                     </a>

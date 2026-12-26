@@ -12,12 +12,13 @@ declare(strict_types=1);
 class ExamEngine
 {
     public const QUESTION_TYPES = [
-        'single_mcq'   => 'Single Choice MCQ',
-        'multi_mcq'    => 'Multiple Choice',
-        'true_false'   => 'True / False',
-        'fill_blank'   => 'Fill in the Blanks',
-        'short_answer' => 'Short Answer',
-        'descriptive'  => 'Descriptive',
+        'single_mcq'      => 'Single Choice MCQ',
+        'multi_mcq'       => 'Multiple Choice',
+        'true_false'      => 'True / False',
+        'fill_blank'      => 'Fill in the Blanks',
+        'short_answer'    => 'Short Answer',
+        'descriptive'     => 'Descriptive',
+        'voice_recording' => 'Voice Recording',
     ];
 
     /**
@@ -847,7 +848,7 @@ class ExamEngine
             return ['marks_awarded' => 0.0, 'is_correct' => null, 'status' => 'auto'];
         }
 
-        if (in_array($qType, ['short_answer', 'descriptive'], true)) {
+        if (in_array($qType, ['short_answer', 'descriptive', 'voice_recording'], true)) {
             return ['marks_awarded' => 0.0, 'is_correct' => null, 'status' => 'pending'];
         }
 

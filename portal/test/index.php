@@ -11,7 +11,7 @@ require_once dirname(__DIR__) . '/_bootstrap.php';
 Auth::requireRole([ROLE_ADMIN, ROLE_EMPLOYEE, ROLE_STUDENT]);
 
 $user = Auth::user() ?? [];
-$logoUrl = BASE_URL . '/images/skillam%20logo.webp';
+$logoUrl = BASE_URL . '/images/skillam-logo.png';
 $backUrl = Auth::role() === ROLE_STUDENT ? portal_url('student/exams.php') : Auth::dashboardUrl();
 ?>
 <!DOCTYPE html>
@@ -21,7 +21,7 @@ $backUrl = Auth::role() === ROLE_STUDENT ? portal_url('student/exams.php') : Aut
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= Response::e(Csrf::token()) ?>">
     <title>Online Examination Portal | Skillam EdTech</title>
-    <link rel="icon" type="image/webp" href="<?= Response::e($logoUrl) ?>">
+    <link rel="icon" type="image/png" href="<?= Response::e($logoUrl) ?>">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -49,7 +49,7 @@ $backUrl = Auth::role() === ROLE_STUDENT ? portal_url('student/exams.php') : Aut
                     <span id="tpTimerVal">00:00</span>
                 </span>
                 <button type="button" class="btn btn-secondary btn-sm tp-mobile-only" id="tpPaletteToggle" style="display:none;">
-                    <i class="fas fa-grid-2" aria-hidden="true"></i> Palette
+                    <i class="fas fa-th" aria-hidden="true"></i> Questions Grid
                 </button>
                 <a href="<?= Response::e($backUrl) ?>" class="btn btn-secondary btn-sm">
                     <i class="fas fa-arrow-left" aria-hidden="true"></i> Portal

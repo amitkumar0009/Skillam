@@ -29,6 +29,14 @@
     assignStatusFilter: 'all',
     editingExam: null,
     editingQuestion: null,
+    questionDefaults: {
+      question_type: 'single_mcq',
+      topic_tag: '',
+      difficulty: 'medium',
+      marks: 1,
+      negative_marks: 0,
+      exam_status: 'active',
+    },
     examSearch: '',
     examFilter: 'all',
     examSort: 'newest',
@@ -198,7 +206,7 @@
           <h3 style="font-family:var(--font-serif);color:var(--color-deep-wine);margin:0.5rem 0 0.2rem;font-size:1.3rem;">
             ${esc(exam.ex_title)}
           </h3>
-          <div style="font-size:0.8rem;color:var(--color-text-muted);">Exam ID #${formatExamCode(exam.ex_id)}${exam.ex_created ? ' &bull; Created ' + esc(formatDt(exam.ex_created)) : ''}</div>
+          <div style="font-size:0.8rem;color:var(--color-text-muted);">Exam ID ${formatExamCode(exam.ex_id)}${exam.ex_created ? ' &bull; Created ' + esc(formatDt(exam.ex_created)) : ''}</div>
         </div>
         <button type="button" class="btn btn-outline btn-sm" id="emDetailCloseX" aria-label="Close"><i class="fas fa-times"></i></button>
       </div>
@@ -356,7 +364,7 @@
         if (state.examFilter === 'results_held' && Number(e.results_published) !== 0) return false;
         if (state.examFilter === 'pending_eval' && Number(e.pending_eval_count || 0) <= 0) return false;
         if (q) {
-          const hay = `${e.ex_title || ''} ${e.cou_name || ''} ${e.ex_description || ''}`.toLowerCase();
+          const hay = `${formatExamCode(e.ex_id)} ${e.ex_title || ''} ${e.cou_name || ''} ${e.ex_description || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -382,7 +390,7 @@
         return `
       <tr class="em-exam-row" data-exam-row="${e.ex_id}" title="Click to view full exam details">
         <td>
-          <span class="em-pill" style="margin-right:0.35rem;">#${esc(formatExamCode(e.ex_id))}</span><strong>${esc(e.ex_title)}</strong>
+          <span class="em-pill" style="margin-right:0.35rem;">${esc(formatExamCode(e.ex_id))}</span><strong>${esc(e.ex_title)}</strong>
           <div style="font-size:0.78rem;color:var(--color-text-muted);">${esc(e.cou_name || 'General')}</div>
           ${e.ex_description ? `<div style="font-size:0.75rem;color:var(--color-text-muted);margin-top:0.15rem;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(e.ex_description)}</div>` : ''}
         </td>
@@ -429,7 +437,7 @@
     contentEl.innerHTML = `
       <section class="em-card">
         <h2 style="font-family:var(--font-serif);color:var(--color-deep-wine);margin:0 0 0.75rem;">
-          ${ex.ex_id ? 'Edit Examination #' + formatExamCode(ex.ex_id) : 'Create New Examination'}
+          ${ex.ex_id ? 'Edit Examination ' + formatExamCode(ex.ex_id) : 'Create New Examination'}
         </h2>
         <form id="emExamForm">
           <input type="hidden" name="exam_id" value="${ex.ex_id}">
@@ -728,25 +736,26 @@
       state.questions = data.questions || [];
     }
 
+    const d = state.questionDefaults;
     const q = state.editingQuestion || {
       eqt_id: 0,
-      question_type: 'single_mcq',
+      question_type: d.question_type,
       exam_question: '',
       exam_ch1: '',
       exam_ch2: '',
       exam_ch3: '',
       exam_ch4: '',
       exam_answer: '',
-      difficulty: 'medium',
-      topic_tag: '',
-      marks: 1,
-      negative_marks: 0,
+      difficulty: d.difficulty,
+      topic_tag: d.topic_tag,
+      marks: d.marks,
+      negative_marks: d.negative_marks,
       explanation: '',
-      exam_status: 'active',
+      exam_status: d.exam_status,
     };
 
     const examOpts = state.exams.map((e) =>
-      `<option value="${e.ex_id}" ${Number(state.selectedExamId) === Number(e.ex_id) ? 'selected' : ''}>${esc(e.ex_title)} (${e.question_count} Qs)</option>`
+      `<option value="${e.ex_id}" ${Number(state.selectedExamId) === Number(e.ex_id) ? 'selected' : ''}>${esc(formatExamCode(e.ex_id))} ${esc(e.ex_title)} (${e.question_count} Qs)</option>`
     ).join('');
 
     const qRows = state.questions.map((item) => `
@@ -788,6 +797,7 @@
                 <option value="fill_blank" ${q.question_type === 'fill_blank' ? 'selected' : ''}>Fill in the Blanks</option>
                 <option value="short_answer" ${q.question_type === 'short_answer' ? 'selected' : ''}>Short Answer (Manual Eval)</option>
                 <option value="descriptive" ${q.question_type === 'descriptive' ? 'selected' : ''}>Descriptive (Manual Eval)</option>
+                <option value="voice_recording" ${q.question_type === 'voice_recording' ? 'selected' : ''}>Voice Recording (Manual Eval)</option>
               </select>
             </div>
             <div class="em-field">
@@ -979,6 +989,14 @@
           explanation: fd.get('explanation'),
         });
         const isUpdate = Number(fd.get('eqt_id') || 0) > 0;
+        state.questionDefaults = {
+          question_type: qType,
+          topic_tag: String(fd.get('topic_tag') || ''),
+          difficulty: String(fd.get('difficulty') || 'medium'),
+          marks: Number(fd.get('marks') || 1),
+          negative_marks: Number(fd.get('negative_marks') || 0),
+          exam_status: String(fd.get('exam_status') || 'active'),
+        };
         state.editingQuestion = null;
         await loadOverview();
         showPopup(
@@ -1057,7 +1075,7 @@
       return matched.map((e) => {
         const statusLabel = getExamScheduleStatus(e) === 'scheduled' ? 'Scheduled' : 'Running';
         return `<option value="${e.ex_id}" ${Number(state.assignExamId) === Number(e.ex_id) ? 'selected' : ''}>
-          [#${esc(formatExamCode(e.ex_id))}] ${esc(e.ex_title)} [${statusLabel} • ${e.question_count} Qs • ${e.assigned_count || 0} assigned]
+          ${esc(formatExamCode(e.ex_id))} ${esc(e.ex_title)} [${statusLabel} • ${e.question_count} Qs • ${e.assigned_count || 0} assigned]
         </option>`;
       }).join('');
     }
@@ -1282,12 +1300,14 @@
     const items = state.pendingEvaluations.map((ev) => `
       <div class="em-card" style="background:var(--color-warm-cream);">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.5rem;">
-          <strong>${esc(ev.exmne_fullname)} (${esc(ev.ex_title)})</strong>
+          <strong>${esc(ev.exmne_fullname)} (${esc(formatExamCode(ev.exam_id))} ${esc(ev.ex_title)})</strong>
           <span class="em-pill warn">Max Marks: ${ev.max_marks}</span>
         </div>
         <div style="font-weight:600;margin-bottom:0.4rem;">Q: ${esc(ev.exam_question)}</div>
         <div style="background:#fff;border:1px solid var(--color-border);border-radius:8px;padding:0.75rem;margin-bottom:0.75rem;white-space:pre-wrap;">
-          ${esc(ev.student_answer || 'No response')}
+          ${ev.question_type === 'voice_recording' && ev.student_answer
+            ? `<audio controls preload="metadata" src="../../${esc(ev.student_answer)}" style="width:100%;max-width:420px;"></audio>`
+            : esc(ev.student_answer || 'No response')}
         </div>
         <form class="em-grade-form" data-eval-id="${ev.id}" style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
           <input class="em-input" type="number" step="0.25" min="0" max="${ev.max_marks}" name="marks_awarded" placeholder="Marks (0-${ev.max_marks})" style="width:150px;" required>
@@ -1329,7 +1349,7 @@
     }
 
     const examOpts = state.exams.map((e) =>
-      `<option value="${e.ex_id}" ${Number(state.selectedExamId) === Number(e.ex_id) ? 'selected' : ''}>${esc(e.ex_title)} (${e.attempt_count} attempts)</option>`
+      `<option value="${e.ex_id}" ${Number(state.selectedExamId) === Number(e.ex_id) ? 'selected' : ''}>${esc(formatExamCode(e.ex_id))} ${esc(e.ex_title)} (${e.attempt_count} attempts)</option>`
     ).join('');
 
     const rows = state.results.map((r) => `

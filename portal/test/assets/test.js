@@ -347,7 +347,7 @@
     if (topTitleEl) topTitleEl.textContent = session.exam_title;
     if (topSubEl) topSubEl.textContent = session.course_name;
     if (timerEl) timerEl.style.display = 'inline-flex';
-    if (paletteToggleBtn) paletteToggleBtn.style.display = 'inline-flex';
+    if (paletteToggleBtn) paletteToggleBtn.style.display = '';
     setSaveStatus('saved', 'Saved');
     updateTimerDisplay();
 
@@ -440,6 +440,20 @@
           <label for="tpTextInput" style="display:block;font-size:0.85rem;font-weight:600;margin-bottom:0.4rem;">Your Answer</label>
           <input type="text" id="tpTextInput" class="tp-text-input" placeholder="Type the missing word or phrase..." value="${esc(q.saved_answer || '')}">
         </div>`;
+    } else if (q.question_type === 'voice_recording') {
+      const hasAudio = !!(q.saved_answer && String(q.saved_answer).trim() !== '');
+      inputHtml = `
+        <div style="margin-bottom:1.25rem;padding:1rem;background:var(--color-warm-cream);border:1px solid var(--color-border);border-radius:var(--radius-lg);">
+          <div style="font-size:0.85rem;font-weight:600;margin-bottom:0.6rem;">Voice Recording Answer (Manually Evaluated)</div>
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <button type="button" class="btn btn-primary btn-sm" id="tpRecStartBtn"><i class="fas fa-microphone"></i> Start Recording</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="tpRecStopBtn" disabled><i class="fas fa-stop"></i> Stop &amp; Save</button>
+            <span id="tpRecStatus" style="font-size:0.82rem;color:var(--color-text-muted);">
+              ${hasAudio ? 'Recording saved' : 'Ready to record'}
+            </span>
+          </div>
+          ${hasAudio ? `<audio controls preload="metadata" src="../../${esc(q.saved_answer)}" style="width:100%;max-width:420px;"></audio>` : ''}
+        </div>`;
     } else {
       const isDesc = q.question_type === 'descriptive';
       const val = q.saved_answer || '';
@@ -510,9 +524,9 @@
         </section>
 
         <div class="tp-palette-backdrop" id="tpPaletteBackdrop"></div>
-        <aside class="tp-palette-panel" id="tpPalettePanel" aria-label="Question Palette">
+        <aside class="tp-palette-panel" id="tpPalettePanel" aria-label="Questions Grid">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
-            <strong style="color:var(--color-deep-wine);">Question Palette</strong>
+            <strong style="color:var(--color-deep-wine);">Questions Grid</strong>
             <button type="button" class="btn btn-outline btn-sm tp-mobile-only" id="tpClosePalette">Close</button>
           </div>
           <div style="font-size:0.8rem;color:var(--color-text-muted);margin-bottom:0.5rem;">
@@ -596,6 +610,84 @@
       });
     }
 
+    const recStartBtn = document.getElementById('tpRecStartBtn');
+    const recStopBtn = document.getElementById('tpRecStopBtn');
+    const recStatusEl = document.getElementById('tpRecStatus');
+    if (recStartBtn && recStopBtn) {
+      let mediaRecorder = null;
+      let chunks = [];
+      let recTimer = null;
+      let sec = 0;
+
+      recStartBtn.addEventListener('click', async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert('Voice recording is not supported in this browser.');
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          chunks = [];
+          const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : '';
+          mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+          mediaRecorder.onstop = async () => {
+            clearInterval(recTimer);
+            stream.getTracks().forEach((t) => t.stop());
+            if (recStatusEl) recStatusEl.textContent = 'Uploading recording...';
+            setSaveStatus('saving', 'Uploading...');
+            try {
+              const blob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+              const fd = new FormData();
+              fd.append('action', 'upload_audio');
+              fd.append('csrf_token', csrfToken);
+              fd.append('session_token', state.session.session_token);
+              fd.append('quest_id', String(q.eqt_id));
+              fd.append('audio', blob, 'recording.webm');
+              const res = await fetch(apiUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'X-CSRF-Token': csrfToken },
+                body: fd,
+              });
+              const data = await res.json();
+              if (!res.ok || !data.ok) throw new Error(data.message || 'Upload failed');
+              q.saved_answer = data.data.file_path;
+              setSaveStatus('saved', 'Saved');
+              persistLocalDraft();
+              renderRunner();
+            } catch (err) {
+              setSaveStatus('error', 'Upload failed');
+              if (recStatusEl) recStatusEl.textContent = 'Upload failed: ' + err.message;
+              recStartBtn.disabled = false;
+              recStopBtn.disabled = true;
+            }
+          };
+          mediaRecorder.start();
+          recStartBtn.disabled = true;
+          recStopBtn.disabled = false;
+          sec = 0;
+          if (recStatusEl) recStatusEl.textContent = 'Recording: 00:00';
+          recTimer = setInterval(() => {
+            sec += 1;
+            const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+            const ss = String(sec % 60).padStart(2, '0');
+            if (recStatusEl) recStatusEl.textContent = `Recording: ${mm}:${ss}`;
+          }, 1000);
+        } catch (err) {
+          alert('Microphone access denied or unavailable: ' + err.message);
+        }
+      });
+
+      recStopBtn.addEventListener('click', () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          recStopBtn.disabled = true;
+          mediaRecorder.stop();
+        }
+      });
+    }
+
     const prevBtn = document.getElementById('tpPrevBtn');
     if (prevBtn) {
       prevBtn.addEventListener('click', () => {
@@ -649,7 +741,10 @@
     const backdrop = document.getElementById('tpPaletteBackdrop');
     const closeBtn = document.getElementById('tpClosePalette');
     const openPalette = () => {
-      if (panel) panel.classList.add('is-open');
+      if (panel) {
+        panel.classList.add('is-open');
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
       if (backdrop) backdrop.classList.add('is-open');
     };
     const closePalette = () => {
@@ -835,7 +930,9 @@
             <span class="tp-badge">${q.marks_awarded} / ${q.max_marks}</span>
           </div>
           <div style="font-size:0.86rem;display:grid;gap:0.25rem;">
-            <div>Your Answer: <strong>${esc(q.user_answer ?? 'Unanswered')}</strong></div>
+            <div>Your Answer: ${q.question_type === 'voice_recording' && q.user_answer
+              ? `<div style="margin-top:0.25rem;"><audio controls preload="metadata" src="../../${esc(q.user_answer)}" style="width:100%;max-width:360px;"></audio></div>`
+              : `<strong>${esc(q.user_answer ?? 'Unanswered')}</strong>`}</div>
             <div>Correct Answer: <strong style="color:var(--color-success);">${esc(q.correct_answer || 'Manual Evaluation')}</strong></div>
             ${q.feedback ? `<div style="color:var(--color-wine);">Evaluator Feedback: ${esc(q.feedback)}</div>` : ''}
             ${q.explanation ? `<div style="color:var(--color-text-muted);">Explanation: ${esc(q.explanation)}</div>` : ''}

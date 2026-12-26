@@ -46,6 +46,7 @@ body.tp-body {
   border-radius: 8px;
   background: var(--color-white);
   padding: 2px;
+  object-fit: contain;
   flex-shrink: 0;
 }
 
@@ -155,8 +156,11 @@ body.tp-body {
 }
 
 @media (min-width: 768px) {
+  .tp-main {
+    padding: 1.5rem 1.25rem 2.5rem;
+  }
   .tp-exam-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
   }
 }
 
@@ -377,9 +381,9 @@ body.tp-body {
 }
 
 .tp-btn-mark.is-marked {
-  background: var(--color-warning-soft);
-  border-color: var(--color-warning);
-  color: #8A5212;
+  background: #F3E8FF;
+  border-color: #7E22CE;
+  color: #6B21A8;
 }
 
 /* Question Palette */
@@ -454,21 +458,32 @@ body.tp-body {
 }
 
 .tp-pal-btn.is-answered {
-  background: var(--color-success-soft);
-  border-color: var(--color-success);
-  color: var(--color-success);
+  background: #DCFCE7;
+  border-color: #15803D;
+  color: #166534;
 }
 
 .tp-pal-btn.is-marked {
-  background: var(--color-warning-soft);
-  border-color: var(--color-warning);
-  color: #8A5212;
+  background: #F3E8FF;
+  border-color: #7E22CE;
+  color: #6B21A8;
 }
 
 .tp-pal-btn.is-answered.is-marked {
-  background: var(--color-gold-soft);
-  border-color: var(--color-gold);
-  color: var(--color-deep-wine);
+  background: #DBEAFE;
+  border-color: #1D4ED8;
+  color: #1E40AF;
+}
+
+.tp-pal-btn.is-answered.is-marked::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #15803D;
 }
 
 .tp-pal-btn.is-current {
@@ -499,9 +514,9 @@ body.tp-body {
   background: var(--color-warm-cream);
   flex-shrink: 0;
 }
-.tp-dot.ans { background: var(--color-success-soft); border-color: var(--color-success); }
-.tp-dot.mrk { background: var(--color-warning-soft); border-color: var(--color-warning); }
-.tp-dot.both { background: var(--color-gold-soft); border-color: var(--color-gold); }
+.tp-dot.ans { background: #DCFCE7; border-color: #15803D; }
+.tp-dot.mrk { background: #F3E8FF; border-color: #7E22CE; }
+.tp-dot.both { background: #DBEAFE; border-color: #1D4ED8; }
 
 /* Modal */
 .tp-modal-backdrop {

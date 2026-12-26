@@ -194,6 +194,51 @@ try {
             Response::success($res);
         }
 
+        if ($action === 'upload_audio') {
+            $token = trim((string) ($_POST['session_token'] ?? ''));
+            $questId = (int) ($_POST['quest_id'] ?? 0);
+            if ($token === '' || $questId <= 0) {
+                Response::error('Missing session_token or quest_id.', 400);
+            }
+            if (empty($_FILES['audio']) || ($_FILES['audio']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+                Response::error('No valid audio file uploaded.', 400);
+            }
+
+            $file = $_FILES['audio'];
+            if ((int) ($file['size'] ?? 0) > 15 * 1024 * 1024) {
+                Response::error('Audio recording exceeds maximum size of 15 MB.', 400);
+            }
+
+            $origName = (string) ($file['name'] ?? 'recording.webm');
+            $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+            $allowedExts = ['webm', 'ogg', 'mp3', 'wav', 'm4a', 'mp4'];
+            if (!in_array($ext, $allowedExts, true)) {
+                $ext = 'webm';
+            }
+
+            $finfo = new finfo(FILEINFO_MIME_TYPE);
+            $mime = (string) $finfo->file((string) $file['tmp_name']);
+            if (strpos($mime, 'audio/') !== 0 && $mime !== 'video/webm' && $mime !== 'application/ogg') {
+                Response::error('Unsupported audio file type.', 400);
+            }
+
+            $relDir = 'uploads/exam_audio';
+            $absDir = ROOT_PATH . '/' . $relDir;
+            if (!is_dir($absDir) && !mkdir($absDir, 0755, true) && !is_dir($absDir)) {
+                Response::error('Unable to create audio upload directory.', 500);
+            }
+
+            $filename = sprintf('rec_%d_%d_%d_%s.%s', $exmneId, $questId, time(), bin2hex(random_bytes(4)), $ext);
+            $destPath = $absDir . '/' . $filename;
+            if (!move_uploaded_file((string) $file['tmp_name'], $destPath)) {
+                Response::error('Failed to store uploaded audio.', 500);
+            }
+
+            $relPath = $relDir . '/' . $filename;
+            $saved = ExamEngine::saveAnswer($token, $exmneId, $questId, $relPath, null);
+            Response::success(['file_path' => $relPath, 'saved' => $saved], 'Audio recording saved.');
+        }
+
         if ($action === 'heartbeat') {
             $token = trim((string) ($input['session_token'] ?? ''));
             $tabDelta = (int) ($input['tab_switch_delta'] ?? 0);

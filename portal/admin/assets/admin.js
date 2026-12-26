@@ -60,11 +60,17 @@
     },
   };
 
-  // Mobile sidebar drawer controls
+  // Sidebar drawer (mobile) & collapsible rail (desktop)
   document.addEventListener('DOMContentLoaded', () => {
+    const shell = document.querySelector('.ems-shell');
     const sidebar = document.getElementById('emsSidebar');
     const backdrop = document.getElementById('emsBackdrop');
     const toggleBtn = document.getElementById('emsMenuToggle');
+    const STORAGE_KEY = 'skillam_ems_sidebar_collapsed';
+
+    if (shell && localStorage.getItem(STORAGE_KEY) === '1') {
+      shell.classList.add('is-sidebar-collapsed');
+    }
 
     const closeSidebar = () => {
       if (sidebar) sidebar.classList.remove('open');
@@ -73,8 +79,13 @@
 
     if (toggleBtn && sidebar && backdrop) {
       toggleBtn.addEventListener('click', () => {
-        sidebar.classList.toggle('open');
-        backdrop.classList.toggle('open');
+        if (window.innerWidth >= 992 && shell) {
+          const collapsed = shell.classList.toggle('is-sidebar-collapsed');
+          localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0');
+        } else {
+          sidebar.classList.toggle('open');
+          backdrop.classList.toggle('open');
+        }
       });
       backdrop.addEventListener('click', closeSidebar);
     }

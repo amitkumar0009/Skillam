@@ -17,6 +17,12 @@ $role = (string) ($user['role'] ?? ROLE_EMPLOYEE);
 $roleLabel = APP_ROLES[$role]['label'] ?? ucfirst(str_replace('_', ' ', $role));
 $logoUrl = BASE_URL . '/images/skillam-logo.png';
 $adminUrl = portal_url('admin/index.php');
+$isAdminShell = ($role === ROLE_ADMIN);
+
+if ($isAdminShell) {
+    require_once dirname(__DIR__) . '/admin/_layout.php';
+    admin_render_header('Exam Manager', 'exam_manager');
+} else {
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,6 +38,7 @@ $adminUrl = portal_url('admin/index.php');
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="<?= Response::e(ASSETS_URL . '/css/design-system.css') ?>">
     <link rel="stylesheet" href="<?= Response::e(ASSETS_URL . '/css/components.css') ?>">
+<?php } ?>
     <style>
         body { background: var(--color-warm-cream); color: var(--color-charcoal); margin: 0; }
         .em-topbar {
@@ -277,6 +284,7 @@ $adminUrl = portal_url('admin/index.php');
             color: var(--color-deep-wine);
         }
     </style>
+<?php if (!$isAdminShell): ?>
 </head>
 <body>
     <header class="em-topbar">
@@ -287,12 +295,6 @@ $adminUrl = portal_url('admin/index.php');
             </a>
             <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
                 <span class="em-pill"><?= Response::e($roleLabel) ?>: <?= Response::e($name) ?></span>
-                <?php if (in_array($role, [ROLE_ADMIN], true)): ?>
-                    <a href="<?= Response::e($adminUrl) ?>" class="btn btn-secondary btn-sm">Admin EMS</a>
-                <?php endif; ?>
-                <a href="<?= Response::e(portal_url('test/')) ?>" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">
-                    <i class="fas fa-laptop-code"></i> Test Portal
-                </a>
                 <form method="post" action="<?= Response::e(portal_url('auth/logout.php')) ?>" style="margin:0;">
                     <?= Csrf::field() ?>
                     <button type="submit" class="btn btn-secondary btn-sm">Sign Out</button>
@@ -302,6 +304,9 @@ $adminUrl = portal_url('admin/index.php');
     </header>
 
     <main class="em-main">
+<?php else: ?>
+    <div class="em-main" style="max-width:none;padding:0;">
+<?php endif; ?>
         <nav class="em-tabs" role="tablist">
             <button type="button" class="em-tab active" data-tab="exams"><i class="fas fa-calendar-check"></i> Exams &amp; Scheduling</button>
             <button type="button" class="em-tab" data-tab="questions"><i class="fas fa-database"></i> Question Bank</button>
@@ -313,7 +318,11 @@ $adminUrl = portal_url('admin/index.php');
         <div id="emContent">
             <div class="em-card"><i class="fas fa-spinner fa-spin"></i> Loading Exam Manager Console...</div>
         </div>
+<?php if (!$isAdminShell): ?>
     </main>
+<?php else: ?>
+    </div>
+<?php endif; ?>
 
     <script>
         window.SKILLAM_EM_CONFIG = {
@@ -322,5 +331,9 @@ $adminUrl = portal_url('admin/index.php');
         };
     </script>
     <script src="<?= Response::e(portal_url('exam-manager/assets/exam-manager.js')) ?>"></script>
+<?php if ($isAdminShell): ?>
+<?php admin_render_footer(); ?>
+<?php else: ?>
 </body>
 </html>
+<?php endif; ?>

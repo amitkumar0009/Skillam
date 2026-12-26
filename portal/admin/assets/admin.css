@@ -225,10 +225,28 @@
     height: 100vh;
     transform: translateX(0);
     flex-shrink: 0;
+    transition: width var(--duration-base) var(--ease-standard);
+    overflow: hidden;
   }
-  .ems-menu-btn,
   .ems-backdrop {
     display: none !important;
+  }
+  .ems-shell.is-sidebar-collapsed .ems-sidebar {
+    width: 72px;
+  }
+  .ems-shell.is-sidebar-collapsed .ems-brand {
+    justify-content: center;
+    padding: 1.125rem 0.5rem;
+  }
+  .ems-shell.is-sidebar-collapsed .ems-brand > div,
+  .ems-shell.is-sidebar-collapsed .ems-nav-section,
+  .ems-shell.is-sidebar-collapsed .ems-nav-link span,
+  .ems-shell.is-sidebar-collapsed .ems-sidebar-foot {
+    display: none;
+  }
+  .ems-shell.is-sidebar-collapsed .ems-nav-link {
+    justify-content: center;
+    padding: 0.625rem;
   }
   .ems-topbar {
     padding: 0.875rem 1.75rem;
