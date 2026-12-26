@@ -20,7 +20,13 @@ const COURSE_IMAGE_MIMES = [
 function delete_course_image(?string $relativePath): void
 {
     $rel = trim((string) $relativePath);
-    if ($rel === '' || strpos($rel, 'storage/uploads/courses/') !== 0) {
+    if ($rel === '') {
+        return;
+    }
+    if (str_starts_with($rel, 'storage/uploads/courses/')) {
+        $rel = substr($rel, strlen('storage/'));
+    }
+    if (!str_starts_with($rel, 'uploads/courses/')) {
         return;
     }
     $fullPath = ROOT_PATH . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $rel);
@@ -115,7 +121,7 @@ if ($method === 'POST') {
         if (!$uploadRes['ok']) {
             Response::error((string) ($uploadRes['error'] ?? 'Image upload failed.'), 422);
         }
-        $newImagePath = 'storage/uploads/courses/' . $uploadRes['filename'];
+        $newImagePath = 'uploads/courses/' . $uploadRes['filename'];
     } elseif ($newImagePath === '') {
         Response::error('Course image is required.', 422);
     }

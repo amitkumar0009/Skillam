@@ -88,7 +88,7 @@ function gallery_slugify(string $text): string
 
 function gallery_delete_uploaded_file(?string $mediaPath): void
 {
-    if (!$mediaPath || !str_starts_with($mediaPath, 'storage/uploads/gallery/')) {
+    if (!$mediaPath || (!str_starts_with($mediaPath, 'uploads/gallery/') && !str_starts_with($mediaPath, 'storage/uploads/gallery/'))) {
         return;
     }
     $filename = basename($mediaPath);
@@ -376,14 +376,14 @@ if ($method === 'POST') {
                     Response::error((string) ($up['error'] ?? 'Image upload failed.'), 422);
                 }
                 gallery_delete_uploaded_file((string) ($existing['media_path'] ?? ''));
-                $mediaPath = 'storage/uploads/gallery/' . $up['filename'];
+                $mediaPath = 'uploads/gallery/' . $up['filename'];
             } elseif (isset($_FILES['image']) && (int) $_FILES['image']['error'] === UPLOAD_ERR_OK) {
                 $up = Upload::handle($_FILES['image'], $targetDir, GALLERY_ALLOWED_MIMES);
                 if (!$up['ok']) {
                     Response::error((string) ($up['error'] ?? 'Image upload failed.'), 422);
                 }
                 gallery_delete_uploaded_file((string) ($existing['media_path'] ?? ''));
-                $mediaPath = 'storage/uploads/gallery/' . $up['filename'];
+                $mediaPath = 'uploads/gallery/' . $up['filename'];
             }
 
             if ($mediaPath === '') {
@@ -427,7 +427,7 @@ if ($method === 'POST') {
                     Response::error((string) ($up['error'] ?? 'Image upload failed.'), 422);
                 }
                 $uploadedFiles[] = [
-                    'path' => 'storage/uploads/gallery/' . $up['filename'],
+                    'path' => 'uploads/gallery/' . $up['filename'],
                     'name' => pathinfo((string) $_FILES['images']['name'][$i], PATHINFO_FILENAME),
                 ];
             }
@@ -437,7 +437,7 @@ if ($method === 'POST') {
                 Response::error((string) ($up['error'] ?? 'Image upload failed.'), 422);
             }
             $uploadedFiles[] = [
-                'path' => 'storage/uploads/gallery/' . $up['filename'],
+                'path' => 'uploads/gallery/' . $up['filename'],
                 'name' => pathinfo((string) $_FILES['image']['name'], PATHINFO_FILENAME),
             ];
         }

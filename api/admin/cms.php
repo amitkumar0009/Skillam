@@ -69,7 +69,7 @@ if ($method === 'POST') {
         if (!$up['ok']) {
             Response::error((string) ($up['error'] ?? 'Image upload failed.'), 422);
         }
-        $mediaPath = 'storage/uploads/cms/' . $up['filename'];
+        $mediaPath = 'uploads/cms/' . $up['filename'];
     }
 
     $metaJson = null;

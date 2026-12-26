@@ -56,7 +56,7 @@ define('CONFIG_PATH', BASE_PATH . DIRECTORY_SEPARATOR . 'config');
 define('CORE_PATH', BASE_PATH . DIRECTORY_SEPARATOR . 'core');
 define('PUBLIC_PATH', BASE_PATH . DIRECTORY_SEPARATOR . 'public');
 define('STORAGE_PATH', BASE_PATH . DIRECTORY_SEPARATOR . 'storage');
-define('UPLOAD_PATH', STORAGE_PATH . DIRECTORY_SEPARATOR . 'uploads');
+define('UPLOAD_PATH', BASE_PATH . DIRECTORY_SEPARATOR . 'uploads');
 define('LOG_PATH', STORAGE_PATH . DIRECTORY_SEPARATOR . 'logs');
 
 // Upload subdirectories

@@ -1,5 +1,5 @@
 # User uploads and runtime logs
-storage/uploads/
+uploads/
 storage/logs/
 _archive/nested_duplicates/admin_admin/upload_images/
 *.log

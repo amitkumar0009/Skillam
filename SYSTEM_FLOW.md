@@ -2,7 +2,7 @@
 
 > **Base URL:** `http://localhost/Skillam` (XAMPP Apache; `.htaccess` routes `/` to `public/index.php`)  
 > **Database:** `skillam_db` (unified MySQL database accessed via `admission` and `exam` connections in `config/config.php`)  
-> **File Storage:** `storage/uploads/` (`applications/`, `avatars/`, `cms/`, `materials/`, `assignments/`, `student_docs/`)
+> **File Storage:** `uploads/` (`applications/`, `avatars/`, `cms/`, `courses/`, `gallery/`, `materials/`, `assignments/`, `student_docs/`)
 
 This document describes the complete lifecycle of the Skillam platform—starting from initial environment setup and user creation through public lead capture, admission conversion, classroom/LMS operations, and online examinations.
 
@@ -77,7 +77,7 @@ Inside `portal/admin/index.php`, Admin prepares the institute structure before o
    - Creates courses in `courses` (`course_code`, `title`, `category`, `duration`, `fees`, `eligibility`, `curriculum`, `is_active`).
    - Creates `batches` (`batch_code`, `batch_name`, `course_code`, `faculty_id`, `schedule_text`, `start_date`, `end_date`, `capacity`, `status`). Active/upcoming batches automatically surface on the public website.
 3. **Website CMS (`portal/admin/cms.php` → `api/admin/cms.php`):**
-   - Creates/publishes `cms_content` overrides (`page_slug`, `section_key`, `title`, `subtitle`, `body`, `media_path`, `is_published`) and uploads media to `storage/uploads/cms/`.
+   - Creates/publishes `cms_content` overrides (`page_slug`, `section_key`, `title`, `subtitle`, `body`, `media_path`, `is_published`) and uploads media to `uploads/cms/`.
 
 ---
 
@@ -88,7 +88,7 @@ Inside `portal/admin/index.php`, Admin prepares the institute structure before o
    - Validates name, 10-digit phone, email, and course interest.
    - Inserts a `new` lead into `enquiries` and dispatches a `new_enquiry` alert in `notifications` to `super_admin`, `admin`, and `counsellor` users.
 3. **Submit Admission Application (`public/apply.php` → `POST api/applications.php`):**
-   - Uploads up to 4 documents (`doc_photo`, `doc_id_proof`, `doc_marksheet`, `doc_other`) into `storage/uploads/applications/`.
+   - Uploads up to 4 documents (`doc_photo`, `doc_id_proof`, `doc_marksheet`, `doc_other`) into `uploads/applications/`.
    - Saves the application in `admission_applications` and file metadata in `application_documents`.
    - Generates a unique **`application_no`** and **6-digit `tracking_pin`**.
    - If the phone matches an existing lead in `enquiries`, auto-links `enquiry_id` and logs an entry in `enquiry_notes`.
@@ -110,7 +110,7 @@ Inside `portal/counsellor/index.php` (using `api/admin/enquiries.php` and `api/a
      - `batch_students`: Enrolls the student into the allocated batch.
    - Updates `admission_applications` and `enquiries` with the converted student details (immediately reflected on `public/track-application.php`).
 
-*(Admin can also directly view/edit students, mark attendance, upload files to `storage/uploads/student_docs/`, and view system aggregations in `portal/admin/students.php`, `attendance.php`, and `reports.php`.)*
+*(Admin can also directly view/edit students, mark attendance, upload files to `uploads/student_docs/`, and view system aggregations in `portal/admin/students.php`, `attendance.php`, and `reports.php`.)*
 
 ---
 
