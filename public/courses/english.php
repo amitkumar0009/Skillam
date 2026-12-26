@@ -66,13 +66,17 @@ require dirname(__DIR__) . '/includes/header.php';
                     <p class="pub-subtitle">Explore our communication programs and start speaking with confidence.</p>
                 </div>
 
+                <?php if (empty($languageCourses)): ?>
+                    <div class="card card-body" style="text-align:center;">
+                        <p style="margin:0;color:var(--text-muted);">No language courses are currently published. Please check back soon or enquire for upcoming batches.</p>
+                    </div>
+                <?php else: ?>
                 <div class="cat-swipe-hint"><i class="fas fa-arrows-left-right"></i> Swipe to browse courses</div>
                 <div class="cat-courses-rail">
                     <?php foreach ($languageCourses as $course): ?>
                         <article class="cat-course-card cat-reveal">
                             <div class="pub-course-media">
                                 <img src="<?= Response::e(skillam_url($course['image'])) ?>" alt="<?= Response::e($course['title']) ?>" loading="lazy" decoding="async">
-                                <span class="pub-course-tag"><?= Response::e($course['tag']) ?></span>
                             </div>
                             <div class="pub-course-body">
                                 <h3><?= Response::e($course['title']) ?></h3>
@@ -89,6 +93,7 @@ require dirname(__DIR__) . '/includes/header.php';
                         </article>
                     <?php endforeach; ?>
                 </div>
+                <?php endif; ?>
             </div>
         </section>
 

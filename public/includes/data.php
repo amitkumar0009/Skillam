@@ -250,223 +250,31 @@ function skillam_courses(): array
         return $cachedCourses;
     }
 
-    $catalog = [
-        'english-language' => [
-            'slug'          => 'english-language',
-            'title'         => 'English Language',
-            'category'      => 'english',
-            'tag'           => 'Communication',
-            'duration'      => '3 Months',
-            'mode'          => 'Offline',
-            'eligibility'   => 'Beginners, Students & Working Professionals',
-            'image'         => 'images/english-hero.jpg',
-            'page_url'      => 'courses/english.php',
-            'short_desc'    => 'Master fluent speaking, grammar, pronunciation, and personality development.',
-            'highlights'    => [
-                'Spoken English & Accent Clarity',
-                'Public Speaking & Group Discussions',
-                'Interview & Email Communication',
-            ],
-            'careers'       => ['Corporate Communication', 'Customer Relations', 'IELTS / TOEFL Prep', 'Interview Readiness'],
-            'modules'       => [
-                ['title' => 'Module 1: Basic Grammar & Vocabulary',         'duration' => '2 Weeks', 'topics' => 'Strong foundation in sentence structure, tenses, and everyday vocabulary.'],
-                ['title' => 'Module 2: Listening & Pronunciation',          'duration' => '2 Weeks', 'topics' => 'Improve clarity, phonetics, and fluency through guided listening.'],
-                ['title' => 'Module 3: Speaking Practice & Confidence',     'duration' => '3 Weeks', 'topics' => 'Daily conversation training, role-plays, and hesitation removal.'],
-                ['title' => 'Module 4: Writing & Email Etiquette',          'duration' => '2 Weeks', 'topics' => 'Professional and casual writing techniques for workplace communication.'],
-                ['title' => 'Module 5: Public Speaking & Presentations',    'duration' => '2 Weeks', 'topics' => 'Deliver speeches and group presentations with poise.'],
-                ['title' => 'Module 6: Interview & Job Communication',      'duration' => '1 Week',  'topics' => 'Crack HR and airline interviews with structured answers.'],
-            ],
-        ],
-        'aviation-training' => [
-            'slug'          => 'aviation-training',
-            'title'         => 'Aviation Training',
-            'category'      => 'aviation',
-            'tag'           => 'Flagship Program',
-            'duration'      => '6 Months',
-            'mode'          => 'Offline',
-            'eligibility'   => '10+2 (Any Stream)',
-            'image'         => 'images/Aviation Training.png',
-            'page_url'      => 'courses/aviation.php',
-            'short_desc'    => 'Comprehensive aviation career program covering airline operations, safety, and hospitality.',
-            'highlights'    => [
-                'Complete Airline & Airport Curriculum',
-                'Grooming & Soft Skills Workshops',
-                'Pay After Placement Option',
-            ],
-            'careers'       => ['Cabin Crew', 'Ground Staff', 'Airport Manager', 'Ticketing Executive'],
-            'modules'       => [
-                ['title' => 'Module 1: Aviation Industry & Airline Operations', 'duration' => '2 Months', 'topics' => 'Airline terminology, airport layout, and passenger lifecycle.'],
-                ['title' => 'Module 2: In-Flight & Ground Hospitality',         'duration' => '2 Months', 'topics' => 'Passenger care, VIP handling, and international service etiquette.'],
-                ['title' => 'Module 3: Grooming & Communication',               'duration' => '1 Month',  'topics' => 'Uniform presentation, body language, and spoken English fluency.'],
-                ['title' => 'Module 4: Mock Interviews & Placement Prep',       'duration' => '1 Month',  'topics' => 'Group discussions, airline assessment rounds, and resume building.'],
-            ],
-        ],
-        'cabin-crew' => [
-            'slug'          => 'cabin-crew',
-            'title'         => 'Cabin Crew Training',
-            'category'      => 'aviation',
-            'tag'           => 'Air Hostess / Steward',
-            'duration'      => '6–12 Months',
-            'mode'          => 'Offline',
-            'eligibility'   => '10+2 (Any Stream)',
-            'image'         => 'images/Cabin Crew Training.png',
-            'page_url'      => 'courses/aviation.php#cabin',
-            'short_desc'    => 'Prepare for in-flight service, safety drills, passenger care, and airline interviews.',
-            'highlights'    => [
-                'In-Flight Safety & Evacuation Drills',
-                'Professional Grooming & Etiquette',
-                'Mock Cabin & Airline Interviews',
-            ],
-            'careers'       => ['Cabin Crew', 'VIP Flight Attendant', 'Airline Customer Service', 'Airport Hospitality'],
-            'modules'       => [
-                ['title' => 'In-flight Safety & Security', 'duration' => '2 Months', 'topics' => 'Safety Equipment, Crew Coordination, Emergency Procedures'],
-                ['title' => 'Customer Handling',           'duration' => '2 Months', 'topics' => 'Passenger Assistance, First-Class Service, Hospitality'],
-                ['title' => 'Aircraft Familiarization',    'duration' => '1 Month',  'topics' => 'Aircraft Layout, Equipment Handling'],
-                ['title' => 'Mock Flight & Exams',         'duration' => '1 Month',  'topics' => 'Simulated Flight Operations, Final Assessments'],
-            ],
-        ],
-        'ground-staff' => [
-            'slug'          => 'ground-staff',
-            'title'         => 'Ground Staff Training',
-            'category'      => 'aviation',
-            'tag'           => 'Airport Operations',
-            'duration'      => '6–12 Months',
-            'mode'          => 'Offline',
-            'eligibility'   => '10+2 (Any Stream)',
-            'image'         => 'images/Ground Staff Training.png',
-            'page_url'      => 'courses/aviation.php#ground',
-            'short_desc'    => 'Master check-in counters, baggage handling, boarding, and passenger coordination.',
-            'highlights'    => [
-                'Check-In & Boarding Procedures',
-                'Airport Security & Crisis Handling',
-                'VIP Passenger Hospitality',
-            ],
-            'careers'       => ['Ground Staff', 'Airline Customer Service', 'Airport Security Officer', 'Check-in Executive'],
-            'modules'       => [
-                ['title' => 'Airport Operations',    'duration' => '2 Months', 'topics' => 'Airline Procedures, Check-in & Boarding'],
-                ['title' => 'Security & Safety',     'duration' => '2 Months', 'topics' => 'Emergency Handling, Crisis Management'],
-                ['title' => 'Customer Handling',     'duration' => '1 Month',  'topics' => 'Passenger Assistance, VIP Services'],
-                ['title' => 'Mock Airport Training', 'duration' => '1 Month',  'topics' => 'Live Airport Operations, Practical Assessment'],
-            ],
-        ],
-        'hospitality' => [
-            'slug'          => 'hospitality',
-            'title'         => 'Hospitality Training',
-            'category'      => 'aviation',
-            'tag'           => 'Hospitality',
-            'duration'      => '6–12 Months',
-            'mode'          => 'Offline',
-            'eligibility'   => '10+2 (Any Stream)',
-            'image'         => 'images/Hospitality Training.png',
-            'page_url'      => 'courses/aviation.php#hospitality',
-            'short_desc'    => 'Aviation & Hotel Hospitality training in guest relations, VIP lounge service, and customer care.',
-            'highlights'    => [
-                'Guest Relations & Lounge Care',
-                'Front Office & Service Etiquette',
-                'VIP Hospitality & Grooming',
-            ],
-            'careers'       => ['Guest Relations Executive', 'Lounge Coordinator', 'Customer Support Executive', 'Front Office Supervisor'],
-            'modules'       => [
-                ['title' => 'Hospitality Fundamentals',   'duration' => '2 Months', 'topics' => 'Aviation & Hotel Hospitality, Front Office Etiquette'],
-                ['title' => 'Ticketing & Reservation',    'duration' => '2 Months', 'topics' => 'Guest Booking Software, Check-In & Concierge'],
-                ['title' => 'Customer Service',           'duration' => '1 Month',  'topics' => 'Complaint Resolution, VIP Assistance'],
-                ['title' => 'Practical Operations',       'duration' => '1 Month',  'topics' => 'Live Simulation & Final Assessment'],
-            ],
-        ],
-        'basic-computer' => [
-            'slug'          => 'basic-computer',
-            'title'         => 'Basic Computer',
-            'category'      => 'computer',
-            'tag'           => 'IT Foundation',
-            'duration'      => '3 Months',
-            'mode'          => 'Practical Lab',
-            'eligibility'   => '10th Pass / Basic English Knowledge',
-            'image'         => 'images/course-basic-it.jpg',
-            'page_url'      => 'courses/computer.php#basic',
-            'short_desc'    => 'Build essential computer fluency in Windows, MS Office, internet, and digital tools.',
-            'highlights'    => [
-                'MS Word, Excel & PowerPoint',
-                'Email & Digital Literacy',
-                'Hands-On Lab Assignments',
-            ],
-            'careers'       => ['Data Entry Operator', 'Office Assistant', 'Customer Support Executive', 'Computer Lab Assistant'],
-            'modules'       => [
-                ['title' => 'Module 1: Introduction to Computers',               'duration' => '2 Weeks', 'topics' => 'Hardware & Software, Operating Systems, File Management'],
-                ['title' => 'Module 2: Microsoft Office & Productivity Tools',   'duration' => '4 Weeks', 'topics' => 'MS Word, MS Excel Formulas & Pivot Tables, MS PowerPoint, Google Drive'],
-                ['title' => 'Module 3: Internet & Digital Literacy',             'duration' => '2 Weeks', 'topics' => 'Email Writing, Online Safety, Cloud Storage'],
-                ['title' => 'Module 4: Computer Networking & Security',          'duration' => '2 Weeks', 'topics' => 'LAN/WAN/WiFi, IP Addressing, Data Protection'],
-                ['title' => 'Module 5: Career Readiness & Practical Projects',   'duration' => '2 Weeks', 'topics' => 'Resume Writing, Real-World Lab Assignments'],
-            ],
-        ],
-        'advanced-computer' => [
-            'slug'          => 'advanced-computer',
-            'title'         => 'Advanced Computer',
-            'category'      => 'computer',
-            'tag'           => 'Career IT',
-            'duration'      => '3–6 Months',
-            'mode'          => 'Practical Lab',
-            'eligibility'   => 'Basic Computer Knowledge / 10+2',
-            'image'         => 'images/course-advanced-it.jpg',
-            'page_url'      => 'courses/computer.php#advanced',
-            'short_desc'    => 'Advance your office productivity, data handling, and IT capabilities for modern workplaces.',
-            'highlights'    => [
-                'Advanced Excel & Reporting',
-                'Live Projects & Simulations',
-                'Recognized Certification',
-            ],
-            'careers'       => ['Computer Operator', 'IT Support Executive', 'Office Administrator', 'Freelancer'],
-            'modules'       => [
-                ['title' => 'Module 1: Advanced OS & System Administration',      'duration' => '3 Weeks', 'topics' => 'Windows/macOS/Linux, Command Line, Cloud Basics'],
-                ['title' => 'Module 2: Advanced MS Office & Data Management',     'duration' => '4 Weeks', 'topics' => 'Excel Macros, VBA, Data Analysis, MS Access'],
-                ['title' => 'Module 3: Programming & Web Development',          'duration' => '5 Weeks', 'topics' => 'Python/OOP, HTML/CSS/JS, Database Management (MySQL)'],
-                ['title' => 'Module 4: Networking, Security & Capstone Project',  'duration' => '4 Weeks', 'topics' => 'Firewall/Security, Technical Interviews, Hands-on Capstone'],
-            ],
-        ],
-    ];
-
-    // Merge active courses managed in the admin database (`courses` table)
-    $umbrellaCodes = ['aviation', 'english', 'computer'];
+    $catalog = [];
     $defaultImages = [
         'aviation' => 'images/Aviation Training.png',
         'english'  => 'images/english-hero.jpg',
         'computer' => 'images/computer-hero.jpg',
     ];
+    $slugImages = [
+        'cabin-crew'        => 'images/Cabin Crew Training.png',
+        'ground-staff'      => 'images/Ground Staff Training.png',
+        'hospitality'       => 'images/Hospitality Training.png',
+        'basic-computer'    => 'images/course-basic-it.jpg',
+        'advanced-computer' => 'images/course-advanced-it.jpg',
+    ];
 
     try {
         $dbCourses = Database::fetchAll(
-            'SELECT course_code, title, category, duration, fees, eligibility, curriculum, description, is_active
+            'SELECT course_code, title, category, duration, fees, eligibility, curriculum, description, image_path, is_active
              FROM courses
+             WHERE is_active = 1
              ORDER BY id ASC'
         );
 
         foreach ($dbCourses as $row) {
             $code = strtolower(trim((string) ($row['course_code'] ?? '')));
             if ($code === '') {
-                continue;
-            }
-            $isActive = (int) ($row['is_active'] ?? 1) === 1;
-
-            if (isset($catalog[$code])) {
-                if (!$isActive) {
-                    unset($catalog[$code]);
-                    continue;
-                }
-                if (!empty($row['title'])) {
-                    $catalog[$code]['title'] = (string) $row['title'];
-                }
-                if (!empty($row['duration'])) {
-                    $catalog[$code]['duration'] = (string) $row['duration'];
-                }
-                if (!empty($row['eligibility'])) {
-                    $catalog[$code]['eligibility'] = (string) $row['eligibility'];
-                }
-                if (!empty($row['description'])) {
-                    $catalog[$code]['short_desc'] = (string) $row['description'];
-                }
-                continue;
-            }
-
-            if (!$isActive || in_array($code, $umbrellaCodes, true)) {
                 continue;
             }
 
@@ -481,6 +289,8 @@ function skillam_courses(): array
                 ];
             }
 
+            $imagePath = trim((string) ($row['image_path'] ?? ''));
+
             $catalog[$code] = [
                 'slug'        => $code,
                 'title'       => (string) $row['title'],
@@ -489,7 +299,7 @@ function skillam_courses(): array
                 'duration'    => (string) ($row['duration'] ?: 'Flexible'),
                 'mode'        => 'Offline',
                 'eligibility' => (string) ($row['eligibility'] ?: 'Open to All'),
-                'image'       => $defaultImages[$normCat] ?? 'images/computer.webp',
+                'image'       => $imagePath !== '' ? $imagePath : ($slugImages[$code] ?? ($defaultImages[$normCat] ?? 'images/computer.webp')),
                 'page_url'    => 'courses/detail.php?course=' . urlencode($code),
                 'short_desc'  => (string) ($row['description'] ?: 'Career-focused practical training at Skillam.'),
                 'highlights'  => array_slice($lines, 0, 3) ?: ['Practical Training', 'Expert Faculty', 'Skillam Certification'],
@@ -498,7 +308,7 @@ function skillam_courses(): array
             ];
         }
     } catch (Throwable $e) {
-        // Safe fallback to static catalog when DB is unavailable
+        $catalog = [];
     }
 
     $cachedCourses = $catalog;

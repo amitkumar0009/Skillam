@@ -8,18 +8,32 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/includes/bootstrap.php';
 
 $courses = skillam_courses();
-$slug    = trim((string) ($_GET['course'] ?? 'cabin-crew'));
-if (!isset($courses[$slug])) {
-    $slug = 'cabin-crew';
+$slug    = trim((string) ($_GET['course'] ?? ''));
+if ($slug === '' || !isset($courses[$slug])) {
+    $slug = (string) (array_key_first($courses) ?? '');
 }
-$selected = $courses[$slug];
-$batches  = skillam_get_upcoming_batches($selected['category'], 4);
+$selected = $slug !== '' ? $courses[$slug] : null;
+$batches  = $selected ? skillam_get_upcoming_batches($selected['category'], 4) : [];
 
-$pageTitle       = $selected['title'] . ' | Course Details & Comparison | Skillam';
-$pageDescription = $selected['short_desc'];
+$pageTitle       = ($selected ? $selected['title'] : 'Courses') . ' | Course Details & Comparison | Skillam';
+$pageDescription = $selected ? $selected['short_desc'] : 'Explore Skillam courses, curriculum, eligibility, and upcoming batches.';
 $activeNav       = $selected['category'] ?? 'aviation';
 
 require dirname(__DIR__) . '/includes/header.php';
+if (!$selected): ?>
+    <main>
+        <section class="pub-section">
+            <div class="container" style="text-align:center;padding:4rem 1rem;">
+                <h1 class="pub-title">No Courses Published Yet</h1>
+                <p class="pub-subtitle" style="margin-top:0.75rem;">Please check back soon or contact our admissions team for upcoming programs.</p>
+                <a href="<?= Response::e(public_url('contact.php')) ?>" class="btn btn-primary" style="margin-top:1.5rem;">Contact Us</a>
+            </div>
+        </section>
+    </main>
+<?php
+require dirname(__DIR__) . '/includes/footer.php';
+return;
+endif;
 ?>
     <main>
         <section class="pub-page-hero">

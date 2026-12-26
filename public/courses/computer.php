@@ -81,16 +81,20 @@ require dirname(__DIR__) . '/includes/header.php';
                     <p class="pub-subtitle">Choose a program to view its full curriculum, duration, and career outcomes.</p>
                 </div>
 
+                <?php if (empty($computerCourses)): ?>
+                    <div class="card card-body" style="text-align:center;">
+                        <p style="margin:0;color:var(--text-muted);">No computer courses are currently published. Please check back soon or enquire for upcoming batches.</p>
+                    </div>
+                <?php else: ?>
                 <div class="cat-swipe-hint"><i class="fas fa-arrows-left-right"></i> Swipe to browse programs</div>
                 <div class="cat-courses-rail">
                     <?php foreach ($computerCourses as $course):
                         $slug = (string) ($course['slug'] ?? '');
-                        $cardImg = $courseCardImages[$slug] ?? (string) $course['image'];
+                        $cardImg = !empty($course['image']) ? (string) $course['image'] : ($courseCardImages[$slug] ?? 'images/computer-hero.jpg');
                     ?>
                         <article class="cat-course-card cat-reveal">
                             <div class="pub-course-media">
                                 <img src="<?= Response::e(skillam_url($cardImg)) ?>" alt="<?= Response::e($course['title']) ?>" loading="lazy" decoding="async">
-                                <span class="pub-course-tag"><?= Response::e($course['tag']) ?></span>
                             </div>
                             <div class="pub-course-body">
                                 <h3><?= Response::e($course['title']) ?></h3>
@@ -107,6 +111,7 @@ require dirname(__DIR__) . '/includes/header.php';
                         </article>
                     <?php endforeach; ?>
                 </div>
+                <?php endif; ?>
             </div>
         </section>
 
