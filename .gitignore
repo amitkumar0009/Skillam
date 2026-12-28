@@ -4,9 +4,10 @@ storage/logs/
 _archive/nested_duplicates/admin_admin/upload_images/
 *.log
 
-# Environment files
+# Environment and local config overrides
 .env
 .env.*
+config/config.local.php
 
 # Dependencies
 vendor/
