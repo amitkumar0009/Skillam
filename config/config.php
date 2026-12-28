@@ -107,9 +107,9 @@ if (!defined('DB_CONNECTIONS')) {
     $skillamDbConfig = [
         'host'     => getenv('SKILLAM_DB_HOST') ?: 'localhost',
         'port'     => (int) (getenv('SKILLAM_DB_PORT') ?: 3306),
-        'dbname'   => getenv('SKILLAM_DB_NAME') ?: 'skillam_db',
-        'username' => getenv('SKILLAM_DB_USER') ?: 'skil3775_admission',
-        'password' => getenv('SKILLAM_DB_PASS') !== false ? getenv('SKILLAM_DB_PASS') : 'Srishti#0308',
+        'dbname'   => getenv('SKILLAM_DB_NAME') ?: 'skil3775_skillam_db',
+        'username' => getenv('SKILLAM_DB_USER') ?: 'skil3775_abhay',
+        'password' => getenv('SKILLAM_DB_PASS') !== false ? getenv('SKILLAM_DB_PASS') : 'Bhalni#843333',
         'charset'  => DB_CHARSET,
     ];
 
