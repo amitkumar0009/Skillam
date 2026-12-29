@@ -86,20 +86,30 @@
 
   async function apiGet(params) {
     const qs = new URLSearchParams(params).toString();
-    const res = await fetch(`${apiUrl}?${qs}`, { credentials: 'same-origin' });
-    const data = await res.json();
+    const url = `${apiUrl}?${qs}`;
+    if (window.SkillamError) {
+      const data = await window.SkillamError.request(url, { credentials: 'same-origin' });
+      return data.data;
+    }
+    const res = await fetch(url, { credentials: 'same-origin' });
+    const data = await res.json().catch(() => ({ ok: false, message: `Invalid server response (HTTP ${res.status})` }));
     if (!res.ok || !data.ok) throw new Error(data.message || 'Request failed');
     return data.data;
   }
 
   async function apiPost(body) {
-    const res = await fetch(apiUrl, {
+    const opts = {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken },
       body: JSON.stringify(Object.assign({ csrf_token: csrfToken }, body)),
-    });
-    const data = await res.json();
+    };
+    if (window.SkillamError) {
+      const data = await window.SkillamError.request(apiUrl, opts);
+      return data.data;
+    }
+    const res = await fetch(apiUrl, opts);
+    const data = await res.json().catch(() => ({ ok: false, message: `Invalid server response (HTTP ${res.status})` }));
     if (!res.ok || !data.ok) throw new Error(data.message || 'Request failed');
     return data.data;
   }

@@ -413,6 +413,150 @@ admin_render_header('Users & Role Management', 'users');
     background: var(--color-wine-tint);
     color: var(--color-wine);
 }
+
+/* Digital Student ID Card (for View modal) */
+.st-idcard-wrap {
+    max-width: 440px;
+    margin: 0 auto;
+    width: 100%;
+}
+.st-idcard {
+    background: linear-gradient(155deg, #fffdf9 0%, #f5efe6 100%);
+    border: 2px solid var(--color-wine, #722f45);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 14px 34px rgba(81, 35, 51, 0.16);
+}
+.st-idcard-header {
+    background: linear-gradient(135deg, var(--color-deep-wine, #512333), var(--color-wine, #722f45));
+    color: #fff;
+    padding: 1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--color-gold, #c9a24d);
+}
+.st-idcard-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+}
+.st-idcard-brand img {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: #fff;
+    padding: 2px;
+    object-fit: contain;
+}
+.st-idcard-body {
+    padding: 1.25rem;
+}
+.st-idcard-top {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.st-idcard-photo {
+    width: 88px;
+    height: 104px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid var(--color-wine, #722f45);
+    background: #fff;
+    flex-shrink: 0;
+}
+.st-idcard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.625rem;
+    border-top: 1px dashed rgba(81, 35, 51, 0.25);
+    padding-top: 0.875rem;
+}
+.st-idfield-label {
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #7c6f74;
+    font-weight: 600;
+}
+.st-idfield-val {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #2b2528;
+    word-break: break-word;
+}
+.st-idcard-foot {
+    background: #ede3d4;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--color-deep-wine, #512333);
+    font-weight: 600;
+}
+
+/* Clean Table Pagination */
+.u-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--color-border);
+}
+.u-pagination-info {
+    font-size: 0.84rem;
+    color: var(--color-text-muted);
+    font-weight: 500;
+}
+.u-pagination-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+}
+.u-page-btn {
+    min-width: 34px;
+    height: 34px;
+    padding: 0 0.65rem;
+    border-radius: 8px;
+    border: 1px solid var(--color-border-strong, rgba(81, 35, 51, 0.2));
+    background: #fff;
+    color: var(--color-charcoal);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    transition: all 0.15s ease;
+}
+.u-page-btn:hover:not(:disabled):not(.is-active) {
+    border-color: var(--color-deep-wine);
+    color: var(--color-deep-wine);
+    background: #faf6f0;
+}
+.u-page-btn.is-active {
+    background: var(--color-deep-wine);
+    color: #fff;
+    border-color: var(--color-deep-wine);
+}
+.u-page-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.u-page-ellipsis {
+    padding: 0 0.3rem;
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    user-select: none;
+}
 </style>
 
 <section class="ems-card">
@@ -486,6 +630,7 @@ admin_render_header('Users & Role Management', 'users');
             </tbody>
         </table>
     </div>
+    <div id="usersPagination" class="u-pagination" style="display:none;" aria-label="Users pagination"></div>
 </section>
 
 <div id="userModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
@@ -562,18 +707,25 @@ admin_render_header('Users & Role Management', 'users');
                             </select>
                         </div>
                         <div class="form-group" style="margin-bottom:0.5rem;">
+                            <label class="form-label" for="uBatch">Batch</label>
+                            <select id="uBatch" class="form-select">
+                                <option value="">Select batch</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="margin-bottom:0.5rem;">
                             <label class="form-label" for="uBatchTiming">Batch Timing</label>
                             <select id="uBatchTiming" class="form-select">
-                                <option value="">Select batch</option>
-                                <option value="09-11">09-11</option>
-                                <option value="10-12">10-12</option>
-                                <option value="11-01">11-01</option>
-                                <option value="03-05">03-05</option>
-                                <option value="04-06">04-06</option>
-                                <option value="05-07">05-07</option>
-                                <option value="06-08">06-08</option>
-                                <option value="07-09">07-09</option>
+                                <option value="">Select batch timing</option>
+                                <option value="09 AM - 11 AM">09 AM - 11 AM</option>
+                                <option value="10 AM - 12 PM">10 AM - 12 PM</option>
+                                <option value="11 AM - 01 PM">11 AM - 01 PM</option>
+                                <option value="03 PM - 05 PM">03 PM - 05 PM</option>
+                                <option value="04 PM - 06 PM">04 PM - 06 PM</option>
+                                <option value="05 PM - 07 PM">05 PM - 07 PM</option>
+                                <option value="06 PM - 08 PM">06 PM - 08 PM</option>
+                                <option value="07 PM - 09 PM">07 PM - 09 PM</option>
                             </select>
+                            <span id="uBatchTimingHint" class="u-field-hint" style="display:none;">Auto-filled from selected batch</span>
                         </div>
                         <div class="form-group" style="margin-bottom:0.5rem;">
                             <label class="form-label" for="uFatherName">Father's Name</label>
@@ -705,6 +857,35 @@ admin_render_header('Users & Role Management', 'users');
     </div>
 </div>
 
+<!-- Digital Student ID Card Modal (View) -->
+<div id="studentCardModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="studentCardModalTitle">
+    <div class="modal u-modal-dialog" style="max-width:520px;">
+        <div class="modal-header u-modal-header">
+            <div>
+                <h3 id="studentCardModalTitle">Digital Student ID Card</h3>
+                <div id="studentCardModalSub" style="font-size:0.78rem;color:var(--color-text-muted);margin-top:0.15rem;">Verified student identity card</div>
+            </div>
+            <button type="button" id="btnCloseStudentCardModal" class="ems-drawer-close" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body u-modal-body" id="studentCardContainer" style="background:#faf6f0;">
+            <div style="text-align:center;padding:2rem;color:#7c6f74;">Loading digital ID card...</div>
+        </div>
+        <div class="modal-footer" style="display:flex;justify-content:space-between;align-items:center;padding:0.85rem 1.25rem;border-top:1px solid var(--color-border);background:#fff;gap:0.5rem;">
+            <button type="button" id="btnEditFromCardModal" class="btn btn-secondary btn-sm">
+                <i class="fas fa-pen" aria-hidden="true"></i> Edit Student
+            </button>
+            <div style="display:flex;gap:0.5rem;">
+                <button type="button" id="btnPrintStudentCard" class="btn btn-primary btn-sm">
+                    <i class="fas fa-print" aria-hidden="true"></i> Print / Save
+                </button>
+                <button type="button" id="btnCancelStudentCardModal" class="btn btn-secondary btn-sm">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Student View / Edit Pop-up Modal (for Student rows) -->
 <div id="studentDrawer" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="studentDrawerTitle">
     <div class="modal u-modal-dialog">
@@ -766,18 +947,25 @@ admin_render_header('Users & Role Management', 'users');
                         <input type="date" id="sJoiningDate" class="form-control">
                     </div>
                     <div class="form-group">
+                        <label class="form-label" for="sBatch">Batch</label>
+                        <select id="sBatch" class="form-select">
+                            <option value="">Select batch</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label class="form-label" for="sBatchTiming">Batch Timing</label>
                         <select id="sBatchTiming" class="form-select">
-                            <option value="">Select batch</option>
-                            <option value="09-11">09-11</option>
-                            <option value="10-12">10-12</option>
-                            <option value="11-01">11-01</option>
-                            <option value="03-05">03-05</option>
-                            <option value="04-06">04-06</option>
-                            <option value="05-07">05-07</option>
-                            <option value="06-08">06-08</option>
-                            <option value="07-09">07-09</option>
+                            <option value="">Select batch timing</option>
+                            <option value="09 AM - 11 AM">09 AM - 11 AM</option>
+                            <option value="10 AM - 12 PM">10 AM - 12 PM</option>
+                            <option value="11 AM - 01 PM">11 AM - 01 PM</option>
+                            <option value="03 PM - 05 PM">03 PM - 05 PM</option>
+                            <option value="04 PM - 06 PM">04 PM - 06 PM</option>
+                            <option value="05 PM - 07 PM">05 PM - 07 PM</option>
+                            <option value="06 PM - 08 PM">06 PM - 08 PM</option>
+                            <option value="07 PM - 09 PM">07 PM - 09 PM</option>
                         </select>
+                        <span id="sBatchTimingHint" class="u-field-hint" style="display:none;">Auto-filled from selected batch</span>
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="sLmcValidation">LMC Status</label>
@@ -897,11 +1085,17 @@ document.addEventListener('DOMContentLoaded', () => {
     const API = '<?= Response::e(BASE_URL . '/api/admin/users.php') ?>';
     const STUDENT_API = '<?= Response::e(BASE_URL . '/api/admin/students.php') ?>';
     const COURSE_API = '<?= Response::e(BASE_URL . '/api/admin/courses.php') ?>';
+    const BATCH_API = '<?= Response::e(BASE_URL . '/api/admin/batches.php') ?>';
     const myId = <?= (int) (Auth::id() ?? 0) ?>;
 
     let activeRoleFilter = 'all';
     let lastAutoStudentId = '';
     let usersById = {};
+    let allUsers = [];
+    let currentPage = 1;
+    const PAGE_SIZE = 10;
+    let coursesByCode = {};
+    let batchesById = {};
 
     const firstNameEl = document.getElementById('uFirstName');
     const lastNameEl = document.getElementById('uLastName');
@@ -913,6 +1107,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const uPhoneEl = document.getElementById('uPhone');
     const uPhoneLabel = document.getElementById('uPhoneLabel');
     const uCourseEl = document.getElementById('uCourse');
+    const uBatchEl = document.getElementById('uBatch');
     const uBatchTimingEl = document.getElementById('uBatchTiming');
     const uFatherNameEl = document.getElementById('uFatherName');
     const uGenderEl = document.getElementById('uGender');
@@ -1069,6 +1264,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function openUserModal() {
         userModalEl.classList.add('is-open');
         document.body.style.overflow = 'hidden';
+        userModalEl.scrollTop = 0;
+        const bodyEl = userModalEl.querySelector('.u-modal-body');
+        if (bodyEl) bodyEl.scrollTop = 0;
     }
 
     function closeUserModal() {
@@ -1090,6 +1288,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('createUserForm').reset();
         lastAutoStudentId = '';
         uJoiningDateEl.value = todayIso();
+        uBatchEl.value = '';
+        uBatchTimingEl.disabled = false;
+        document.getElementById('uBatchTimingHint').style.display = 'none';
         uLmcValidationEl.value = 'Active';
         uLmcStartDateEl.value = todayIso();
         uLmcEndDateEl.value = addDaysIso(uLmcStartDateEl.value, 90);
@@ -1102,7 +1303,6 @@ document.addEventListener('DOMContentLoaded', () => {
         updatePasswordStrength('');
         showFormError('');
         openUserModal();
-        setTimeout(() => firstNameEl.focus(), 180);
     }
 
     document.getElementById('btnCloseUserModal').addEventListener('click', closeUserModal);
@@ -1164,19 +1364,119 @@ document.addEventListener('DOMContentLoaded', () => {
     roleTabs.forEach((tab) => {
         tab.addEventListener('click', () => {
             applyRoleTabUI(tab.getAttribute('data-role') || 'all');
-            loadUsers();
+            loadUsers(true);
         });
     });
 
-    document.getElementById('btnUserSearch').addEventListener('click', loadUsers);
+    document.getElementById('btnUserSearch').addEventListener('click', () => loadUsers(true));
     searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
-            loadUsers();
+            loadUsers(true);
         }
     });
 
-    async function loadUsers() {
+    function buildPageList(current, total) {
+        if (total <= 7) {
+            return Array.from({ length: total }, (_, i) => i + 1);
+        }
+        const pages = [1];
+        if (current > 3) pages.push('...');
+        const start = Math.max(2, current - 1);
+        const end = Math.min(total - 1, current + 1);
+        for (let p = start; p <= end; p++) pages.push(p);
+        if (current < total - 2) pages.push('...');
+        pages.push(total);
+        return pages;
+    }
+
+    function renderUsersPage() {
+        const tbody = document.getElementById('usersBody');
+        const pagEl = document.getElementById('usersPagination');
+
+        if (!allUsers.length) {
+            tbody.innerHTML = '<tr><td colspan="9">No matching users found.</td></tr>';
+            pagEl.style.display = 'none';
+            pagEl.innerHTML = '';
+            return;
+        }
+
+        const total = allUsers.length;
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        const startIdx = (currentPage - 1) * PAGE_SIZE;
+        const endIdx = Math.min(startIdx + PAGE_SIZE, total);
+        const pageUsers = allUsers.slice(startIdx, endIdx);
+
+        tbody.innerHTML = pageUsers.map(u => {
+            const createdBy = u.created_by_name ? AdminEMS.esc(u.created_by_name) : (u.created_by ? `#${u.created_by}` : '—');
+            const updatedBy = u.updated_by_name ? AdminEMS.esc(u.updated_by_name) : (u.updated_by ? `#${u.updated_by}` : '—');
+            const displayName = u.username || u.user_id || `User #${u.id}`;
+
+            return `
+                <tr>
+                    <td>#${u.id}</td>
+                    <td><span class="u-uid-code">${AdminEMS.esc(u.user_id || '—')}</span></td>
+                    <td>
+                        <div class="u-name-cell">
+                            <span class="u-avatar" aria-hidden="true">${AdminEMS.esc(getInitials(displayName))}</span>
+                            <div>
+                                <strong>${AdminEMS.esc(displayName)}</strong>
+                                ${Number(u.id) === myId ? '<span class="badge-pill badge-gold" style="margin-left:0.35rem;">You</span>' : ''}
+                                ${u.email ? `<div class="u-email-sub">${AdminEMS.esc(u.email)}</div>` : ''}
+                            </div>
+                        </div>
+                    </td>
+                    <td>${roleBadge(u.role)}</td>
+                    <td>${lmcBadge(u)}</td>
+                    <td>${createdBy}</td>
+                    <td>${updatedBy}</td>
+                    <td style="white-space:nowrap;">${AdminEMS.esc((u.created_at || '').slice(0, 10))}</td>
+                    <td style="white-space:nowrap;">
+                        ${u.role === 'student' ? `<button type="button" class="btn btn-secondary btn-sm" onclick="viewStudent(${u.id})"><i class="fas fa-eye"></i> View</button> <button type="button" class="btn btn-secondary btn-sm" onclick="editStudent(${u.id})"><i class="fas fa-pen"></i> Edit</button>` : ''}
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="resetPass(${u.id})">Reset PW</button>
+                        <button type="button" class="btn btn-danger btn-sm" ${Number(u.id) === myId ? 'disabled' : ''} onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        pagEl.style.display = 'flex';
+        const pageItems = buildPageList(currentPage, totalPages);
+        const controlsHtml = totalPages > 1 ? `
+            <div class="u-pagination-controls">
+                <button type="button" class="u-page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''} aria-label="Previous page">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i> Prev
+                </button>
+                ${pageItems.map(item => item === '...'
+                    ? '<span class="u-page-ellipsis">…</span>'
+                    : `<button type="button" class="u-page-btn ${item === currentPage ? 'is-active' : ''}" data-page="${item}" aria-label="Page ${item}" ${item === currentPage ? 'aria-current="page"' : ''}>${item}</button>`
+                ).join('')}
+                <button type="button" class="u-page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''} aria-label="Next page">
+                    Next <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                </button>
+            </div>` : '';
+
+        pagEl.innerHTML = `
+            <div class="u-pagination-info">
+                Showing <strong>${startIdx + 1}–${endIdx}</strong> of <strong>${total}</strong> users
+            </div>
+            ${controlsHtml}`;
+
+        pagEl.querySelectorAll('.u-page-btn[data-page]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = Number(btn.getAttribute('data-page'));
+                if (!Number.isNaN(target) && target >= 1 && target <= totalPages && target !== currentPage) {
+                    currentPage = target;
+                    renderUsersPage();
+                }
+            });
+        });
+    }
+
+    async function loadUsers(resetPage = false) {
         try {
             const params = new URLSearchParams();
             if (activeRoleFilter !== 'all') params.set('role', activeRoleFilter);
@@ -1184,53 +1484,18 @@ document.addEventListener('DOMContentLoaded', () => {
             if (q) params.set('q', q);
 
             const res = await AdminEMS.api(`${API}?${params.toString()}`);
-            const users = res.data.users || [];
+            allUsers = res.data.users || [];
             usersById = {};
-            users.forEach(u => { usersById[Number(u.id)] = u; });
+            allUsers.forEach(u => { usersById[Number(u.id)] = u; });
             const counts = res.data.counts || {};
 
-            document.getElementById('countAll').textContent = counts.all ?? users.length;
+            document.getElementById('countAll').textContent = counts.all ?? allUsers.length;
             document.getElementById('countAdmin').textContent = counts.admin ?? 0;
             document.getElementById('countEmployee').textContent = counts.employee ?? 0;
             document.getElementById('countStudent').textContent = counts.student ?? 0;
 
-            if (!users.length) {
-                document.getElementById('usersBody').innerHTML = '<tr><td colspan="9">No matching users found.</td></tr>';
-                return;
-            }
-
-            document.getElementById('usersBody').innerHTML = users.map(u => {
-                const createdBy = u.created_by_name ? AdminEMS.esc(u.created_by_name) : (u.created_by ? `#${u.created_by}` : '—');
-                const updatedBy = u.updated_by_name ? AdminEMS.esc(u.updated_by_name) : (u.updated_by ? `#${u.updated_by}` : '—');
-                const displayName = u.username || u.user_id || `User #${u.id}`;
-
-                return `
-                    <tr>
-                        <td>#${u.id}</td>
-                        <td><span class="u-uid-code">${AdminEMS.esc(u.user_id || '—')}</span></td>
-                        <td>
-                            <div class="u-name-cell">
-                                <span class="u-avatar" aria-hidden="true">${AdminEMS.esc(getInitials(displayName))}</span>
-                                <div>
-                                    <strong>${AdminEMS.esc(displayName)}</strong>
-                                    ${Number(u.id) === myId ? '<span class="badge-pill badge-gold" style="margin-left:0.35rem;">You</span>' : ''}
-                                    ${u.email ? `<div class="u-email-sub">${AdminEMS.esc(u.email)}</div>` : ''}
-                                </div>
-                            </div>
-                        </td>
-                        <td>${roleBadge(u.role)}</td>
-                        <td>${lmcBadge(u)}</td>
-                        <td>${createdBy}</td>
-                        <td>${updatedBy}</td>
-                        <td style="white-space:nowrap;">${AdminEMS.esc((u.created_at || '').slice(0, 10))}</td>
-                        <td style="white-space:nowrap;">
-                            ${u.role === 'student' ? `<button type="button" class="btn btn-secondary btn-sm" onclick="viewStudent(${u.id})"><i class="fas fa-eye"></i> View</button> <button type="button" class="btn btn-secondary btn-sm" onclick="editStudent(${u.id})"><i class="fas fa-pen"></i> Edit</button>` : ''}
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="resetPass(${u.id})">Reset PW</button>
-                            <button type="button" class="btn btn-danger btn-sm" ${Number(u.id) === myId ? 'disabled' : ''} onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+            if (resetPage) currentPage = 1;
+            renderUsersPage();
         } catch (err) {
             AdminEMS.toast(err.message, 'error');
         }
@@ -1536,8 +1801,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    const LEGACY_TIMING_MAP = {
+        '09-11': '09 AM - 11 AM',
+        '09-11 AM': '09 AM - 11 AM',
+        '10-12': '10 AM - 12 PM',
+        '11-01': '11 AM - 01 PM',
+        '03-05': '03 PM - 05 PM',
+        '03-05 PM': '03 PM - 05 PM',
+        '04-06': '04 PM - 06 PM',
+        '04-06 PM': '04 PM - 06 PM',
+        '05-07': '05 PM - 07 PM',
+        '05-07 PM': '05 PM - 07 PM',
+        '06-08': '06 PM - 08 PM',
+        '06-08 PM': '06 PM - 08 PM',
+        '07-09': '07 PM - 09 PM',
+        '07-09 PM': '07 PM - 09 PM',
+    };
+
+    function normalizeBatchTiming(val) {
+        const s = String(val || '').trim();
+        return LEGACY_TIMING_MAP[s] || s;
+    }
+
     function setSelectValueWithFallback(selectEl, val) {
-        const cleanVal = String(val || '').trim();
+        const cleanVal = normalizeBatchTiming(val);
         selectEl.querySelectorAll('option[data-legacy="1"]').forEach(o => o.remove());
         if (cleanVal !== '' && !Array.from(selectEl.options).some(o => o.value === cleanVal)) {
             const opt = document.createElement('option');
@@ -1548,6 +1835,42 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         selectEl.value = cleanVal;
     }
+
+    function applyBatchDefaults(batchId, timingEl, dateEl, hintEl, preserveExistingDate = false) {
+        const batch = batchesById[String(batchId || '').trim()] || null;
+        if (batch && batch.schedule_text) {
+            setSelectValueWithFallback(timingEl, batch.schedule_text);
+            timingEl.disabled = true;
+            if (hintEl) hintEl.style.display = 'block';
+        } else {
+            timingEl.disabled = false;
+            if (hintEl) hintEl.style.display = 'none';
+        }
+        if (batch && batch.start_date && (!preserveExistingDate || !dateEl.value)) {
+            const iso = normalizeIsoDate(batch.start_date);
+            if (iso) dateEl.value = iso;
+        }
+    }
+
+    uBatchEl.addEventListener('change', () => {
+        applyBatchDefaults(
+            uBatchEl.value,
+            uBatchTimingEl,
+            uJoiningDateEl,
+            document.getElementById('uBatchTimingHint'),
+            false
+        );
+    });
+
+    document.getElementById('sBatch').addEventListener('change', (e) => {
+        applyBatchDefaults(
+            e.target.value,
+            document.getElementById('sBatchTiming'),
+            document.getElementById('sJoiningDate'),
+            document.getElementById('sBatchTimingHint'),
+            false
+        );
+    });
 
     function normalizeIsoDate(raw) {
         const s = String(raw || '').trim();
@@ -1602,6 +1925,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     el.disabled = readOnly;
                 }
             });
+            document.getElementById('sBatch').value = '';
+            document.getElementById('sBatchTimingHint').style.display = 'none';
             document.getElementById('btnSaveStudentModal').style.display = readOnly ? 'none' : '';
             document.getElementById('btnCancelStudentModal').textContent = readOnly ? 'Close' : 'Cancel';
 
@@ -1611,7 +1936,189 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    window.viewStudent = (id) => openStudentRecord(id, true);
+    const studentCardModalEl = document.getElementById('studentCardModal');
+    const studentCardContainerEl = document.getElementById('studentCardContainer');
+    let currentCardStudentId = 0;
+
+    function openStudentCardModal() {
+        studentCardModalEl.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        const bodyEl = studentCardModalEl.querySelector('.u-modal-body');
+        if (bodyEl) bodyEl.scrollTop = 0;
+    }
+
+    function closeStudentCardModal() {
+        studentCardModalEl.classList.remove('is-open');
+        document.body.style.overflow = '';
+    }
+
+    document.getElementById('btnCloseStudentCardModal').addEventListener('click', closeStudentCardModal);
+    document.getElementById('btnCancelStudentCardModal').addEventListener('click', closeStudentCardModal);
+    studentCardModalEl.addEventListener('click', (e) => {
+        if (e.target === studentCardModalEl) closeStudentCardModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && studentCardModalEl.classList.contains('is-open')) {
+            closeStudentCardModal();
+        }
+    });
+    document.getElementById('btnEditFromCardModal').addEventListener('click', () => {
+        const id = currentCardStudentId;
+        closeStudentCardModal();
+        if (id > 0) editStudent(id);
+    });
+    document.getElementById('btnPrintStudentCard').addEventListener('click', () => {
+        const cardHtml = studentCardContainerEl.innerHTML;
+        const win = window.open('', '_blank', 'width=600,height=780');
+        if (!win) {
+            window.print();
+            return;
+        }
+        win.document.write(`<!doctype html><html><head><title>Digital Student ID Card</title><style>
+            body { margin: 24px; font-family: Inter, Arial, sans-serif; background: #fff; }
+            .st-idcard-wrap { max-width: 440px; margin: 0 auto; }
+            .st-idcard { background: linear-gradient(155deg, #fffdf9 0%, #f5efe6 100%); border: 2px solid #722f45; border-radius: 20px; overflow: hidden; }
+            .st-idcard-header { background: linear-gradient(135deg, #512333, #722f45); color: #fff; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #c9a24d; }
+            .st-idcard-brand { display: flex; align-items: center; gap: 10px; }
+            .st-idcard-brand img { width: 38px; height: 38px; border-radius: 10px; background: #fff; padding: 2px; object-fit: contain; }
+            .st-idcard-body { padding: 20px; }
+            .st-idcard-top { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+            .st-idcard-photo { width: 88px; height: 104px; border-radius: 12px; object-fit: cover; border: 2px solid #722f45; background: #fff; flex-shrink: 0; }
+            .st-idcard-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; border-top: 1px dashed rgba(81,35,51,0.25); padding-top: 14px; }
+            .st-idfield-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: #7c6f74; font-weight: 600; }
+            .st-idfield-val { font-size: 14px; font-weight: 600; color: #2b2528; word-break: break-word; }
+            .st-idcard-foot { background: #ede3d4; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #512333; font-weight: 600; }
+        </style></head><body>${cardHtml}</body></html>`);
+        win.document.close();
+        win.focus();
+        setTimeout(() => win.print(), 250);
+    });
+
+    window.viewStudent = async (id) => {
+        currentCardStudentId = Number(id);
+        studentCardContainerEl.innerHTML = '<div style="text-align:center;padding:2rem;color:#7c6f74;">Loading digital ID card...</div>';
+        openStudentCardModal();
+        try {
+            const res = await AdminEMS.api(`${STUDENT_API}?id=${id}`);
+            const s = res.data.student;
+            const fullName = `${s.u_f_name || ''} ${s.u_l_name || ''}`.trim() || s.user_id || 'Student';
+            const uCard = s.user_id || '—';
+            const courseCode = String(s.u_course || '').trim();
+            const courseTitle = (courseCode && coursesByCode[courseCode]?.title) ? coursesByCode[courseCode].title : (courseCode || '—');
+            const batchTiming = normalizeBatchTiming(s.u_mother) || '—';
+            const joiningDate = s.u_aadhar || '—';
+            const father = s.u_father || '—';
+            const dob = s.u_birthday || '—';
+            const gender = s.u_gender || '—';
+            const phone = s.u_phone || '—';
+            const email = s.u_email || '—';
+            const lmcVal = String(s.lmc_validation || s.u_family || '—').trim();
+            const lmcLower = lmcVal.toLowerCase();
+            const lmcValidUpto = s.lmc_end_date || '—';
+            let lmcBadgeStyle = 'background:#f5efe6;color:#512333;border:1px solid rgba(81,35,51,0.2);';
+            if (lmcLower === 'active' || lmcLower === 'approved') {
+                lmcBadgeStyle = 'background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7;';
+            } else if (lmcLower === 'pending') {
+                lmcBadgeStyle = 'background:#fff8e1;color:#8d6e00;border:1px solid #ffe082;';
+            } else if (lmcLower === 'inactive' || lmcLower === 'rejected') {
+                lmcBadgeStyle = 'background:#ffebee;color:#b71c1c;border:1px solid #ef9a9a;';
+            }
+            const addrParts = [s.u_village, s.u_state, s.u_pincode].map(v => String(v || '').trim()).filter(Boolean);
+            const address = addrParts.length ? addrParts.join(', ') : '—';
+            const logoUrl = '<?= Response::e(BASE_URL . '/images/skillam-logo.png') ?>';
+            const avatarUrl = '<?= Response::e(BASE_URL . '/api/student/avatar.php') ?>' + `?student_id=${encodeURIComponent(s.id)}&t=${Date.now()}`;
+
+            document.getElementById('studentCardModalSub').textContent = `${fullName} (${uCard})`;
+
+            studentCardContainerEl.innerHTML = `
+                <div class="st-idcard-wrap">
+                    <article class="st-idcard" aria-label="Digital Student ID Card">
+                        <header class="st-idcard-header">
+                            <div class="st-idcard-brand">
+                                <img src="${logoUrl}" alt="Skillam Logo">
+                                <div>
+                                    <div style="font-family:var(--font-serif,Georgia,serif);font-weight:700;font-size:1.0625rem;line-height:1.1;">SKILLAM</div>
+                                    <div style="font-size:0.6875rem;color:#ede3d4;letter-spacing:0.06em;text-transform:uppercase;">Student Identity Card</div>
+                                </div>
+                            </div>
+                            <span style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.3);padding:0.25rem 0.65rem;border-radius:999px;font-family:monospace;font-size:0.75rem;font-weight:700;">
+                                ${AdminEMS.esc(uCard)}
+                            </span>
+                        </header>
+                        <div class="st-idcard-body">
+                            <div class="st-idcard-top">
+                                <img src="${avatarUrl}" alt="${AdminEMS.esc(fullName)}" class="st-idcard-photo">
+                                <div style="min-width:0;">
+                                    <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.06em;color:#722f45;font-weight:700;">Verified Learner</div>
+                                    <h2 style="margin:0.15rem 0 0.25rem;font-family:var(--font-serif,Georgia,serif);font-size:1.25rem;color:#512333;word-break:break-word;">
+                                        ${AdminEMS.esc(fullName)}
+                                    </h2>
+                                    <div style="font-size:0.875rem;font-weight:600;color:#2b2528;">
+                                        Course: ${AdminEMS.esc(courseTitle)}
+                                    </div>
+                                    <div style="font-size:0.75rem;color:#6b5e63;margin-top:0.15rem;">
+                                        Batch Timing: <strong>${AdminEMS.esc(batchTiming)}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="st-idcard-grid">
+                                <div>
+                                    <div class="st-idfield-label">Student ID (U-Card)</div>
+                                    <div class="st-idfield-val" style="font-family:monospace;">${AdminEMS.esc(uCard)}</div>
+                                </div>
+                                <div>
+                                    <div class="st-idfield-label">Joining Date</div>
+                                    <div class="st-idfield-val">${AdminEMS.esc(joiningDate)}</div>
+                                </div>
+                                <div>
+                                    <div class="st-idfield-label">Father's Name</div>
+                                    <div class="st-idfield-val">${AdminEMS.esc(father)}</div>
+                                </div>
+                                <div>
+                                    <div class="st-idfield-label">Date of Birth</div>
+                                    <div class="st-idfield-val">${AdminEMS.esc(dob)}</div>
+                                </div>
+                                <div>
+                                    <div class="st-idfield-label">Gender</div>
+                                    <div class="st-idfield-val">${AdminEMS.esc(gender)}</div>
+                                </div>
+                                <div>
+                                    <div class="st-idfield-label">Phone</div>
+                                    <div class="st-idfield-val">${AdminEMS.esc(phone)}</div>
+                                </div>
+                                <div>
+                                    <div class="st-idfield-label">LMC Status</div>
+                                    <div class="st-idfield-val">
+                                        <span style="display:inline-block;padding:0.12rem 0.55rem;border-radius:999px;font-size:0.75rem;font-weight:700;${lmcBadgeStyle}">
+                                            ${AdminEMS.esc(lmcVal)}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="st-idfield-label">LMC Valid Upto</div>
+                                    <div class="st-idfield-val" style="font-family:monospace;">${AdminEMS.esc(lmcValidUpto)}</div>
+                                </div>
+                                <div style="grid-column:span 2;">
+                                    <div class="st-idfield-label">Email</div>
+                                    <div class="st-idfield-val" style="white-space:nowrap;overflow-x:auto;">${AdminEMS.esc(email)}</div>
+                                </div>
+                                <div style="grid-column:span 2;">
+                                    <div class="st-idfield-label">Address</div>
+                                    <div class="st-idfield-val">${AdminEMS.esc(address)}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <footer class="st-idcard-foot">
+                            <span><i class="fas fa-shield-check"></i> Skillam Institute</span>
+                            <span>${lmcValidUpto !== '—' ? 'LMC Valid Upto: ' + AdminEMS.esc(lmcValidUpto) : 'Valid Digital ID'}</span>
+                        </footer>
+                    </article>
+                </div>`;
+        } catch (err) {
+            studentCardContainerEl.innerHTML = `<div style="text-align:center;padding:2rem;color:#b71c1c;">${AdminEMS.esc(err.message)}</div>`;
+            AdminEMS.toast(err.message, 'error');
+        }
+    };
     window.editStudent = (id) => openStudentRecord(id, false);
 
     document.getElementById('studentForm').addEventListener('submit', async (e) => {
@@ -1682,16 +2189,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadCourseOptions() {
         const sCourseEl = document.getElementById('sCourse');
+        const sBatchEl = document.getElementById('sBatch');
         try {
-            const res = await AdminEMS.api(COURSE_API);
+            const [res, bRes] = await Promise.all([
+                AdminEMS.api(COURSE_API),
+                AdminEMS.api(BATCH_API),
+            ]);
             const courses = (res.data?.courses || []).filter(c => Number(c.is_active ?? 1) === 1);
+            coursesByCode = {};
+            courses.forEach(c => { coursesByCode[String(c.course_code)] = c; });
+
+            const batches = bRes.data?.batches || [];
+            batchesById = {};
+            batches.forEach(b => { batchesById[String(b.id)] = b; });
+
             const optsHtml = '<option value="">Select course</option>' +
                 courses.map(c => `<option value="${AdminEMS.esc(c.course_code)}">${AdminEMS.esc(c.title)}</option>`).join('');
             uCourseEl.innerHTML = optsHtml;
             sCourseEl.innerHTML = optsHtml;
+
+            const batchOptsHtml = '<option value="">Select batch</option>' +
+                batches.map(b => `<option value="${AdminEMS.esc(b.id)}">${AdminEMS.esc(b.batch_name)} (${AdminEMS.esc(b.batch_code)})</option>`).join('');
+            uBatchEl.innerHTML = batchOptsHtml;
+            sBatchEl.innerHTML = batchOptsHtml;
         } catch (err) {
+            coursesByCode = {};
+            batchesById = {};
             uCourseEl.innerHTML = '<option value="">Select course</option>';
             sCourseEl.innerHTML = '<option value="">Select course</option>';
+            uBatchEl.innerHTML = '<option value="">Select batch</option>';
+            sBatchEl.innerHTML = '<option value="">Select batch</option>';
         }
     }
 

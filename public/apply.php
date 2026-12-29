@@ -222,14 +222,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const fd = new FormData(form);
-            const resp = await fetch('<?= Response::e(BASE_URL . '/api/applications.php') ?>', {
-                method: 'POST',
-                body: fd
-            });
-            const json = await resp.json();
-            if (!resp.ok || !json.ok) {
-                throw new Error(json.message || 'Submission failed.');
-            }
+            const appApiUrl = '<?= Response::e(BASE_URL . '/api/applications.php') ?>';
+            const json = window.SkillamError
+                ? await window.SkillamError.request(appApiUrl, { method: 'POST', body: fd })
+                : await (async () => {
+                    const resp = await fetch(appApiUrl, { method: 'POST', body: fd });
+                    const d = await resp.json();
+                    if (!resp.ok || !d.ok) throw new Error(d.message || 'Submission failed.');
+                    return d;
+                })();
 
             const d = json.data;
             document.getElementById('resAppNo').textContent = d.application_no;

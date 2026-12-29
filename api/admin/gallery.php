@@ -332,7 +332,6 @@ if ($method === 'POST') {
         $id            = (int) ($input['id'] ?? 0);
         $parentSection = trim((string) ($input['parent_section'] ?? ''));
         $subsection    = trim((string) ($input['subsection'] ?? ''));
-        $title         = trim((string) ($input['title'] ?? ''));
         $alt           = trim((string) ($input['alt'] ?? ''));
         $mediaPath     = trim((string) ($input['media_path'] ?? ''));
         $sortOrder     = (int) ($input['sort_order'] ?? 1);
@@ -392,15 +391,12 @@ if ($method === 'POST') {
             if ($mediaPath === '') {
                 Response::error('Image file or path is required.', 422);
             }
-            if ($title === '') {
-                Response::error('Image name is required.', 422);
-            }
 
             Database::execute(
                 "UPDATE cms_content
-                 SET title = ?, subtitle = ?, media_path = ?, meta_json = ?, sort_order = ?, is_published = ?, updated_by = ?
+                 SET title = NULL, subtitle = ?, media_path = ?, meta_json = ?, sort_order = ?, is_published = ?, updated_by = ?
                  WHERE id = ? AND page_slug = 'gallery_item'",
-                [$title, $alt !== '' ? $alt : $title, $mediaPath, $metaJson, $sortOrder, $isPublished, Auth::id(), $id]
+                [$alt !== '' ? $alt : 'Gallery Photo', $mediaPath, $metaJson, $sortOrder, $isPublished, Auth::id(), $id]
             );
 
             Auth::logAudit('gallery.image.update', 'cms_content', (string) $id, ['section' => $targetSectionKey]);
@@ -445,7 +441,6 @@ if ($method === 'POST') {
         if (empty($uploadedFiles) && $mediaPath !== '') {
             $uploadedFiles[] = [
                 'path' => $mediaPath,
-                'name' => $title !== '' ? $title : 'Gallery Photo',
             ];
         }
 
@@ -455,13 +450,12 @@ if ($method === 'POST') {
 
         $createdIds = [];
         foreach ($uploadedFiles as $idx => $fileInfo) {
-            $itemTitle = $title !== '' ? $title : ucwords(str_replace(['-', '_'], ' ', $fileInfo['name']));
-            $itemAlt   = $alt !== '' ? $alt : $itemTitle;
+            $itemAlt   = $alt !== '' ? $alt : 'Gallery Photo';
             $itemKey   = 'img_' . date('YmdHis') . '_' . bin2hex(random_bytes(3));
             $newId = Database::insert(
                 "INSERT INTO cms_content (page_slug, section_key, title, subtitle, media_path, meta_json, sort_order, is_published, updated_by)
-                 VALUES ('gallery_item', ?, ?, ?, ?, ?, ?, ?, ?)",
-                [$itemKey, $itemTitle, $itemAlt, $fileInfo['path'], $metaJson, $sortOrder + $idx, $isPublished, Auth::id()]
+                 VALUES ('gallery_item', ?, NULL, ?, ?, ?, ?, ?, ?)",
+                [$itemKey, $itemAlt, $fileInfo['path'], $metaJson, $sortOrder + $idx, $isPublished, Auth::id()]
             );
             $createdIds[] = (int) $newId;
         }

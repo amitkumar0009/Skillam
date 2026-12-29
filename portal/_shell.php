@@ -122,6 +122,7 @@ function render_portal_shell(string $portalTitle, string $portalSubtitle, string
             </div>
         </section>
     </main>
+    <script src="<?= Response::e(ASSETS_URL . '/js/error-handler.js') ?>"></script>
 </body>
 </html>
     <?php

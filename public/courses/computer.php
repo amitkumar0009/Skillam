@@ -11,6 +11,7 @@ $pageTitle           = 'Computer & IT Academy | Skillam';
 $pageDescription     = 'Build practical computer and IT skills through hands-on training, expert guidance, and career-focused programs at Skillam in Delhi & Kanpur.';
 $activeNav           = 'computer';
 $computerCourses     = skillam_courses_by_category('computer');
+$testimonials        = skillam_testimonials_for_target('computer');
 $firstCourseTitle    = !empty($computerCourses) ? (string) reset($computerCourses)['title'] : 'Basic Computer';
 $preselectedCategory = 'computer';
 $preselectedCourse   = $firstCourseTitle;
@@ -148,7 +149,6 @@ require dirname(__DIR__) . '/includes/header.php';
                         <?php foreach ($photos as $photo): ?>
                             <div class="cat-photo-card cat-reveal">
                                 <img src="<?= Response::e(skillam_url($photo['src'])) ?>" alt="<?= Response::e($photo['label']) ?>" loading="lazy" decoding="async">
-                                <span class="cat-photo-label"><?= Response::e($photo['label']) ?></span>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -193,8 +193,13 @@ require dirname(__DIR__) . '/includes/header.php';
             </div>
         </section>
 
+        <?php
+        $testimonialsSectionClass = 'pub-section pub-section--beige';
+        require dirname(__DIR__) . '/includes/testimonials-section.php';
+        ?>
+
         <!-- Instant Course Enquiry -->
-        <section id="contact" class="pub-section pub-section--beige">
+        <section id="contact" class="pub-section">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-paper-plane"></i> Quick Admission</span>
@@ -205,7 +210,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <?php
-        $centresSectionClass = '';
+        $centresSectionClass = 'pub-section--beige';
         require dirname(__DIR__) . '/includes/training-centres.php';
         ?>
     </main>

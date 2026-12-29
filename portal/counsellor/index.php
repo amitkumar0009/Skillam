@@ -375,6 +375,7 @@ $adminAssets = portal_url('admin/assets');
     </div>
 </div>
 
+<script src="<?= Response::e(ASSETS_URL . '/js/error-handler.js') ?>"></script>
 <script src="<?= Response::e($adminAssets . '/admin.js') ?>"></script>
 <script src="<?= Response::e(ASSETS_URL . '/js/notifications.js') ?>"></script>
 <script>

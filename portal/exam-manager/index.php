@@ -330,6 +330,7 @@ if ($isAdminShell) {
             csrfToken: <?= json_encode(Csrf::token()) ?>
         };
     </script>
+    <script src="<?= Response::e(ASSETS_URL . '/js/error-handler.js') ?>"></script>
     <script src="<?= Response::e(portal_url('exam-manager/assets/exam-manager.js')) ?>"></script>
 <?php if ($isAdminShell): ?>
 <?php admin_render_footer(); ?>

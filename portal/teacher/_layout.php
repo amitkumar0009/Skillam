@@ -169,6 +169,7 @@ function teacher_render_footer(string $activeNav, array $ctx): void
 </div>
 
 <div id="trToast" class="tr-toast" role="status" aria-live="polite"></div>
+<script src="<?= Response::e(ASSETS_URL . '/js/error-handler.js') ?>"></script>
 <script src="<?= Response::e($teacherBase . '/assets/teacher.js') ?>"></script>
 <script src="<?= Response::e(ASSETS_URL . '/js/notifications.js') ?>"></script>
 </body>

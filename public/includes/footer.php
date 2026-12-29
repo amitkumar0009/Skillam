@@ -102,6 +102,7 @@ $branches = skillam_branches();
         };
     </script>
     <script src="<?= Response::e(ASSETS_URL . '/js/ui.js') ?>"></script>
+    <script src="<?= Response::e(ASSETS_URL . '/js/error-handler.js') ?>"></script>
     <script src="<?= Response::e(ASSETS_URL . '/js/public.js') ?>"></script>
 </body>
 </html>

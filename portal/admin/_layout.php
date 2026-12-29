@@ -33,6 +33,7 @@ function admin_render_header(string $pageTitle, string $activeNav): void
         ['group' => 'Platform & Governance', 'items' => [
             ['id' => 'cms', 'label' => 'CMS Content', 'icon' => 'fa-newspaper', 'href' => $adminBase . '/cms.php'],
             ['id' => 'gallery', 'label' => 'Gallery Manager', 'icon' => 'fa-images', 'href' => $adminBase . '/gallery.php'],
+            ['id' => 'testimonials', 'label' => 'Testimonials', 'icon' => 'fa-quote-left', 'href' => $adminBase . '/testimonials.php'],
             ['id' => 'reports', 'label' => 'Reports & Analytics', 'icon' => 'fa-chart-line', 'href' => $adminBase . '/reports.php'],
             ['id' => 'users', 'label' => 'Users', 'icon' => 'fa-user-shield', 'href' => $adminBase . '/users.php'],
         ]],
@@ -86,8 +87,8 @@ function admin_render_header(string $pageTitle, string $activeNav): void
     <div class="ems-main">
         <header class="ems-topbar">
             <div class="ems-topbar-left">
-                <button type="button" id="emsMenuToggle" class="ems-menu-btn" aria-label="Toggle Navigation">
-                    <i class="fas fa-bars"></i>
+                <button type="button" id="emsMenuToggle" class="ems-menu-btn" aria-label="Toggle Navigation" aria-expanded="true" title="Close sidebar">
+                    <i class="fas fa-chevron-left" aria-hidden="true"></i>
                 </button>
                 <h1 class="ems-page-title"><?= Response::e($pageTitle) ?></h1>
             </div>
@@ -123,6 +124,7 @@ function admin_render_footer(): void
         </main>
     </div>
 </div>
+<script src="<?= Response::e(ASSETS_URL . '/js/error-handler.js') ?>"></script>
 <script src="<?= Response::e($adminBase . '/assets/admin.js') ?>"></script>
 <script src="<?= Response::e(ASSETS_URL . '/js/notifications.js') ?>"></script>
 </body>

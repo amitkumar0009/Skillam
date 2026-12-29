@@ -206,6 +206,7 @@ function render_auth_footer(): void
         </div>
     </main>
 </div>
+<script src="<?= Response::e(ASSETS_URL . '/js/error-handler.js') ?>"></script>
 </body>
 </html>
     <?php

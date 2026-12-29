@@ -26,8 +26,11 @@
         opts.headers['Content-Type'] = 'application/json';
         opts.body = JSON.stringify(opts.body);
       }
+      if (window.SkillamError) {
+        return window.SkillamError.request(url, opts);
+      }
       const res = await fetch(url, opts);
-      const data = await res.json().catch(() => ({ ok: false, message: 'Invalid server response' }));
+      const data = await res.json().catch(() => ({ ok: false, message: `Invalid server response (HTTP ${res.status})` }));
       if (!res.ok || data.ok === false) {
         throw new Error(data.message || `Request failed (${res.status})`);
       }
@@ -72,10 +75,24 @@
       shell.classList.add('is-sidebar-collapsed');
     }
 
+    const updateToggleIcon = () => {
+      if (!toggleBtn) return;
+      const isDesktop = window.innerWidth >= 992;
+      const isOpen = isDesktop
+        ? !(shell && shell.classList.contains('is-sidebar-collapsed'))
+        : Boolean(sidebar && sidebar.classList.contains('open'));
+      toggleBtn.setAttribute('title', isOpen ? 'Close sidebar' : 'Open sidebar');
+      toggleBtn.setAttribute('aria-expanded', String(isOpen));
+    };
+
     const closeSidebar = () => {
       if (sidebar) sidebar.classList.remove('open');
       if (backdrop) backdrop.classList.remove('open');
+      updateToggleIcon();
     };
+
+    updateToggleIcon();
+    window.addEventListener('resize', updateToggleIcon);
 
     if (toggleBtn && sidebar && backdrop) {
       toggleBtn.addEventListener('click', () => {
@@ -86,6 +103,7 @@
           sidebar.classList.toggle('open');
           backdrop.classList.toggle('open');
         }
+        updateToggleIcon();
       });
       backdrop.addEventListener('click', closeSidebar);
     }

@@ -212,7 +212,7 @@ admin_render_header('Gallery Management', 'gallery');
     <div class="ems-card-header">
         <div>
             <h2 id="activeSectionHeading" class="ems-card-title">Gallery</h2>
-            <p id="activeSectionDesc" class="form-hint" style="margin: 0;">Upload photos, manage their display names and order numbers.</p>
+            <p id="activeSectionDesc" class="form-hint" style="margin: 0;">Upload photos and manage their order numbers.</p>
         </div>
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
             <button type="button" id="btnAddSubsection" class="btn btn-secondary btn-sm" style="display: none;">
@@ -289,11 +289,6 @@ admin_render_header('Gallery Management', 'gallery');
                 <div id="imgSubsectionGroup" class="form-group" style="display: none;">
                     <label class="form-label" for="imgSubsection">Select Gallery Subsection *</label>
                     <select id="imgSubsection" class="form-select"></select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="imgTitle">Name to be Shown on Image *</label>
-                    <input type="text" id="imgTitle" class="form-control" placeholder="e.g., Cabin Crew Grooming Session" required>
                 </div>
 
                 <div class="ems-form-grid cols-2">
@@ -458,7 +453,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         </span>
                     </div>
                     <div class="gal-admin-body">
-                        <div class="gal-admin-title">${AdminEMS.esc(it.title || 'Untitled')}</div>
                         <div class="gal-admin-meta"><strong>${it.parent_section === 'main-gallery' ? 'Subsection' : 'Section'}:</strong> ${AdminEMS.esc(subLabel)}</div>
                     </div>
                     <div class="gal-admin-actions">
@@ -653,7 +647,6 @@ document.addEventListener('DOMContentLoaded', () => {
         if (it.parent_section === 'main-gallery' && it.subsection) {
             document.getElementById('imgSubsection').value = it.subsection;
         }
-        document.getElementById('imgTitle').value = it.title;
         document.getElementById('imgAlt').value = it.alt;
         document.getElementById('imgOrder').value = it.sort_order;
         document.getElementById('imgOrderHint').textContent = 'Edit order number for this photo.';
@@ -697,7 +690,6 @@ document.addEventListener('DOMContentLoaded', () => {
         fd.append('id', document.getElementById('imgId').value);
         fd.append('parent_section', document.getElementById('imgParentSection').value);
         fd.append('subsection', document.getElementById('imgSubsection').value);
-        fd.append('title', document.getElementById('imgTitle').value);
         fd.append('alt', document.getElementById('imgAlt').value);
         fd.append('sort_order', document.getElementById('imgOrder').value);
         fd.append('is_published', document.getElementById('imgPublished').checked ? '1' : '0');

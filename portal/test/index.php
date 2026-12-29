@@ -68,6 +68,7 @@ $backUrl = Auth::role() === ROLE_STUDENT ? portal_url('student/exams.php') : Aut
             csrfToken: <?= json_encode(Csrf::token()) ?>
         };
     </script>
+    <script src="<?= Response::e(ASSETS_URL . '/js/error-handler.js') ?>"></script>
     <script src="<?= Response::e(portal_url('test/assets/test.js')) ?>"></script>
 </body>
 </html>

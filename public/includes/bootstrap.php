@@ -7,10 +7,12 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__, 2) . '/config/config.php';
+require_once CORE_PATH . '/Response.php';
+require_once CORE_PATH . '/ErrorHandler.php';
+ErrorHandler::register('html');
 require_once CORE_PATH . '/Database.php';
 require_once CORE_PATH . '/Auth.php';
 require_once CORE_PATH . '/Csrf.php';
-require_once CORE_PATH . '/Response.php';
 require_once __DIR__ . '/data.php';
 
 Auth::startSession();

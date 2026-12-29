@@ -20,10 +20,32 @@ $avatarUrl = BASE_URL . '/api/student/avatar.php';
 
 $fullName = $ctx['display_name'];
 $uCard = $ctx['user_id'];
-$course = $s ? (string) ($s['u_course'] ?: '—') : (string) ($exm['cou_name'] ?? '—');
+$courseRaw = $s ? trim((string) ($s['u_course'] ?: '')) : '';
+$course = (string) ($exm['cou_name'] ?? '—');
+if ($courseRaw !== '') {
+    $courseRow = Database::fetchOne('SELECT title FROM courses WHERE course_code = ? LIMIT 1', [$courseRaw]);
+    $course = ($courseRow && !empty($courseRow['title'])) ? (string) $courseRow['title'] : $courseRaw;
+}
 $father = $s ? (string) ($s['u_father'] ?: '—') : '—';
 $joiningDate = $s ? (string) ($s['u_aadhar'] ?: '—') : '—';
-$batchTiming = $s ? (string) ($s['u_mother'] ?: '—') : '—';
+$batchTimingRaw = $s ? trim((string) ($s['u_mother'] ?: '')) : '';
+$legacyTimingMap = [
+    '09-11' => '09 AM - 11 AM',
+    '09-11 AM' => '09 AM - 11 AM',
+    '10-12' => '10 AM - 12 PM',
+    '11-01' => '11 AM - 01 PM',
+    '03-05' => '03 PM - 05 PM',
+    '03-05 PM' => '03 PM - 05 PM',
+    '04-06' => '04 PM - 06 PM',
+    '04-06 PM' => '04 PM - 06 PM',
+    '05-07' => '05 PM - 07 PM',
+    '05-07 PM' => '05 PM - 07 PM',
+    '06-08' => '06 PM - 08 PM',
+    '06-08 PM' => '06 PM - 08 PM',
+    '07-09' => '07 PM - 09 PM',
+    '07-09 PM' => '07 PM - 09 PM',
+];
+$batchTiming = $batchTimingRaw !== '' ? ($legacyTimingMap[$batchTimingRaw] ?? $batchTimingRaw) : '—';
 $lmcValidation = $s ? (string) ($s['lmc_validation'] ?: ($s['u_family'] ?: '—')) : '—';
 $lmcValidUpto = ($s && !empty($s['lmc_end_date'])) ? (string) $s['lmc_end_date'] : '—';
 $lmcLower = strtolower(trim($lmcValidation));
@@ -126,9 +148,9 @@ student_render_header('Digital Student ID Card', 'id-card', $ctx);
                     <div class="st-idfield-label">LMC Valid Upto</div>
                     <div class="st-idfield-val" style="font-family:var(--font-mono);"><?= Response::e($lmcValidUpto) ?></div>
                 </div>
-                <div>
+                <div style="grid-column:span 2;">
                     <div class="st-idfield-label">Email</div>
-                    <div class="st-idfield-val" style="word-break:break-word;"><?= Response::e($email) ?></div>
+                    <div class="st-idfield-val" style="white-space:nowrap;overflow-x:auto;font-size:clamp(0.75rem,3.4vw,0.875rem);"><?= Response::e($email) ?></div>
                 </div>
                 <div style="grid-column:span 2;">
                     <div class="st-idfield-label">Address</div>

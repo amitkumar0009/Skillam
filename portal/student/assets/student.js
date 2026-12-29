@@ -40,15 +40,19 @@
   };
 
   window.stPostJson = async function (url, payload) {
-    const res = await fetch(url, {
+    const opts = {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-CSRF-Token': window.stCsrf(),
       },
       body: JSON.stringify(Object.assign({ csrf_token: window.stCsrf() }, payload)),
-    });
-    const data = await res.json();
+    };
+    if (window.SkillamError) {
+      return window.SkillamError.request(url, opts);
+    }
+    const res = await fetch(url, opts);
+    const data = await res.json().catch(() => ({ ok: false, message: 'Invalid server response (HTTP ' + res.status + ')' }));
     if (!res.ok || !data.ok) {
       throw new Error(data.message || 'Request failed');
     }

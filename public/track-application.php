@@ -130,11 +130,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         try {
             const url = `<?= Response::e(BASE_URL . '/api/applications.php') ?>?application_no=${encodeURIComponent(appNo)}&tracking_pin=${encodeURIComponent(pin)}`;
-            const resp = await fetch(url);
-            const json = await resp.json();
-            if (!resp.ok || !json.ok) {
-                throw new Error(json.message || 'Application not found.');
-            }
+            const json = window.SkillamError
+                ? await window.SkillamError.request(url)
+                : await (async () => {
+                    const resp = await fetch(url);
+                    const d = await resp.json();
+                    if (!resp.ok || !d.ok) throw new Error(d.message || 'Application not found.');
+                    return d;
+                })();
 
             msg.textContent = '';
             const a = json.data.application;

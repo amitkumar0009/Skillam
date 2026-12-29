@@ -21,7 +21,7 @@ require __DIR__ . '/includes/header.php';
             <div class="container">
                 <span class="pub-eyebrow"><i class="fas fa-paper-plane"></i> Admissions &amp; Counselling</span>
                 <h1>Contact Skillam</h1>
-                <p>Visit our New Delhi or Kanpur branch, call 011-45066413, or submit the admission enquiry form below.</p>
+                <p>Visit our New Delhi or Kanpur branch, call 011-45066413, or submit the enquiry form below.</p>
             </div>
         </section>
 

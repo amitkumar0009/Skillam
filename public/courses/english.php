@@ -11,7 +11,7 @@ $pageTitle           = 'Language & Spoken English | Skillam';
 $pageDescription     = 'Speak confidently and communicate better with Skillam: Spoken English, Grammar, Pronunciation, Public Speaking, and Personality Development.';
 $activeNav           = 'english';
 $languageCourses     = skillam_courses_by_category('english');
-$testimonials        = array_slice(skillam_testimonials(), 0, 3);
+$testimonials        = skillam_testimonials_for_target('english');
 $firstCourseTitle    = !empty($languageCourses) ? (string) reset($languageCourses)['title'] : 'English Language';
 $preselectedCategory = 'english';
 $preselectedCourse   = $firstCourseTitle;
@@ -130,7 +130,6 @@ require dirname(__DIR__) . '/includes/header.php';
                         <?php foreach ($photos as $photo): ?>
                             <div class="cat-photo-card cat-reveal">
                                 <img src="<?= Response::e(skillam_url($photo['src'])) ?>" alt="<?= Response::e($photo['label']) ?>" loading="lazy" decoding="async">
-                                <span class="cat-photo-label"><?= Response::e($photo['label']) ?></span>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -138,29 +137,10 @@ require dirname(__DIR__) . '/includes/header.php';
             </div>
         </section>
 
-        <!-- Student Testimonials -->
-        <section class="pub-section pub-section--beige">
-            <div class="container">
-                <div class="pub-section-head">
-                    <span class="pub-eyebrow"><i class="fas fa-quote-left"></i> Student Voices</span>
-                    <h2 class="pub-title">Student <span>Testimonials</span></h2>
-                </div>
-                <div class="pub-grid-3">
-                    <?php foreach ($testimonials as $t): ?>
-                        <div class="card card-body cat-reveal">
-                            <div style="display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-3);">
-                                <img src="<?= Response::e(skillam_url($t['image'])) ?>" alt="<?= Response::e($t['name']) ?>" width="48" height="48" loading="lazy" style="border-radius: 50%; object-fit: cover;">
-                                <div>
-                                    <strong style="display: block; color: var(--color-deep-wine);"><?= Response::e($t['name']) ?></strong>
-                                    <span class="form-hint" style="font-size: var(--text-xs);"><?= Response::e($t['role']) ?></span>
-                                </div>
-                            </div>
-                            <p style="font-size: var(--text-sm); color: var(--color-charcoal); margin: 0;">"<?= Response::e($t['quote']) ?>"</p>
-                        </div>
-                    <?php endforeach; ?>
-                </div>
-            </div>
-        </section>
+        <?php
+        $testimonialsSectionClass = 'pub-section pub-section--beige';
+        require dirname(__DIR__) . '/includes/testimonials-section.php';
+        ?>
 
         <!-- Why Learn With Skillam -->
         <section class="pub-section">

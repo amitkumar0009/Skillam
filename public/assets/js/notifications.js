@@ -108,12 +108,21 @@
     }
 
     async function markRead(id) {
-      await fetch(apiUrl, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrf() },
-        body: JSON.stringify({ action: 'mark_read', id: id })
-      });
+      try {
+        const opts = {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrf() },
+          body: JSON.stringify({ action: 'mark_read', id: id })
+        };
+        if (window.SkillamError) {
+          await window.SkillamError.request(apiUrl, opts);
+        } else {
+          await fetch(apiUrl, opts);
+        }
+      } catch (err) {
+        if (window.SkillamError) window.SkillamError.show(err.message || 'Failed to mark notification as read.');
+      }
     }
 
     if (bellBtn) bellBtn.addEventListener('click', openDrawer);
@@ -122,13 +131,22 @@
 
     if (markAllBtn) {
       markAllBtn.addEventListener('click', async function () {
-        await fetch(apiUrl, {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrf() },
-          body: JSON.stringify({ action: 'mark_all_read' })
-        });
-        loadNotifications();
+        try {
+          const opts = {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': getCsrf() },
+            body: JSON.stringify({ action: 'mark_all_read' })
+          };
+          if (window.SkillamError) {
+            await window.SkillamError.request(apiUrl, opts);
+          } else {
+            await fetch(apiUrl, opts);
+          }
+          loadNotifications();
+        } catch (err) {
+          if (window.SkillamError) window.SkillamError.show(err.message || 'Failed to mark notifications as read.');
+        }
       });
     }
 

@@ -918,15 +918,22 @@
         showStatus(statusBox, 'Sending your admission enquiry...', 'loading');
 
         try {
-          const resp = await fetch(cfg.enquiryApiUrl || '/Skillam/api/enquiries.php', {
-            method: 'POST',
-            body: formData
-          });
-          const data = await resp.json();
-
-          if (!resp.ok || !data.ok) {
-            throw new Error(data.message || 'Unable to submit enquiry.');
-          }
+          const data = window.SkillamError
+            ? await window.SkillamError.request(cfg.enquiryApiUrl || '/Skillam/api/enquiries.php', {
+                method: 'POST',
+                body: formData
+              })
+            : await (async () => {
+                const resp = await fetch(cfg.enquiryApiUrl || '/Skillam/api/enquiries.php', {
+                  method: 'POST',
+                  body: formData
+                });
+                const json = await resp.json();
+                if (!resp.ok || !json.ok) {
+                  throw new Error(json.message || 'Unable to submit enquiry.');
+                }
+                return json;
+              })();
 
           // Preserve Google Apps Script sync (non-blocking)
           if (cfg.googleScriptUrl) {

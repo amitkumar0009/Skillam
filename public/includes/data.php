@@ -381,6 +381,33 @@ function skillam_testimonials(): array
 }
 
 /**
+ * Fetch published testimonials configured for a specific course landing target
+ * ('english', 'aviation', or 'computer').
+ *
+ * @return array<int, array<string, string>>
+ */
+function skillam_testimonials_for_target(string $target): array
+{
+    $rawItems = skillam_get_cms_sections('testimonial_item');
+    $matched = [];
+    foreach ($rawItems as $row) {
+        $sec = (string) ($row['meta']['section'] ?? '');
+        if ($sec !== $target) {
+            continue;
+        }
+        $matched[] = [
+            'name'   => (string) ($row['title'] ?? ''),
+            'role'   => (string) ($row['subtitle'] ?? 'Skillam Student'),
+            'quote'  => (string) ($row['body'] ?? ''),
+            'image'  => (string) ($row['media_path'] ?? ''),
+            'rating' => (string) ($row['meta']['rating'] ?? '5'),
+        ];
+    }
+
+    return $matched;
+}
+
+/**
  * Verified FAQs (with CMS override support).
  *
  * @return array<int, array<string, string>>
@@ -399,7 +426,7 @@ function skillam_faqs(string $category = 'all'): array
             ['category' => 'general',  'q' => 'Who can join Skillam?', 'a' => 'Anyone! Our courses are designed for beginners, 10+2 students, graduates, and working professionals looking to upskill.'],
             ['category' => 'general',  'q' => 'Do I get a certificate after completion?', 'a' => 'Yes! All Skillam courses come with a verified certificate upon successful completion.'],
             ['category' => 'aviation', 'q' => 'Does Skillam Aviation provide placement assistance?', 'a' => 'Yes, we offer dedicated placement support including resume building, mock interviews, and airline interview connections.'],
-            ['category' => 'general',  'q' => 'How can I enroll in a course at Skillam?', 'a' => 'You can visit our Delhi or Kanpur centre, call 011-45066413, or submit the admission enquiry form on our website.'],
+            ['category' => 'general',  'q' => 'How can I enroll in a course at Skillam?', 'a' => 'You can visit our Delhi or Kanpur centre, call 011-45066413, or submit the enquiry form on our website.'],
             ['category' => 'computer', 'q' => 'What is the eligibility for Basic & Advanced Computer courses?', 'a' => '10th Pass with basic English knowledge for Basic Computer (3 months), and basic computer familiarity or 10+2 for Advanced Computer (3–6 months).'],
             ['category' => 'english',  'q' => 'Will I get speaking practice in the English course?', 'a' => 'Yes, our courses include interactive speaking exercises, group discussions, and live practice sessions.'],
         ];

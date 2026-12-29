@@ -44,7 +44,6 @@ require __DIR__ . '/includes/header.php';
                         <?php foreach ($items as $item): ?>
                             <div class="pub-gallery-item" data-category="<?= Response::e($item['category']) ?>">
                                 <img src="<?= Response::e(skillam_url($item['src'])) ?>" alt="<?= Response::e($item['alt']) ?>" loading="lazy">
-                                <div class="pub-gallery-overlay"><?= Response::e($item['label']) ?></div>
                             </div>
                         <?php endforeach; ?>
                     </div>

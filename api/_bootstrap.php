@@ -7,10 +7,12 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/config/config.php';
+require_once CORE_PATH . '/Response.php';
+require_once CORE_PATH . '/ErrorHandler.php';
+ErrorHandler::register('api');
 require_once CORE_PATH . '/Database.php';
 require_once CORE_PATH . '/Auth.php';
 require_once CORE_PATH . '/Csrf.php';
-require_once CORE_PATH . '/Response.php';
 
 Auth::startSession();
 
@@ -23,9 +25,15 @@ function api_input(): array
 {
     $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
     if (stripos($contentType, 'application/json') !== false) {
-        $raw = file_get_contents('php://input');
-        $decoded = json_decode((string) $raw, true);
-        return is_array($decoded) ? $decoded : [];
+        $raw = trim((string) file_get_contents('php://input'));
+        if ($raw === '') {
+            return [];
+        }
+        $decoded = json_decode($raw, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decoded)) {
+            Response::error('Invalid JSON request payload.', 400);
+        }
+        return $decoded;
     }
     return $_POST;
 }

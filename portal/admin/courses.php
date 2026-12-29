@@ -419,8 +419,18 @@ admin_render_header('Courses & Batches', 'courses');
                     </div>
                 </div>
                 <div class="form-group">
-                    <label class="form-label" for="bSchedule">Schedule</label>
-                    <input type="text" id="bSchedule" class="form-control" placeholder="e.g. Mon-Fri, 10:00 AM - 12:00 PM">
+                    <label class="form-label" for="bSchedule">Batch Timing</label>
+                    <select id="bSchedule" class="form-select">
+                        <option value="">Select batch timing</option>
+                        <option value="09 AM - 11 AM">09 AM - 11 AM</option>
+                        <option value="10 AM - 12 PM">10 AM - 12 PM</option>
+                        <option value="11 AM - 01 PM">11 AM - 01 PM</option>
+                        <option value="03 PM - 05 PM">03 PM - 05 PM</option>
+                        <option value="04 PM - 06 PM">04 PM - 06 PM</option>
+                        <option value="05 PM - 07 PM">05 PM - 07 PM</option>
+                        <option value="06 PM - 08 PM">06 PM - 08 PM</option>
+                        <option value="07 PM - 09 PM">07 PM - 09 PM</option>
+                    </select>
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="bStatus">Status</label>
@@ -656,7 +666,17 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('bCapacity').value = b.capacity || 30;
         document.getElementById('bStart').value = b.start_date || '';
         document.getElementById('bEnd').value = b.end_date || '';
-        document.getElementById('bSchedule').value = b.schedule_text || '';
+        const bSchedEl = document.getElementById('bSchedule');
+        const schedVal = String(b.schedule_text || '').trim();
+        bSchedEl.querySelectorAll('option[data-legacy="1"]').forEach(o => o.remove());
+        if (schedVal !== '' && !Array.from(bSchedEl.options).some(o => o.value === schedVal)) {
+            const opt = document.createElement('option');
+            opt.value = schedVal;
+            opt.textContent = schedVal;
+            opt.setAttribute('data-legacy', '1');
+            bSchedEl.appendChild(opt);
+        }
+        bSchedEl.value = schedVal;
         document.getElementById('bStatus').value = b.status || 'active';
         AdminEMS.openDrawer('batchDrawer');
     };

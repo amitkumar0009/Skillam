@@ -310,13 +310,23 @@ student_render_header('Learning & LMS', 'learning', $ctx);
       fd.append('csrf_token', window.stCsrf());
       if (btn) btn.disabled = true;
       try {
-        const res = await fetch(window.SKILLAM_BASE + '/api/student/learning.php', {
-          method: 'POST',
-          headers: { 'X-CSRF-Token': window.stCsrf() },
-          body: fd
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.message || 'Submission failed');
+        const learningApiUrl = window.SKILLAM_BASE + '/api/student/learning.php';
+        const data = window.SkillamError
+          ? await window.SkillamError.request(learningApiUrl, {
+              method: 'POST',
+              headers: { 'X-CSRF-Token': window.stCsrf() },
+              body: fd
+            })
+          : await (async () => {
+              const res = await fetch(learningApiUrl, {
+                method: 'POST',
+                headers: { 'X-CSRF-Token': window.stCsrf() },
+                body: fd
+              });
+              const d = await res.json();
+              if (!res.ok || !d.ok) throw new Error(d.message || 'Submission failed');
+              return d;
+            })();
         window.stToast(data.message);
         setTimeout(() => window.location.reload(), 700);
       } catch (err) {

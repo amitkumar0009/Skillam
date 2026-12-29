@@ -45,8 +45,13 @@
 
   async function apiGet(params) {
     const qs = new URLSearchParams(params).toString();
-    const res = await fetch(`${apiUrl}?${qs}`, { credentials: 'same-origin' });
-    const data = await res.json();
+    const url = `${apiUrl}?${qs}`;
+    if (window.SkillamError) {
+      const data = await window.SkillamError.request(url, { credentials: 'same-origin' });
+      return data.data;
+    }
+    const res = await fetch(url, { credentials: 'same-origin' });
+    const data = await res.json().catch(() => ({ ok: false, message: `Invalid server response (HTTP ${res.status})` }));
     if (!res.ok || !data.ok) {
       throw new Error(data.message || 'Request failed');
     }
@@ -54,7 +59,7 @@
   }
 
   async function apiPost(body) {
-    const res = await fetch(apiUrl, {
+    const opts = {
       method: 'POST',
       credentials: 'same-origin',
       headers: {
@@ -62,8 +67,13 @@
         'X-CSRF-Token': csrfToken,
       },
       body: JSON.stringify(Object.assign({ csrf_token: csrfToken }, body)),
-    });
-    const data = await res.json();
+    };
+    if (window.SkillamError) {
+      const data = await window.SkillamError.request(apiUrl, opts);
+      return data.data;
+    }
+    const res = await fetch(apiUrl, opts);
+    const data = await res.json().catch(() => ({ ok: false, message: `Invalid server response (HTTP ${res.status})` }));
     if (!res.ok || !data.ok) {
       throw new Error(data.message || 'Request failed');
     }
@@ -645,14 +655,24 @@
               fd.append('session_token', state.session.session_token);
               fd.append('quest_id', String(q.eqt_id));
               fd.append('audio', blob, 'recording.webm');
-              const res = await fetch(apiUrl, {
-                method: 'POST',
-                credentials: 'same-origin',
-                headers: { 'X-CSRF-Token': csrfToken },
-                body: fd,
-              });
-              const data = await res.json();
-              if (!res.ok || !data.ok) throw new Error(data.message || 'Upload failed');
+              const data = window.SkillamError
+                ? await window.SkillamError.request(apiUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'X-CSRF-Token': csrfToken },
+                    body: fd,
+                  })
+                : await (async () => {
+                    const res = await fetch(apiUrl, {
+                      method: 'POST',
+                      credentials: 'same-origin',
+                      headers: { 'X-CSRF-Token': csrfToken },
+                      body: fd,
+                    });
+                    const d = await res.json();
+                    if (!res.ok || !d.ok) throw new Error(d.message || 'Upload failed');
+                    return d;
+                  })();
               q.saved_answer = data.data.file_path;
               setSaveStatus('saved', 'Saved');
               persistLocalDraft();

@@ -9,10 +9,12 @@
 declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/config/config.php';
+require_once CORE_PATH . '/Response.php';
+require_once CORE_PATH . '/ErrorHandler.php';
+ErrorHandler::register('api');
 require_once CORE_PATH . '/Database.php';
 require_once CORE_PATH . '/Auth.php';
 require_once CORE_PATH . '/Csrf.php';
-require_once CORE_PATH . '/Response.php';
 require_once CORE_PATH . '/Notifier.php';
 
 Auth::startSession();

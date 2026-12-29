@@ -41,12 +41,16 @@
     }
     headers['X-CSRF-Token'] = window.trCsrfToken();
 
-    const res = await fetch(url, Object.assign({}, options, { headers }));
+    const opts = Object.assign({}, options, { headers });
+    if (window.SkillamError) {
+      return window.SkillamError.request(url, opts);
+    }
+    const res = await fetch(url, opts);
     let data = {};
     try {
       data = await res.json();
     } catch (e) {
-      data = { ok: false, message: 'Unexpected server response.' };
+      data = { ok: false, message: 'Unexpected server response (HTTP ' + res.status + ').' };
     }
     if (!res.ok || !data.ok) {
       throw new Error(data.message || 'Request failed.');

@@ -163,6 +163,7 @@ function student_render_footer(string $activeNav, array $ctx): void
 
 <div id="stToastContainer" class="st-toast-container" aria-live="polite"></div>
 <script>window.SKILLAM_BASE = <?= json_encode(BASE_URL, JSON_UNESCAPED_SLASHES) ?>;</script>
+<script src="<?= Response::e(ASSETS_URL . '/js/error-handler.js') ?>"></script>
 <script src="<?= Response::e($studentBase . '/assets/student.js') ?>"></script>
 <script src="<?= Response::e(ASSETS_URL . '/js/notifications.js') ?>"></script>
 </body>

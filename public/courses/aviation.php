@@ -15,6 +15,7 @@ $pageTitle           = 'Aviation Training | Skillam';
 $pageDescription     = 'Turn your passion for aviation into a career with Skillam: Cabin Crew, Ground Staff, and Hospitality Training in Delhi & Kanpur.';
 $activeNav           = 'aviation';
 $aviationCourses     = skillam_courses_by_category('aviation');
+$testimonials        = skillam_testimonials_for_target('aviation');
 $airlines            = skillam_airlines();
 $firstCourseTitle    = !empty($aviationCourses) ? (string) reset($aviationCourses)['title'] : 'Cabin Crew Training';
 $preselectedCategory = 'aviation';
@@ -209,7 +210,6 @@ require dirname(__DIR__) . '/includes/header.php';
                         <?php foreach ($photos as $photo): ?>
                             <div class="cat-photo-card cat-reveal">
                                 <img src="<?= Response::e(skillam_url($photo['src'])) ?>" alt="<?= Response::e($photo['label']) ?>" loading="lazy" decoding="async">
-                                <span class="cat-photo-label"><?= Response::e($photo['label']) ?></span>
                             </div>
                         <?php endforeach; ?>
                     </div>
@@ -230,7 +230,7 @@ require dirname(__DIR__) . '/includes/header.php';
                     <div class="av-airlines-header">
                         <div class="av-airlines-label">
                             <i class="fas fa-plane-departure" aria-hidden="true"></i>
-                            <span>Leading Hiring &amp; Partner Airlines</span>
+                            <span>Students get placed in</span>
                         </div>
                         <div class="av-airlines-nav" aria-label="Scroll airlines">
                             <button type="button" class="av-airlines-nav-btn js-av-airlines-prev" aria-label="Previous airlines">
@@ -299,8 +299,13 @@ require dirname(__DIR__) . '/includes/header.php';
             </div>
         </section>
 
+        <?php
+        $testimonialsSectionClass = 'pub-section pub-section--beige';
+        require dirname(__DIR__) . '/includes/testimonials-section.php';
+        ?>
+
         <!-- Instant Course Enquiry -->
-        <section id="contact" class="pub-section pub-section--beige">
+        <section id="contact" class="pub-section">
             <div class="container">
                 <div class="pub-section-head">
                     <span class="pub-eyebrow"><i class="fas fa-paper-plane"></i> Quick Admission</span>
@@ -311,7 +316,7 @@ require dirname(__DIR__) . '/includes/header.php';
         </section>
 
         <?php
-        $centresSectionClass = '';
+        $centresSectionClass = 'pub-section--beige';
         require dirname(__DIR__) . '/includes/training-centres.php';
         ?>
     </main>
