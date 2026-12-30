@@ -445,7 +445,7 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const fd = new FormData();
         fd.append('action', 'save_testimonial');
-        fd.append('csrf_token', AdminEMS.csrfToken());
+        fd.append('csrf_token', AdminEMS.csrfToken);
         fd.append('id', document.getElementById('testiId').value);
         fd.append('section', document.getElementById('testiSection').value);
         fd.append('name', document.getElementById('testiName').value.trim());
